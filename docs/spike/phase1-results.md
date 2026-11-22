@@ -40,15 +40,15 @@
 | 1 | MWAA Serverless: dbt-core + dbt-athena가 250MB 안에 들어가는가 | **부분 확인 (됨 가능성 높음)** | 새 venv에 `dbt-core 1.12.7 + dbt-athena 1.11.2` 설치 시 site-packages 151MB (pip 13MB 포함, Python 3.13, Linux). 실제 MWAA Serverless 런타임과 패키징 방식으로 배포해 봐야 확정 |
 | 2 | MWAA Serverless: 인터넷 없이 Athena·Glue·S3 호출 | 미확인 | AWS 계정 필요. 사람이 실행 |
 | 3 | dbt_utils를 미리 포함해 `dbt deps` 없이 실행 | 미확인 | `dbt_utils 1.3.0`은 매크로뿐이라 크기는 문제없음. `dbt_packages/`를 코드 번들에 넣어 실행되는지는 배포해서 확인 |
-| 4 | Snowflake 계정 상태와 7월 데이터 완전성 | 미확인 | 기간이 7월로 바뀜 (ADR-016) |
+| 4 | Snowflake 계정 상태와 7월 데이터 완전성 | 미확인 | S3 수집이 6월에 멈췄으므로 Snowflake에도 7월은 없을 가능성이 높다. 결정 필요: 기준값용으로 7월 S·M만 Snowflake에 1회 적재 vs Snowflake에 있는 기간으로 측정하고 "다른 데이터"임을 명시 |
 | 5 | PR 라벨 위치 | **됨: `payload.labels` (최상위)** | 아래 "#5 상세" |
-| 6 | Athena MERGE의 merge-on-read와 OPTIMIZE | 미확인 | AWS 필요 (비용 발생, 사람이 실행) |
-| 7 | Athena CTAS `ORDER BY`로 파일별 repo_id 범위가 좁아지는가 | 미확인 | AWS 필요 |
+| 6 | Athena MERGE의 merge-on-read와 OPTIMIZE | **MERGE: 위치 삭제 파일 생성 (됨). OPTIMIZE: 데이터는 합치지만 삭제 파일이 남음 (매달린 삭제 파일). 파티션 전체 DELETE는 삭제 파일 없이 처리** | 아래 "#6·#7 상세". ADR-007·3단계 dbt 증분 방식에 결정 필요 |
+| 7 | Athena CTAS `ORDER BY`로 파일별 repo_id 범위가 좁아지는가 | **안 됨** → 대안(DuckDB 정렬 → PyIceberg 쓰기) | 정렬한 테이블도 세 파일 모두 repo_id 최대값이 약 13.09억으로 범위가 겹침. E3는 2차 범위 |
 | 8 | 로컬 사본 방식 (MinIO 미러 / DuckDB 경로 이동) | **됨 (두 방식 모두). 추천: 파일 복사 + `allow_moved_paths` + `version` 지정** | 아래 "#8·#9 상세". Athena가 쓴 메타데이터로 3단계 이후 한 번 더 확인 |
 | 9 | DuckDB가 Glue 카탈로그 또는 메타데이터 경로로 silver를 읽는가 | **메타데이터 경로 방식: 됨** (S3 호환 서버 기준) / Glue 연동: 미확인 | Glue는 AWS 필요. 대안(메타데이터 경로 직접 지정)이 동작하므로 Glue 연동은 없어도 된다 |
 | 10 | PostgreSQL 적재 방법·시간·인덱스 | **방법: 됨 (XS, 작업 공간)** / 시간: 미확인 | 적재 방법은 확인. S 규모 시간은 정식 측정 환경인 EC2에서 잰다 (ADR-017, ADR-018) |
 | 11 | 엔진별 콜드 상태와 결과 캐시 끄기 | 미확인 | EC2 Linux에서 확인 (ADR-017). `bench/CACHES.md`는 실제 확인 후 작성 |
-| 12 | 2026년 7월 raw 파일 누락 | **GH Archive 쪽 됨 (744/744)**, S3 쪽 미확인 | §2-2. S3 쪽은 AWS에서 확인 |
+| 12 | 2026년 7월 raw 파일 누락 | GH Archive 쪽 됨 (744/744) / **S3 쪽: 7월 전부 없음** → 채우는 중 | S3 raw에는 `year=2026/month=06/`까지만 있음 (v1 Airflow가 꺼져 수집 중단). v1 `backfill.py`는 Lambda를 거쳐 Snowflake `COPY INTO`까지 하므로 쓰지 않는다. 대신 노트북에서 `download_hours.py` → `stage_s3_layout.py`(Lambda와 같은 키) → `aws s3 sync`로 채우고 `compare_s3_raw.py`로 744개·크기 일치 확인 |
 
 ### #5 상세
 
@@ -79,6 +79,40 @@ DuckDB 1.5.5 + PyPI 확장 패키지(`duckdb-extension-iceberg`, `-httpfs`, `-av
 
 - `iceberg_metadata(dir, allow_moved_paths=true)`로 파일별 행 수·상태를 볼 수 있다 (E1·E2 근거 자료로 사용 가능). `iceberg_snapshots`는 `allow_moved_paths`를 받지 않으므로 스냅샷 ID는 메타데이터 JSON에서 직접 읽는다.
 - 남은 확인: Athena가 쓴 테이블(3단계 이후)로 C1을 다시 확인. 노트북 실제 OS(§3 결정 필요)에서 확장 설치 확인.
+
+### #6·#7 상세 (Athena, 2026-11-22, workgroup `gh-archive-spike`)
+
+SQL: `bench/spike/athena/`. 데이터: S3 raw 2026-07-22 (노트북에서 올림).
+
+**#6 MERGE·OPTIMIZE·VACUUM**
+
+| 단계 | 결과 | 시간 / 스캔 |
+|---|---|---|
+| CTAS 0~11시 → Iceberg (`day(created_at)` 파티션) | 데이터 파일 1개, 1,972,571행, 41.7MB | 5.5초 |
+| MERGE 10~13시 (10·11시는 UPDATE, 12·13시는 INSERT) | 데이터 파일 +1, **위치 삭제 파일 +1 (337KB)**, 삭제 표시 329,270행. 행 2,312,345 = 고유 event_id 2,312,345 (중복 없음) | — |
+| OPTIMIZE (어제 파티션 형태, BIN_PACK) | 데이터 파일 1개, 2,312,345행, 49.0MB. **삭제 파일 1개, 329,270건이 메타데이터에 그대로 남음** | 6.3초 / 52.4MB |
+| VACUUM (보관 60초로 줄여서) | 옛 데이터 파일 2개는 S3에서 지워짐. **삭제 파일(337KB)은 남음**: 현재 스냅샷의 매니페스트가 계속 참조 | — |
+| 하루 파티션 전체 DELETE | **삭제 파일 생성 없이** 데이터 파일 0, 삭제 파일 0. 남아 있던 매달린 삭제 파일도 정리됨 | — |
+
+- Athena의 `$files`는 데이터 파일만 보여 준다. 삭제 파일은 `$snapshots`의 summary(`total-delete-files`, `total-position-deletes`)와 `$manifests`로 확인했다.
+- 해석: Iceberg의 알려진 "매달린 삭제 파일(dangling delete)" 문제. 데이터 재작성은 더 이상 살아 있는 데이터 파일을 가리키지 않는 삭제 파일을 지우지 않는다. Iceberg 1.6.1부터 `rewrite_position_delete_files`로 해결하지만, Athena는 Iceberg 1.4.2 기반이고 이 절차를 SQL로 제공하지 않는다.
+- **결정 필요 (ADR-007, 3단계):** 매일 MERGE + OPTIMIZE로는 삭제 파일이 하루 1개씩 영구히 쌓인다. 후보:
+  1. GH Archive 이벤트는 바뀌지 않으므로, 증분 구간이 겹치지 않게 해서 MERGE가 UPDATE할 행 자체를 없앤다 (삭제 파일이 생기는지 3단계에서 확인).
+  2. **하루 파티션 전체를 지우고 다시 넣는 방식** (`DELETE` 파티션 전체 → `INSERT`). 이번에 삭제 파일 없이 처리되는 것을 확인했다. 재실행해도 중복이 없다.
+- 벤치마크 테이블(7월 고정)은 한 번에 만들고 MERGE하지 않으므로 영향이 없다. 단 E2에서 파일 수를 셀 때 삭제 파일을 따로 센다.
+
+**#7 CTAS `ORDER BY repo_id`**
+
+7월 22일 하루 전체(3.93M행)를 raw에서 CTAS. 정렬 있는 쪽 7.4초 / 475.6MB 스캔.
+
+| 레이아웃 | 파일 수 | 파일별 repo_id 최소 | 파일별 repo_id 최대 |
+|---|---|---|---|
+| 정렬 없음 | 3 | 3,314 · 5,625 · 10,664 | 약 13.09억 (세 파일 모두) |
+| 정렬 있음 | 3 | 3,314 · 37,448,451 · 92,577,373 | 약 13.09억 (세 파일 모두) |
+
+- 정렬한 쪽도 파일 범위가 거의 통째로 겹친다. 파일 단위 건너뛰기에 쓸 수 없다. Athena가 여러 작업자에게 나눠 쓰면서 전체 정렬 순서가 파일 단위로 유지되지 않는 것으로 보인다 (원인은 추정).
+- 파일 안에서 정렬됐는지(Parquet 행 그룹 통계)는 확인하지 않았다.
+- 결론: ADR-013의 대안대로 E3 정렬 테이블은 DuckDB에서 정렬한 뒤 PyIceberg로 쓴다. E3는 2차 범위다.
 
 ### #10 상세
 

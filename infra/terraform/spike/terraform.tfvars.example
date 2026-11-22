@@ -1,0 +1,4 @@
+# terraform.tfvars로 복사해서 값을 채운다. terraform.tfvars는 git에 올리지 않는다.
+raw_bucket_name = "gh-archive-raw-<계정 ID>"
+budget_email    = ""
+# create_ec2    = true   # EC2 스파이크(#10, #11)를 할 때만

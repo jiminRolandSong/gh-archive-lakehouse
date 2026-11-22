@@ -1,0 +1,18 @@
+#!/bin/bash
+# 측정용 EC2 첫 부팅 스크립트 (ADR-017).
+set -euxo pipefail
+
+# 1) 가장 먼저 자동 종료를 예약한다. 아래 설치가 실패해도 예약은 남는다.
+#    연장: sudo shutdown -c 후 sudo shutdown -h +분
+shutdown -h +${auto_shutdown_minutes}
+
+# 2) 스파이크에 필요한 도구. 패키지 이름이 없으면 그 줄만 실패하고 다음으로 넘어간다.
+dnf install -y git || true
+dnf install -y python3.12 python3.12-pip || dnf install -y python3.11 python3.11-pip || true
+
+# 3) PostgreSQL 16 (스파이크 #10)
+dnf install -y postgresql16 postgresql16-server || true
+if command -v postgresql-setup >/dev/null; then
+  postgresql-setup --initdb || true
+  systemctl enable --now postgresql || true
+fi

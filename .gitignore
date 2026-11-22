@@ -25,5 +25,12 @@ images/
 # Airflow
 airflow/logs/
 airflow/.env
-# ·ÎÄÃ ¿øº»¡¤º¯È¯ µ¥ÀÌÅÍ (ingestion/download_hours.py)
+# ë¡œì»¬ ì›ë³¸Â·ë³€í™˜ ë°ì´í„° (ingestion/download_hours.py)
 data/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+crash.log

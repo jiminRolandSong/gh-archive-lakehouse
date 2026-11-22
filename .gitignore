@@ -25,3 +25,5 @@ images/
 # Airflow
 airflow/logs/
 airflow/.env
+# 로컬 원본·변환 데이터 (ingestion/download_hours.py)
+data/

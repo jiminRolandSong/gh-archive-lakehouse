@@ -1,4 +1,4 @@
-# 측정용 EC2 (ADR-017). create_ec2 = true일 때만 만든다.
+# 측정용 EC2 (ADR-017). create_ec2 = true일 때만 만든다. 네트워크는 network.tf.
 # 접속은 SSM Session Manager로 한다. SSH 키와 인바운드 포트는 없다.
 
 data "aws_ssm_parameter" "al2023" {
@@ -7,38 +7,12 @@ data "aws_ssm_parameter" "al2023" {
   name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
 }
 
-data "aws_vpc" "default" {
-  count = var.create_ec2 ? 1 : 0
-
-  default = true
-}
-
-# 이 인스턴스 종류를 제공하는 가용 영역 중 첫 번째를 쓴다.
-data "aws_ec2_instance_type_offerings" "bench" {
-  count = var.create_ec2 ? 1 : 0
-
-  location_type = "availability-zone"
-
-  filter {
-    name   = "instance-type"
-    values = [var.instance_type]
-  }
-}
-
-data "aws_subnet" "bench" {
-  count = var.create_ec2 ? 1 : 0
-
-  vpc_id            = data.aws_vpc.default[0].id
-  availability_zone = sort(data.aws_ec2_instance_type_offerings.bench[0].locations)[0]
-  default_for_az    = true
-}
-
 resource "aws_security_group" "bench" {
   count = var.create_ec2 ? 1 : 0
 
   name        = "gh-archive-spike-bench"
   description = "Benchmark EC2: no inbound, all outbound (SSM, S3)"
-  vpc_id      = data.aws_vpc.default[0].id
+  vpc_id      = aws_vpc.bench[0].id
 
   egress {
     from_port   = 0
@@ -108,7 +82,7 @@ resource "aws_instance" "bench" {
 
   ami                         = data.aws_ssm_parameter.al2023[0].value
   instance_type               = var.instance_type
-  subnet_id                   = data.aws_subnet.bench[0].id
+  subnet_id                   = aws_subnet.bench[0].id
   vpc_security_group_ids      = [aws_security_group.bench[0].id]
   iam_instance_profile        = aws_iam_instance_profile.bench[0].name
   associate_public_ip_address = true

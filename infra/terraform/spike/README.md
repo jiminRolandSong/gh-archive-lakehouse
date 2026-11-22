@@ -12,6 +12,7 @@
 | Athena workgroup `gh-archive-spike` | 쿼리당 스캔 상한 10GB, 결과 재사용 없음 | 쿼리당 스캔 TB × $5 |
 | AWS Budgets 월 20달러 알림 (`budget_email`을 넣었을 때만) | 비용 사고 감지 | 0 |
 | 측정용 EC2 m7i.xlarge + gp3 50GB (`create_ec2 = true`일 때만) | #10 PG 적재, #11 콜드 상태 | 켜 둔 시간 × $0.2016 + 디스크 |
+| 전용 VPC, 공용 서브넷, 인터넷 게이트웨이, 라우팅 테이블 (`create_ec2 = true`일 때만) | 계정에 기본 VPC가 없어서 EC2용으로 만든다. NAT 없음 | 0 |
 
 EC2는 SSM Session Manager로 접속한다. SSH 키와 인바운드 포트가 없다. 부팅 후 3시간이 지나면 자동으로 중지된다.
 

@@ -1,0 +1,306 @@
+# 0단계 설계: GH Archive 레이크하우스와 쿼리 엔진 벤치마크
+
+> 상태: **0단계 결정 완료 (2026-11-16), 외부 리뷰 반영 (ADR-015), 1단계 스파이크 결과 반영 (2026-11-22: ADR-016 고정 기간 7월·Q4 정의, ADR-017 정식 측정은 EC2, ADR-018 스파이크용 Terraform, ADR-019 새 저장소).** 남은 항목은 §7 "1단계 스파이크에서 확인"과 §8 "작은 미결정"뿐이다.
+> 결정마다 상세 근거는 `docs/adr/`에 있다. 이 문서는 전체 그림과 "왜 이렇게 했는지"의 요약이다. 스파이크 진행 상황은 `docs/spike/phase1-results.md`.
+
+---
+
+## 0. 프로젝트 한 줄 정의
+
+**같은 GH Archive 데이터와 같은 쿼리를, Iceberg 테이블의 저장 방식과 쿼리 엔진만 바꿔 가며 측정하고, 차이가 왜 나는지 저장 구조로 설명한다.**
+
+- 측정하는 숫자: **실행 시간, 읽은 데이터 양, 쿼리당 비용**
+- 실험은 두 종류로 분리한다. 섞지 않는다.
+  - **레이아웃 실험** (엔진 고정, 저장 방식만 변경): 통제 실험. 원인 분석의 중심.
+  - **엔진 비교** (테이블 고정, 엔진만 변경): 실행 위치와 과금 방식이 엔진마다 달라서, 조건을 표에 함께 적는 맥락 비교.
+
+---
+
+## 1. 결정 요약
+
+| # | 결정 | 한 줄 이유 | ADR |
+|---|---|---|---|
+| 1 | 쓰기 엔진 = **Athena**, 카탈로그 = **Glue**, 컴팩션 = Athena `OPTIMIZE` | Iceberg가 처음이라 불확실한 도구를 줄인다. dbt-athena가 가장 성숙했고 비용은 무시할 수준 | 001 |
+| 2 | 수집 = **EventBridge → Lambda → S3** (Airflow에서 분리) | 노트북이 꺼져도 수집이 끊기지 않는다. 변환은 늦게 돌아도 따라잡는다 | 002 |
+| 3 | 변환 오케스트레이션 = **MWAA Serverless** (스파이크 통과 조건부, 대안 GitHub Actions), dbt는 **하루 1회** | Airflow를 유지하면서 상시 운영하고 쓴 만큼만 과금. 대시보드가 일 단위라 매시 실행은 불필요 | 003, 015 |
+| 4 | 계층 = **bronze + silver + gold(기존 마트)** | 원본 보존 + "JSON vs 타입 컬럼" 실험이 공짜로 생긴다 | 004 |
+| 5 | 쿼리 출처 = **기존 마트 4개 + 메커니즘 확인용 3개** | 실제 대시보드 쿼리로 이야기하고, 확인용 쿼리로 원인을 분리해 증명 | 005, 014 |
+| 6 | silver = **silver_events + silver_pr_labels**, 쿼리가 쓰는 칸만. event_id는 string | 쓰지 않는 칸은 넣지 않는다. 라벨 리스트는 평평한 별도 테이블로 | 006 |
+| 7 | 파티션 = **`day(created_at)`** | 모든 쿼리가 날짜 기준. 증분 merge가 최근 1~2일만 건드림 | 006 |
+| 8 | 정렬 = **없음** (실험 변수로만) | Athena 정렬 지원이 불확실. 측정한 뒤에 기본값으로 올릴지 결정 | 007 |
+| 9 | 컴팩션 = **매일, 어제 파티션만** / 스냅샷 = **7일 보관** | 규칙이 단순하다. 7일이면 잘못된 dbt 실행을 되돌리는 장애 대응이 가능 | 007 |
+| 10 | 엔진 = **DuckDB + Athena + PostgreSQL(힙 / 인덱스 두 버전)** + **Snowflake 네이티브 기준값(Q1~Q4)**. Trino 제외, Snowflake의 Iceberg 읽기는 2차 | PG 인덱스(BRIN·B-tree) = "행 저장소가 어디까지 따라오나" (DBRE 이야기). Snowflake 기준값 = "옮기기 전과 후" | 008, 015 |
+| 11 | 규모 = **XS(1시간)/S(1일)/M(7일)/L(30일)**, 기간 = **2026년 7월 고정** (10월에서 변경), 엔진 3개 모두 4단계 | 재현성을 위해 과거 기간을 고정. L이 있어야 월 코호트와 규모 확장을 볼 수 있음. 8월 중순 이후 GH Archive 수집이 불안정 | 009, 016 |
+| 12 | 측정 = **콜드 3회 + 웜 5회(웜업 1회 제외), 중앙값**, 쿼리 순서 섞기, 결과 캐시 항상 끔 | 웜만 재면 노트북 엔진이 유리하게 왜곡된다 | 010 |
+| 13 | 데이터 위치 = **DuckDB·PG는 측정용 EC2의 로컬 디스크 사본, Athena는 S3** + DuckDB로 "로컬 vs S3" 1회 비교 (리전 내부) | 엔진이 아니라 네트워크를 재는 일을 막고, 네트워크 비중을 숫자로 제시 | 011, 017 |
+| 14 | DuckDB·PG 비용 = **측정에 실제로 쓴 EC2(m7i.xlarge) 요금 × 실행 시간** | 0원 표기는 "다 로컬로 하면 되지 않나"라는 반론에 답할 수 없다. 환산이 아니라 실제 요금 | 012, 017 |
+| 15 | 실험 = **E1~E5** (E6 스냅샷 누적 제외) | E1~E5로 핵심 원리를 모두 다룬다. E6은 기다리는 시간이 길다 | 013 |
+| 16 | **1차 / 2차 완성선** 분리 | 주 5~8시간 기준으로 전체 범위가 길다. 1차만으로 포트폴리오가 성립하게 한다 | 015 |
+| 17 | silver가 너무 작을 경우의 대안을 미리 정함 (bronze로 규모 실험 / 기간 확장 / 스캔량·비용 중심 서술) | 칸 7개라 30일도 1~2GB일 가능성. 모든 엔진이 비슷하게 빠르면 설명할 차이가 없다 | 015 |
+| 18 | Q4 = 라벨별 **"라벨이 붙은 PR 수"** (`count(distinct repo_id, pr_number)`) 일별 Top 20. `payload.labels` 펼치기는 유지 | `payload.labels`는 PR의 현재 라벨 전체라 기존 `count(*)`는 중복 집계. 배열 펼치기를 남겨 E5를 지킨다 | 016 |
+| 19 | **개발은 노트북(XS·S), 정식 측정은 EC2 m7i.xlarge On-Demand** (us-east-1, 측정할 때만 생성하고 끝나면 destroy, 자동 종료 예약) | Linux에서 콜드 상태를 만들 수 있고, 노트북 잡음(발열·백그라운드·코어 혼합)이 없다. 1차 전체 약 10~15달러 추정 | 017 |
+| 20 | 1단계 AWS 스파이크는 **`infra/terraform/spike/` 임시 Terraform**으로, 끝나면 destroy | "Terraform으로만" 규칙과 "Terraform은 2단계" 순서 충돌 해결 | 018 |
+| 21 | 업그레이드는 **새 저장소 `gh-archive-lakehouse`**에서. v1 `gh-archive-dbt`는 그대로 두고, 필요한 파일만 수정 없이 가져와 시작 | v1이 "옮기기 전"으로 남고, 새 이력이 이 프로젝트의 변경만 담는다. AWS 리소스는 공유하므로 새 Lambda 배포는 기준값 측정 뒤 | 019 |
+
+---
+
+## 2. 아키텍처
+
+```
+GH Archive (hourly .json.gz)
+   │  EventBridge (매시) → Lambda: 파일을 받아 S3에 올리기만 함
+   ▼
+S3 raw/year=/month=/day=/hour=/*.json.gz        ← 기존 경로 유지
+   │  Athena 외부 테이블
+   ▼
+bronze_events (Iceberg)         payload = JSON 문자열 그대로
+   │  dbt-athena
+   ▼
+silver_events (Iceberg, day 파티션)      silver_pr_labels (Iceberg, 라벨 1개 = 1행)
+   │  dbt-athena
+   ▼
+gold: 기존 마트 4개 (trending, retention, language_trends, label_usage) + daily_insights
+   │
+   ▼
+Streamlit + Claude 인사이트 (기능 추가 없음, 데이터 소스 연결만 변경)
+
+카탈로그: AWS Glue
+오케스트레이션: MWAA Serverless (조건부, 대안 GitHub Actions)
+  - 매일 1회: dbt build (증분) → OPTIMIZE(어제 파티션) → VACUUM(7일) → Claude 인사이트
+벤치마크: bench/ → DuckDB(EC2 로컬 사본), Athena(S3), PostgreSQL(EC2에 적재, 힙 / 인덱스)
+  - 정식 측정 환경: EC2 m7i.xlarge (측정할 때만 생성), 개발은 노트북 (ADR-017)
+기준값: Snowflake 네이티브 테이블 (제거 전 1회 측정)
+```
+
+---
+
+## 3. 현재 구조에서 바뀌는 부분 (코드 확인 기준)
+
+> 작업은 새 저장소 `gh-archive-lakehouse`에서 한다 (ADR-019). 아래 "현재"는 v1 저장소 `gh-archive-dbt`(커밋 `f60c448`)의 상태이고, 새 저장소의 첫 커밋은 이 파일들을 수정 없이 가져온 것이다.
+
+| 영역 | 현재 | 이후 |
+|---|---|---|
+| 수집 트리거 | 로컬 Airflow DAG가 Lambda 호출 (EventBridge 규칙은 꺼져 있음) | EventBridge 규칙 활성화 |
+| Lambda | S3 업로드 + Snowflake `COPY INTO` | **S3 업로드만** (`copy_into_snowflake` 제거) |
+| S3 raw 경로 | `raw/year=/month=/day=/hour=/` | 유지 |
+| 저장소 | Snowflake RAW.raw_events | Iceberg bronze / silver / gold |
+| dbt | dbt-snowflake, `payload:...::` VARIANT 문법, `lateral flatten`, `qualify`, `cluster_by` | dbt-athena, Athena JSON 함수와 `UNNEST`로 재작성. `int_pr_labels` → `silver_pr_labels` 테이블로 승격. `mart_label_usage`는 Q4 새 정의로 수정 (ADR-016) |
+| 오케스트레이션 | 로컬 docker compose Airflow, 매시 실행, DAG 안에 Snowflake profile 직접 작성 | MWAA Serverless (YAML DAG), **하루 1회**. 스파이크 실패 시 GitHub Actions. 로컬 Airflow는 개발·백필 용도로만 |
+| Snowflake 실험 코드 | `analyses/snowlake_setup/` (Stream/Task) | 새 저장소로 가져오지 않음 |
+| 저장소 | `gh-archive-dbt` (v1) | `gh-archive-lakehouse` (새 저장소). v1은 기준값 측정 뒤 보관 처리 검토 |
+| Streamlit | Snowflake 연결 | 새 소스 연결 (§8 미결정) |
+| 인프라 | 수동 생성 | Terraform (S3, Glue, Athena workgroup, Lambda, EventBridge, IAM, Budgets, 측정용 EC2) |
+| CI | 없음 | GitHub Actions (lint, pytest, XS 규모 dbt build) |
+| 벤치마크 | 없음 | `bench/` 신규 |
+
+---
+
+## 4. 테이블 설계
+
+### bronze_events
+- 공통 컬럼(event_id, event_type, created_at, actor, repo) + `payload` JSON 문자열
+- 원본 보존, E5 실험의 "JSON" 쪽
+
+### silver_events (`day(created_at)` 파티션, 정렬 없음)
+| 칸 | 타입 |
+|---|---|
+| event_id | string |
+| event_type | string |
+| created_at | timestamp |
+| actor_id | bigint |
+| actor_login | string |
+| repo_id | bigint |
+| repo_name | string |
+
+### silver_pr_labels (파티션은 실제 크기 측정 후 결정)
+| 칸 | 타입 |
+|---|---|
+| event_id, created_at, repo_id, repo_name, actor_id | silver_events와 동일 |
+| pr_number | int |
+| label_name, label_color | string |
+
+- 원천: `PullRequestEvent` 중 `action = 'labeled'`의 `payload.labels`를 펼친다. `payload.labels`는 그 시점 PR의 라벨 전체다 (ADR-016).
+
+### 유지 관리
+- 매일: 어제 파티션 `OPTIMIZE ... REWRITE DATA USING BIN_PACK` → `VACUUM` (스냅샷 7일 보관)
+- 목표 파일 크기: Iceberg 기본값 512MB (실측 후 조정)
+
+---
+
+## 5. 벤치마크 설계
+
+### 엔진
+| 엔진 | 데이터 위치 | 비용 계산 |
+|---|---|---|
+| DuckDB | EC2 로컬 디스크 사본 (+ S3 직접 읽기 1회 비교) | 실행 초 × m7i.xlarge 시간당 요금 / 3600 |
+| Athena | S3 | 스캔 TB × $5, 쿼리당 최소 10MB |
+| PostgreSQL (힙) | EC2의 PostgreSQL 일반 테이블에 적재, 인덱스 없음 | 위와 같음 |
+| PostgreSQL (인덱스) | 같은 테이블 + `created_at` BRIN, `repo_id` B-tree. 인덱스 생성 시간과 크기도 기록 | 위와 같음 |
+| Snowflake (기준값) | 기존 네이티브 테이블. **Q1~Q4만, 제거 전 1회**. 엔진 비교 표와 분리해 "이전 구조"로 표시 | X-Small 크레딧 × 실행 시간 (60초 최소 과금 반영) |
+
+> PG BRIN은 블록별 값 범위를 기록해 건너뛰는 방식으로, Iceberg 파일별 min/max 통계와 같은 원리다. "행 저장소도 같은 트릭으로 어디까지 따라오나"를 E1·E3와 나란히 비교한다.
+
+### 쿼리 세트 v1 (7개)
+| # | 쿼리 | 주로 쓰는 곳 |
+|---|---|---|
+| Q1 | trending_repos: 저장소별 일 집계 → 7일 이동합 → Top 100 | 엔진 비교, E2 |
+| Q2 | contributor_retention: 첫 활동 월 코호트 → 월별 잔존 | 엔진 비교, E2 |
+| Q3 | language_trends: 일별 카테고리 집계 → 7일 전 비교 | 엔진 비교, E2 |
+| Q4 | label_usage: PR 라벨별 "라벨이 붙은 PR 수" 일별 Top 20 (ADR-016) | 엔진 비교, **E5** (bronze vs silver) |
+| Q5 | 특정 하루 조회 | **E1** (파티션 프루닝) |
+| Q6 | 특정 저장소 하나 조회 | **E3** (정렬과 min/max 통계) |
+| Q7 | `SELECT *` vs 필요한 칸만 | **E4** (컬럼 저장) |
+
+### 레이아웃 실험 (고정 엔진: DuckDB, E1·E4는 Athena에서도 측정)
+| ID | 비교 | 증명하는 것 |
+|---|---|---|
+| E1 | 파티션 없음 vs `day` | 날짜 조건이 있으면 나머지 날짜 파일을 열지 않는다 |
+| E2 | 시간 단위로 잘게 쓴 변형 테이블 vs 컴팩션 후 | 데이터 양이 같아도 파일 수가 많으면 느리다 (dbt가 하루 1회라 작은 파일이 자연히 생기지 않으므로 변형 테이블을 따로 만든다) |
+| E3 | 정렬 없음 vs `repo_id` 정렬 | 정렬하면 특정 저장소 조회 때 파일을 건너뛴다 |
+| E4 | `SELECT *` vs 필요한 칸 | 컬럼 저장은 안 쓰는 칸을 읽지 않는다 |
+| E5 | bronze JSON vs silver 칸 | JSON 파싱과 배열 펼치기는 비싸다 |
+
+### 데이터 규모 (2026년 7월 고정, ADR-016)
+| 규모 | 구간 (UTC) |
+|---|---|
+| XS | 2026-07-22 14시 |
+| S | 2026-07-22 |
+| M | 2026-07-20 ~ 07-26 |
+| L | 2026-07-01 ~ 07-30 (07-16 22·23시 두 시간이 작음) |
+
+2차까지 엔진 3개 모두 4단계 측정 (1차 범위는 §6). PG 적재가 비현실적으로 길면 중단하고 그 사실을 결과로 기록.
+
+**silver가 너무 작을 위험:** S(07-22) 실측 silver 78.5MB, bronze 348MB → 추정 silver M 약 550MB / L 약 2.4GB, bronze M 약 2.4GB / L 약 10.4GB. 기준 ①(메모리보다 훨씬 작음)은 충족. ②는 4단계 이전에 DuckDB로 M 규모 Q1~Q3를 EC2에서 간단히 돌려 판단한다.
+- 기준: silver L이 노트북 메모리보다 훨씬 작고, M에서 엔진 간 시간 차이가 측정 오차 수준이면 "너무 작음"
+- 대안 (택1 또는 조합): ① 규모 실험을 bronze로 수행 ② 고정 기간을 몇 달로 확장 ③ 시간 대신 **스캔량과 비용 차이**를 결과의 중심으로 서술
+
+**전송 비용:** 측정용 EC2가 S3와 같은 리전이라 로컬 사본 전송 요금은 0이다. 그 사실을 결과에 기록한다 (ADR-017).
+
+**이벤트 구성:** 2026년 7월은 PushEvent가 93.7%, WatchEvent(별)는 하루 약 1,300건이다 (상류 수집 감소 영향으로 추정). Q1 순위 기준(별 수) 유지 여부는 4단계 SQL 동결 전에 정한다 (§8).
+
+### 측정 규칙
+- 콜드 3회, 웜 5회(웜업 1회 제외), **중앙값** + 최소·최대
+- 쿼리 순서는 라운드마다 섞고, 엔진은 동시에 실행하지 않는다
+- **결과 캐시는 항상 끈다**
+- 수집 지표: 클라이언트 측 실행 시간, 엔진 보고 실행 시간, 스캔 바이트, 스캔·건너뛴 파일 수(가능한 엔진만)
+- 엔진 간 결과(행 수 + 정렬 후 해시)가 다르면 그 측정은 무효
+- 결과마다 자동 기록: 엔진·버전, 하드웨어, 데이터 위치, Iceberg 스냅샷 ID, 레이아웃 ID, 규모, 콜드/웜, 반복 번호, git SHA
+- 결과 파일(`bench/results/*.jsonl`)은 추가만 하고 수정하지 않는다. 표와 그래프는 이 파일에서만 만든다
+
+---
+
+## 6. 단계별 완료 기준 (Definition of Done)
+
+> 기간은 적지 않는다. 각 단계는 완료 기준을 모두 충족해야 다음 단계로 넘어간다.
+
+### 1차 / 2차 완성선 (ADR-015)
+| | 1차 완성 (이것만으로 포트폴리오 성립) | 2차 확장 |
+|---|---|---|
+| 파이프라인 | 3단계 완료 | — |
+| 레이아웃 실험 | E1·E2·E4·E5 × DuckDB·Athena × S·M | E3, L 규모 |
+| 엔진 비교 | DuckDB·Athena × Q1~Q7 × S·M + **PG(힙·인덱스) × Q1~Q3 × M** | PG 전 쿼리·전 규모, L 규모 |
+| 기준값 | **Snowflake 네이티브 × Q1~Q4** (제거 전) | Snowflake가 Iceberg를 직접 읽는 비교 |
+| 문서 | README 1차판 (숫자, 원인 분석, 비용) | 2차 결과 추가 |
+
+- 1차에 PG를 좁게 넣는 이유: 목표 직무(DBRE)와 가장 가까운 비교라서 2차로 미루면 1차 결과물이 약해진다.
+- silver가 너무 작다고 판단되면(§5) 1차 규모 범위를 그 대안에 맞춰 조정한다.
+
+### 0단계: 설계 고정 ✅
+- [x] 결정 질문 해결 및 ADR 001~015 작성 (015 = 외부 리뷰 반영)
+- [x] 쿼리 세트 v1 목록 확정 (SQL 작성은 4단계)
+- [x] CLAUDE.md 업데이트
+
+### 1단계: 스파이크 (불확실한 것 먼저 확인)
+- [ ] §7 체크리스트 전 항목에 "됨 / 안 됨 / 대안" 기록
+- [ ] GH Archive 2026년 7월 실제 크기표 (시간·일 단위 gz 크기 ✅, 행 수, 이벤트 타입 분포, Parquet 크기)
+- [ ] `bench/CACHES.md`: 엔진별 캐시와 콜드 상태 만드는 방법 (실제 확인한 내용만)
+- [ ] silver S·M·L 예상 크기로 "너무 작음" 여부 판단, 필요 시 대안 선택 (§5)
+- [ ] 결과에 따라 ADR 상태 갱신 (특히 003, 013)
+- [x] 10월 데이터 불완전 대응: 기간 7월로 변경, S/M/XS/L 날짜 확정, Q4 정의 변경 (ADR-016)
+- [x] 측정 환경 결정: 개발 노트북 / 정식 측정 EC2 (ADR-017), 스파이크용 Terraform (ADR-018)
+- [ ] 새 저장소 `gh-archive-lakehouse` 시작: v1 파일 가져오기 → 설계 문서·ADR·CLAUDE.md → 스파이크 도구와 결과 (ADR-019)
+- [ ] `infra/terraform/spike/` 작성 → 사람이 apply → AWS 항목(#1~3·6·7·12)과 EC2 항목(#10·#11) 확인 → destroy
+
+### 2단계: 클라우드 기반 + CI
+- [ ] Terraform: S3, Glue DB, Athena workgroup(**쿼리당 스캔 상한**), Lambda, EventBridge, IAM(최소 권한), AWS Budgets 알림(월 20달러)
+- [ ] 측정용 EC2 모듈 (m7i.xlarge, gp3 50GB, 자동 종료 user data). 평소엔 만들지 않고 측정 때만 apply (ADR-017)
+- [ ] `infra/terraform/spike/`에서 재사용할 부분을 옮기고 `spike/` 삭제 (ADR-018)
+- [ ] 기존 Lambda와 EventBridge 규칙을 Terraform으로 가져오기
+- [ ] GitHub Actions: ruff, sqlfluff, pytest, `terraform plan`. AWS 접근은 OIDC
+- [ ] `apply`/`destroy`는 사람이 수동 실행
+
+### 3단계: 파이프라인 마이그레이션
+- [ ] **Snowflake 제거 전에** 네이티브 테이블로 Q1~Q4 기준값 측정 완료 (`bench/results/`에 저장, engine=snowflake_native)
+- [ ] Lambda에서 Snowflake 코드 제거, EventBridge로 매시간 S3 적재
+- [ ] Athena 외부 테이블 → bronze → silver_events / silver_pr_labels → gold 마트 4개
+- [ ] dbt tests 통과 (unique·not_null·accepted_values, raw 대비 행 수 조정)
+- [ ] 같은 시간대를 두 번 처리해도 중복 없음 (멱등성 테스트)
+- [ ] 오케스트레이션: 매일 dbt build → OPTIMIZE → VACUUM → 인사이트가 노트북 없이 동작
+- [ ] Streamlit 기존 화면이 새 소스로 동일하게 동작 (기능 추가 없음. 라벨 화면 숫자는 Q4 정의 수정으로 바뀜)
+- [ ] Snowflake 관련 코드와 의존성 전부 제거 (새 저장소 기준)
+- [ ] 새 Lambda 배포 후 v1 저장소 README에 보관 날짜 표기 (ADR-019)
+- [ ] 2026년 7월 raw 데이터가 S3에 빠짐없이 있음 확인 (필요 시 backfill)
+
+### 4단계: 벤치마크 하네스
+- [ ] 쿼리 v1 SQL 7개 작성·동결 (`bench/queries/v1/`, 엔진별 방언 분리)
+- [ ] `make bench ENGINE=duckdb LAYOUT=silver_day SCALE=M` 형태로 실행
+- [ ] 콜드/웜, 반복, 순서 섞기를 설정 파일로 제어
+- [ ] 결과 메타데이터 자동 기록, 엔진 간 정합성 검사 자동화
+- [ ] 같은 설정으로 두 번 돌렸을 때 중앙값 편차가 임계값 안 (임계값은 4단계 시작 시 결정). **EC2에서 확인**
+- [ ] 노트북에서는 XS·S로 기능·정합성만 확인하고, 노트북 실행 결과는 `bench/results/`에 남기지 않는다
+
+### 5단계: 레이아웃 실험 (1차: E1·E2·E4·E5 / 2차: E3)
+- [ ] 변형 테이블 생성 (파티션 없음, 시간 단위로 잘게 쓴 테이블, 2차: repo_id 정렬)
+- [ ] 실험별 결과 표와 그래프
+- [ ] 실험별 원인 분석 1단락 + 근거 (실행 계획, 스캔 바이트, 파일 수)
+- [ ] 예상과 다른 결과는 별도 섹션에 숨기지 않고 정리
+
+### 6단계: 엔진 비교
+- [ ] 1차: DuckDB·Athena × Q1~Q7 × S·M, PG(힙·인덱스) × Q1~Q3 × M / 2차: 전 엔진 × 전 쿼리 × XS~L
+- [ ] 정합성 통과 (Snowflake 기준값 포함)
+- [ ] DuckDB "로컬 vs S3" 비교로 네트워크 비중 제시
+- [ ] 엔진별 시간·스캔량·쿼리당 비용 표 (조건 칸 포함: 하드웨어, 데이터 위치, 비용 환산 기준, 전송 비용)
+- [ ] PG 적재 시간·디스크 사용량, 인덱스 생성 시간·크기 기록
+- [ ] PG 힙 vs 인덱스 vs Iceberg 비교: BRIN과 Iceberg min/max 통계의 원리 비교 서술
+- [ ] "어떤 상황에 어떤 엔진" 트레이드오프 정리
+
+### 7단계: 마무리
+- [ ] README: 아키텍처 다이어그램, 핵심 숫자 표, 트레이드오프, 월 비용(운영 / 실험)
+- [ ] 깨끗한 EC2에서 README만 보고 벤치마크 재현 성공
+- [ ] 실험용 클라우드 리소스 정리, 잔여 과금 확인
+
+---
+
+## 7. 1단계 스파이크에서 확인할 것
+
+> 진행 결과는 `docs/spike/phase1-results.md`에 기록한다.
+
+| # | 확인 항목 | 안 될 때 대안 | 관련 ADR |
+|---|---|---|---|
+| 1 | MWAA Serverless: dbt-core + dbt-athena가 코드 250MB 안에 들어가는가 | GitHub Actions 예약 실행 | 003 |
+| 2 | MWAA Serverless: 인터넷 없이 Athena·Glue·S3 호출이 되는가 | 〃 | 003 |
+| 3 | MWAA Serverless: dbt_utils를 미리 포함해 `dbt deps` 없이 실행되는가 | 〃 | 003 |
+| 4 | Snowflake 계정 상태(유료/트라이얼)와 2026년 7월 데이터가 Snowflake에 빠짐없이 있는가 | 있는 날짜만으로 S 규모 기준값 측정 | 015, 016 |
+| 5 | PR 라벨 위치: `payload.labels`인가 `payload.pull_request.labels`인가 | 모델 경로 수정 | 006, 016 |
+| 6 | Athena MERGE가 삭제 표시 파일(merge-on-read)을 만드는가, OPTIMIZE가 이를 정리하는가 | 컴팩션 주기 재검토 | 007 |
+| 7 | Athena CTAS `ORDER BY`로 파일별 repo_id 범위가 좁아지는가 | DuckDB 정렬 → PyIceberg로 쓰기 | 013 |
+| 8 | **로컬 사본 방식**: Iceberg 메타데이터는 S3 절대 경로를 담고 있어서 파일만 복사하면 경로가 맞지 않는다. 로컬 MinIO에 같은 버킷 이름으로 미러링하고 DuckDB의 S3 엔드포인트를 MinIO로 돌리는 방식, 또는 DuckDB의 경로 이동 허용 옵션 중 동작하는 것 확인 | 다른 방식 조사 | 011 |
+| 9 | DuckDB가 Glue 카탈로그 또는 메타데이터 파일 경로로 silver를 읽는가 (Glue 연동은 문서상 experimental) | 메타데이터 파일 경로 직접 지정 | 011 |
+| 10 | PostgreSQL 적재 방법 (DuckDB로 내보내 COPY 등)과 S 규모 적재 시간, 인덱스 생성 시간 (**시간은 EC2에서**) | 적재 도구 변경 | 008, 009, 015, 017 |
+| 11 | 엔진별 콜드 상태 만드는 방법과 결과 캐시 끄는 방법 (**EC2 Linux에서**) | — | 010, 017 |
+| 12 | 2026년 7월 raw 파일 누락 여부 (GH Archive 쪽 ✅, S3 쪽 미확인) | backfill | 009, 016 |
+
+---
+
+## 8. 작은 미결정 (해당 단계에서 결정)
+
+| 항목 | 결정 시점 |
+|---|---|
+| Streamlit이 gold를 읽는 방법 (Athena 직접 조회 vs 다른 방식) | 3단계 시작 시 |
+| Lambda 리전 (현재 us-east-1, 서울 이전 여부) | 2단계 Terraform 작성 시 |
+| silver_pr_labels 파티션 (월 단위 vs 없음) | 1단계 크기 측정 후 |
+| ~~노트북 엔진 비용 환산 기준 인스턴스~~ | ✅ 결정: 측정용 EC2 m7i.xlarge 실제 요금 (ADR-017) |
+| Q1 순위 기준 (별 수 유지 vs 전체 이벤트·고유 기여자) | 4단계 SQL 동결 전 |
+| 재현성 검증 임계값 (중앙값 편차 몇 % 이내) | 4단계 시작 시 |
+| PG L 규모 중단 임계값 (적재 시간·디스크) | 1단계 크기 측정 후 |
+| silver "너무 작음" 시 대안 선택 (bronze / 기간 확장 / 스캔량 중심) | 1단계 크기 측정 후 |

@@ -1,0 +1,155 @@
+# CLAUDE.md: GH Archive Lakehouse Benchmark
+
+> 이 저장소에서 작업하는 코딩 에이전트를 위한 규칙이다.
+> 설계 전체: `docs/phase0-design.md` / 결정 근거: `docs/adr/`
+> 설계 문서나 ADR과 충돌하는 작업을 요청받으면, 진행하지 말고 충돌 지점을 사람에게 알린다.
+> 이 저장소(`gh-archive-lakehouse`)는 v1 저장소 `gh-archive-dbt`(Snowflake 파이프라인)에서 필요한 파일만 가져와 새로 시작했다 (ADR-019). v1은 수정하지 않는다.
+
+## 1. 프로젝트 목적
+
+GH Archive 이벤트를 S3 위 Apache Iceberg 테이블로 저장하고, **같은 데이터와 같은 쿼리**를 테이블 저장 방식과 쿼리 엔진만 바꿔 가며 측정해서 **성능·비용 차이의 원인을 저장 구조 관점에서 설명**한다.
+
+- 주인공은 벤치마크와 원인 분석이다. 파이프라인(dbt, 오케스트레이션, Streamlit)은 데이터를 만드는 수단이다.
+- 모든 PR은 저장소 소유자가 리뷰하고, 리뷰어가 **코드를 한 줄씩 설명할 수 있어야** 한다. 영리한 코드보다 읽기 쉬운 코드를 쓴다.
+
+## 2. 아키텍처
+
+```
+GH Archive ─(EventBridge 매시)→ Lambda ─→ S3 raw/year=/month=/day=/hour=/
+                                              │ Athena 외부 테이블
+                                              ▼
+                       bronze_events (Iceberg, payload = JSON 문자열)
+                                              │ dbt-athena
+                                              ▼
+           silver_events (day 파티션)   silver_pr_labels (라벨 1개 = 1행)
+                                              │ dbt-athena
+                                              ▼
+                       gold: 기존 마트 4개 + daily_insights → Streamlit
+카탈로그: AWS Glue
+오케스트레이션: MWAA Serverless (ADR-003, 조건부, 대안 GitHub Actions) — 매일 1회: dbt build → OPTIMIZE → VACUUM → 인사이트
+벤치마크 엔진: DuckDB(EC2 로컬 사본) · Athena(S3) · PostgreSQL(EC2, 힙 / 인덱스 두 버전)
+측정 환경: 개발은 노트북(XS·S), 정식 측정은 EC2 m7i.xlarge (측정할 때만 생성, ADR-017)
+기준값: Snowflake 네이티브 테이블 Q1~Q4 (제거 전 1회만)
+```
+
+**확정된 설계 (바꾸려면 새 ADR 필요)**
+- 쓰기 엔진 Athena, 카탈로그 Glue (ADR-001)
+- Lambda는 S3 업로드만 한다. Snowflake 코드는 남기지 않는다 (ADR-002, 008)
+- silver 컬럼은 벤치마크 쿼리가 쓰는 것만. event_id는 string (ADR-006)
+- 파티션 `day(created_at)`, 정렬 없음, 매일 어제 파티션 컴팩션, 스냅샷 7일 (ADR-006, 007)
+- dbt는 하루 1회 실행한다 (ADR-015)
+- Trino는 사용하지 않는다. Snowflake는 **제거 전 기준값 측정(Q1~Q4) 용도로만** 쓰고, 그 뒤 파이프라인에서 완전히 제거한다 (ADR-008, 015)
+- 범위는 1차 / 2차 완성선으로 나뉜다. 2차 작업은 1차 완료 전에 시작하지 않는다 (ADR-015)
+- 고정 기간은 **2026년 7월**: XS = 07-22 14시, S = 07-22, M = 07-20~26, L = 07-01~30 (ADR-016)
+- Q4는 라벨별 "라벨이 붙은 PR 수"(`count(distinct repo_id, pr_number)`) 일별 Top 20 (ADR-016)
+- 개발·기능 확인은 노트북(XS·S), `bench/results/`에 남기는 정식 측정은 EC2 m7i.xlarge On-Demand(us-east-1)에서만 한다 (ADR-017)
+- 1단계 AWS 스파이크는 `infra/terraform/spike/` 임시 Terraform으로 하고 끝나면 destroy (ADR-018)
+- 작업 저장소는 `gh-archive-lakehouse`. v1 `gh-archive-dbt`는 건드리지 않는다. AWS 리소스(Lambda, EventBridge, raw 버킷)는 두 저장소가 공유하므로, 새 Lambda 배포는 Snowflake 기준값 측정 뒤에 한다 (ADR-019)
+- PR 라벨은 `payload.labels`(PR의 현재 라벨 전체)를 펼친다. `payload.pull_request`에는 id, url, number, head, base만 있다 (2025-10 GitHub Events API 변경, ADR-016)
+
+## 3. 디렉터리 구조
+
+```
+ingestion/         Lambda 수집 코드 (S3 업로드만), backfill.py, check_hour_sizes.py, download_hours.py
+models/            dbt 모델 (bronze, silver, gold)
+macros/            dbt 매크로
+orchestration/     MWAA Serverless YAML DAG (스파이크 결과에 따라 GitHub Actions로 대체 가능)
+airflow/           로컬 개발·백필용 Airflow
+streamlit_app.py   기존 앱 (데이터 소스 연결만 수정 허용)
+insights/          Claude 인사이트 생성 (기존 유지)
+bench/
+  queries/v1/      동결된 벤치마크 SQL 7개. 엔진별 방언은 queries/v1/<engine>/
+  engines/         엔진별 실행기. 파일 하나 = 엔진 하나 (duckdb.py, athena.py, postgres.py, snowflake_native.py)
+  layouts/         실험용 변형 테이블 생성 스크립트
+  config/          실행 설정 (규모, 반복, 콜드/웜, 비용 환산 기준)
+  results/         측정 결과 JSONL (추가만, 수정·삭제 금지)
+  report/          결과 → 표/그래프
+  CACHES.md        엔진별 캐시와 콜드 상태 만드는 방법 (실제 확인한 내용만)
+infra/terraform/   AWS 리소스 (측정용 EC2 모듈 포함)
+  spike/           1단계 스파이크용 임시 리소스 (ADR-018, 끝나면 destroy 후 삭제)
+docs/
+  phase0-design.md
+  adr/
+  spike/           1단계 스파이크 결과
+bench/spike/       1단계 스파이크용 측정 스크립트 (크기표 등)
+```
+
+## 4. 코드 규칙
+
+**단순성**
+- Python 3.12, 표준 라이브러리 우선. 의존성을 추가하면 PR 설명에 이유를 한 줄 적는다.
+- 같은 패턴이 세 번 나오기 전에는 추상화(베이스 클래스, 플러그인 레지스트리, 데코레이터)를 만들지 않는다. 엔진 실행기 3개는 비슷해 보여도 각각 독립 함수로 둔다.
+- 함수는 한 가지 일만 한다. 파일이 300줄을 넘으면 분리를 제안한다.
+- 메타프로그래밍, 동적 import, 암묵적 전역 상태를 쓰지 않는다.
+- SQL은 문자열 조합으로 만들지 않고 `.sql` 파일로 분리한다.
+
+**PR**
+- PR 하나 = 목적 하나. 기능 추가와 리팩터링을 섞지 않는다.
+- PR 설명 형식: 무엇을 / 왜 / 어떻게 검증했나 / 리뷰어가 특히 봐야 할 곳 / 해당 단계 완료 기준 체크리스트.
+- 설계 결정이 필요한 지점을 만나면 임의로 정하지 말고 PR 설명에 "결정 필요" 섹션으로 남긴다.
+
+**테스트·품질**
+- `ruff check`, `ruff format --check`, `sqlfluff lint` 통과
+- 새 로직에는 pytest를 추가한다
+- dbt 모델 변경 시 XS 규모(1시간)로 `dbt build` 통과
+
+## 5. 벤치마크 규칙 (가장 엄격하게 지킨다)
+
+1. `bench/queries/v1/`은 **동결**이다. 수정이 필요하면 `v2/`를 만들고 ADR을 쓴다.
+2. `bench/results/`는 추가만 한다. 기존 결과를 수정·삭제하지 않는다.
+3. 결과 행마다 자동 기록: 엔진·버전, 하드웨어, 데이터 위치, Iceberg 스냅샷 ID, 레이아웃 ID, 규모, 콜드/웜, 반복 번호, git SHA, 타임스탬프.
+4. **결과 캐시는 어떤 측정에서도 쓰지 않는다.**
+5. 콜드 3회, 웜 5회(웜업 1회 제외). 대표값은 중앙값, 최소·최대도 기록한다.
+6. 쿼리 순서는 라운드마다 섞는다. 엔진을 동시에 실행하지 않는다.
+7. 엔진 간 결과(행 수 + 정렬 후 해시)가 다르면 그 측정은 무효로 표시하고 원인을 조사한다.
+8. 수치를 손으로 옮기지 않는다. 표와 그래프는 `bench/report/`가 결과 파일에서 생성한다.
+9. 레이아웃 실험은 엔진을 고정하고 저장 방식만, 엔진 비교는 테이블을 고정하고 엔진만 바꾼다. 한 실험에서 섞지 않는다.
+10. 고정 기간은 2026년 7월(UTC, ADR-016). 규모 XS/S/M/L = 07-22 14시 / 07-22 / 07-20~26 / 07-01~30.
+11. 비용: Athena는 스캔 TB × $5(쿼리당 최소 10MB). DuckDB·PG는 측정에 쓴 EC2(m7i.xlarge) 시간당 요금 × 실행 시간 (요금과 조회 날짜는 `bench/config/`). Snowflake 기준값은 크레딧 × 실행 시간(60초 최소 과금 반영). 원본 숫자(실행 시간, 스캔 바이트)도 함께 저장한다. 로컬 사본 전송 비용은 같은 리전이라 0임을 기록한다.
+12. PostgreSQL은 힙(인덱스 없음)과 인덱스(`created_at` BRIN, `repo_id` B-tree) 두 레이아웃으로 측정하고, 인덱스 생성 시간과 크기를 기록한다.
+13. Snowflake 기준값은 엔진 비교 표와 분리해 "이전 구조"로 표시한다.
+14. 노트북에서 잰 시간은 `bench/results/`에 남기지 않는다. 결과 행의 하드웨어 칸에 인스턴스 종류와 디스크 설정(gp3 50GB, 3,000 IOPS, 125MB/s)을 기록한다.
+
+## 6. 비용·클라우드 안전 규칙
+
+- 클라우드 리소스는 Terraform으로만 만든다. 콘솔 수동 생성 금지.
+- 비용이 드는 명령(`terraform apply`, Athena 벤치마크 실행, MWAA 배포)은 에이전트가 **직접 실행하지 않는다.** 명령을 PR이나 메시지에 적어 사람이 실행한다.
+- 클라우드 엔진 대상 벤치마크는 `--allow-cloud` 플래그 없이 실행되지 않게 한다.
+- 측정용 EC2는 측정할 때만 만든다. user data에 자동 종료(기본 3시간)를 넣고, 끝나면 `terraform destroy`로 디스크까지 지운다. Spot은 쓰지 않는다.
+- bronze(JSON) 대상 Athena 쿼리는 비용이 몇 배로 튄다. bronze 실험은 DuckDB 로컬 사본으로 한다.
+- Athena workgroup에는 쿼리당 스캔 상한, 계정에는 Budgets 알림을 둔다.
+- 비밀값은 코드·로그·결과 파일에 남기지 않는다. CI의 AWS 접근은 OIDC로 한다.
+
+## 7. 범위 밖 (하지 않는 것)
+
+- Streamlit과 Claude 인사이트에 새 기능 추가
+- Trino, Spark 도입. Snowflake를 기준값 측정 외 용도로 사용
+- 요청받지 않은 엔진, 카탈로그, 실험 추가 (E6 스냅샷 누적 실험은 제외됨)
+- 측정 대상 코드의 성능 최적화
+
+## 8. 자주 쓰는 명령 (구현하면서 채운다)
+
+```bash
+make dbt-build SCALE=XS
+make bench ENGINE=duckdb LAYOUT=silver_day SCALE=M
+make report
+make lint test
+python ingestion/check_hour_sizes.py 2026-07   # 한 달치 시간별 파일 크기·누락 확인 (다운로드 없음)
+```
+
+## 9. 단계별 완료 기준
+
+현재 단계: **1단계 (스파이크)**
+
+| 단계 | 핵심 완료 기준 |
+|---|---|
+| 0 설계 고정 ✅ | ADR 001~015, 쿼리 목록 확정 (1단계 중 ADR 016~019 추가) |
+| 1 스파이크 | 설계 문서 §7 체크리스트 12개 전부 결과 기록, 7월 데이터 크기표, silver 크기 판단, CACHES.md. AWS·EC2 항목은 `infra/terraform/spike/`로 |
+| 2 클라우드 + CI | Terraform(스캔 상한·Budgets 포함, 측정용 EC2 모듈), 기존 Lambda·EventBridge 가져오기, CI(lint·pytest·plan, OIDC) |
+| 3 파이프라인 마이그레이션 | **Snowflake 기준값 먼저 측정**, bronze→silver→gold, dbt tests·멱등성, 노트북 없이 매일 작업 동작, Streamlit 동일 동작, Snowflake 완전 제거 |
+| 4 벤치마크 하네스 | 쿼리 v1 동결, 설정 기반 실행, 메타데이터·정합성 자동화, 재현성 검증(EC2) |
+| 5 레이아웃 실험 | 1차: E1·E2·E4·E5 × DuckDB·Athena × S·M / 2차: E3, L |
+| 6 엔진 비교 | 1차: DuckDB·Athena × Q1~Q7 × S·M + PG(힙·인덱스) × Q1~Q3 × M / 2차: 전체 |
+| 7 마무리 | README, 깨끗한 EC2에서 재현, 리소스 정리 |
+
+작업을 마칠 때는 해당 단계 완료 기준 중 무엇을 충족했고 무엇이 남았는지 PR 설명에 체크리스트로 적는다.

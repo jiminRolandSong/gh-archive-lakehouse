@@ -1,0 +1,183 @@
+# 1단계 스파이크 결과
+
+> 설계 문서 §7 체크리스트 12개의 "됨 / 안 됨 / 대안 / 미확인" 기록.
+> 시작: 2026-11-22. 실제 확인한 내용만 적는다. 추정은 "추정"이라고 표시한다.
+
+## 0. 설계를 바꾼 발견 → ADR-016으로 결정됨 (2026-11-22)
+
+### 0-1. 2026년 10월 GH Archive 데이터가 불완전함 → **결정: 고정 기간을 2026년 7월로 변경 (ADR-016). 처음엔 8월로 정했으나 8월 실측(§2-1)에서 17일 이후 불안정 확인**
+
+출처: gharchive.org issue #326 (2026-10-30, CNCF DevStats 작성, 메인테이너 답변 없음, 미해결).
+
+| 구간 | 시간당 이벤트 (보고된 값) |
+|---|---|
+| 2026-06-15 12시 | 162,822 |
+| 2026-10-01 12시 | 92,323 |
+| 2026-10-15 12시 | **3,191** (급락, 15시 파일은 push 0) |
+| 2026-10-22 12시 | 55,755 |
+| 2026-10-26 | 전환 구간 (일 평균 약 34k/시간) |
+| 2026-10-27 ~ 30 | **약 3,000 ~ 4,900** |
+
+- 보고자 추정 원인: 크롤러가 폴링 한 번에 100건 페이지 하나만 받아서 나머지가 유실됨. 2026년 9~10월에는 PushEvent 자체가 크게 줄었다는 분석도 있음.
+- 대안 후보 (사람이 결정):
+  1. 고정 기간을 10월 1~25일로 줄임. 단, 10-15 급락은 남는다.
+  2. 고정 기간을 더 이른 달로 옮김 (예: 2026년 6월. 아래 샘플 시간 기준 시간당 약 16만 건). → 선택: 7월.
+  3. OpenDigger 미러 `gharchive.open-digger.cn` 사용. 같은 파일명 규칙, **2026-09-06부터만** 있음, 완전성 보장 없음. 한 시간 비교에서 GH Archive보다 약 8배 많았다는 보고가 있음.
+- 영향: ADR-009(기간), §7 #12(누락 확인), §5 "silver가 너무 작을 위험" 판단.
+
+### 0-2. `payload.labels`는 "이번에 붙인 라벨"이 아니라 "PR의 현재 라벨 전체"임 → **결정: 펼치기는 유지, Q4는 라벨별 `count(distinct repo_id, pr_number)` (ADR-016)**
+
+- 기존 `int_pr_labels.sql`은 `labeled` 이벤트마다 `payload.labels` 전체를 펼친다.
+- 실측 결과 `payload.labels`는 PR에 붙어 있는 라벨 전체이고, 이번에 붙인 라벨은 `payload.label`(단수)에 따로 있다 (아래 #5).
+- 그래서 라벨을 3개 붙이면 첫 라벨은 3번, 둘째는 2번 집계된다. 기존 마트도 같은 방식이었으므로 Snowflake 기준값과 비교하려면 정의를 유지해야 하고, "라벨 사용 횟수"라는 의미를 원하면 `payload.label`로 바꿔야 한다.
+- 기존 마트의 `unique_prs = count(distinct event_id)`도 PR이 아니라 라벨 이벤트를 센다.
+- 검토한 선택지: (a) 기존 정의 유지 (b) `payload.label` 기준 (c) 펼치기 유지 + PR 수로 순위. (c)를 선택했다. 근거는 ADR-016.
+
+## 1. 체크리스트
+
+| # | 항목 | 결과 | 근거 / 다음 할 일 |
+|---|---|---|---|
+| 1 | MWAA Serverless: dbt-core + dbt-athena가 250MB 안에 들어가는가 | **부분 확인 (됨 가능성 높음)** | 새 venv에 `dbt-core 1.12.7 + dbt-athena 1.11.2` 설치 시 site-packages 151MB (pip 13MB 포함, Python 3.13, Linux). 실제 MWAA Serverless 런타임과 패키징 방식으로 배포해 봐야 확정 |
+| 2 | MWAA Serverless: 인터넷 없이 Athena·Glue·S3 호출 | 미확인 | AWS 계정 필요. 사람이 실행 |
+| 3 | dbt_utils를 미리 포함해 `dbt deps` 없이 실행 | 미확인 | `dbt_utils 1.3.0`은 매크로뿐이라 크기는 문제없음. `dbt_packages/`를 코드 번들에 넣어 실행되는지는 배포해서 확인 |
+| 4 | Snowflake 계정 상태와 7월 데이터 완전성 | 미확인 | 기간이 7월로 바뀜 (ADR-016) |
+| 5 | PR 라벨 위치 | **됨: `payload.labels` (최상위)** | 아래 "#5 상세" |
+| 6 | Athena MERGE의 merge-on-read와 OPTIMIZE | 미확인 | AWS 필요 (비용 발생, 사람이 실행) |
+| 7 | Athena CTAS `ORDER BY`로 파일별 repo_id 범위가 좁아지는가 | 미확인 | AWS 필요 |
+| 8 | 로컬 사본 방식 (MinIO 미러 / DuckDB 경로 이동) | **됨 (두 방식 모두). 추천: 파일 복사 + `allow_moved_paths` + `version` 지정** | 아래 "#8·#9 상세". Athena가 쓴 메타데이터로 3단계 이후 한 번 더 확인 |
+| 9 | DuckDB가 Glue 카탈로그 또는 메타데이터 경로로 silver를 읽는가 | **메타데이터 경로 방식: 됨** (S3 호환 서버 기준) / Glue 연동: 미확인 | Glue는 AWS 필요. 대안(메타데이터 경로 직접 지정)이 동작하므로 Glue 연동은 없어도 된다 |
+| 10 | PostgreSQL 적재 방법·시간·인덱스 | **방법: 됨 (XS, 작업 공간)** / 시간: 미확인 | 적재 방법은 확인. S 규모 시간은 정식 측정 환경인 EC2에서 잰다 (ADR-017, ADR-018) |
+| 11 | 엔진별 콜드 상태와 결과 캐시 끄기 | 미확인 | EC2 Linux에서 확인 (ADR-017). `bench/CACHES.md`는 실제 확인 후 작성 |
+| 12 | 2026년 7월 raw 파일 누락 | **GH Archive 쪽 됨 (744/744)**, S3 쪽 미확인 | §2-2. S3 쪽은 AWS에서 확인 |
+
+### #5 상세
+
+샘플: 로컬 `sample_hour.json.gz` = **2026-06-15 14시 UTC**, 158,388행 (GitHub Events API 변경 이후 파일).
+
+- `PullRequestEvent` 664건, 액션: opened 236, merged 202, labeled 187, assigned 17, closed 14, unlabeled 6, reopened 2.
+- `labeled`/`unlabeled` 이벤트의 payload 키: `action, label, labels, number, pull_request` (193건 모두 동일).
+- `payload.pull_request` 키: `base, head, id, number, url`만 남음. **`pull_request.labels`는 없음** (2025-10-07 Events API 변경).
+- `payload.label`(단수) = 이번에 붙이거나 뗀 라벨. `payload.labels` = PR의 현재 라벨 전체 (labeled 187건 중 145건이 2개 이상).
+- `unlabeled` 2건은 `label`이 null이고 `labels`가 비어 있음.
+- 결론: 기존 모델 경로 `payload:labels`, `payload:pull_request:number`는 지금 데이터에서도 유효. 의미 문제는 0-2.
+
+### #8·#9 상세
+
+환경: 노트북의 Claude 작업용 Linux VM (2코어, 3GB RAM). sudo·Docker·MinIO 다운로드는 막혀 있어 S3 호환 서버로 moto를 썼다.
+DuckDB 1.5.5 + PyPI 확장 패키지(`duckdb-extension-iceberg`, `-httpfs`, `-avro`, 모두 1.5.5). iceberg 확장은 avro 확장이 필요하다.
+테스트 테이블: PyIceberg로 `s3://gh-archive-lake/warehouse/gh/silver_events`에 만든 silver 7칸, `day(created_at)` 파티션, 6월 샘플 1시간 158,388행.
+
+| 방식 | 결과 |
+|---|---|
+| A. S3 호환 서버에 같은 버킷 이름으로 두고 DuckDB S3 엔드포인트만 교체 (`create secret ... endpoint, url_style 'path', use_ssl false`) + 메타데이터 파일 경로 | **됨** (158,388행). MinIO 미러 방식과 같은 원리. 로컬에 S3 호환 서버를 띄워야 한다 |
+| B1. 파일만 로컬로 복사, 메타데이터 파일 경로, 옵션 없음 | 안 됨. 메타데이터 안의 manifest 경로가 `s3://...`라 원래 S3로 접속을 시도 |
+| B2. 로컬 메타데이터 **파일** 경로 + `allow_moved_paths=true` | 안 됨. 이 옵션은 테이블 **디렉터리**를 받는다 |
+| B3. 테이블 디렉터리 + `allow_moved_paths=true` | 안 됨. Glue·SQL 카탈로그는 `version-hint.text`를 만들지 않아 버전을 모름 |
+| B4. B3 + `unsafe_enable_version_guessing` | 됨. 다만 이름대로 안전하지 않은 옵션 (최신 메타데이터 파일을 추측) |
+| **C1. 테이블 디렉터리 + `allow_moved_paths=true` + `version='<메타데이터 파일 이름에서 .metadata.json 뺀 것>'`** | **됨. 추천.** 서버가 필요 없고, 버전을 고정하므로 벤치마크 재현성(스냅샷 고정)과 맞는다 |
+| C3. `version-hint.text`를 직접 써 넣고 테이블 디렉터리 | 됨. C1의 대안 |
+
+- `iceberg_metadata(dir, allow_moved_paths=true)`로 파일별 행 수·상태를 볼 수 있다 (E1·E2 근거 자료로 사용 가능). `iceberg_snapshots`는 `allow_moved_paths`를 받지 않으므로 스냅샷 ID는 메타데이터 JSON에서 직접 읽는다.
+- 남은 확인: Athena가 쓴 테이블(3단계 이후)로 C1을 다시 확인. 노트북 실제 OS(§3 결정 필요)에서 확장 설치 확인.
+
+### #10 상세
+
+작업 공간(2 vCPU, 7GB RAM) PostgreSQL 16.15. 노트북 수치는 따로 잰다.
+
+| 단계 | 결과 |
+|---|---|
+| 방법 | DuckDB로 silver 7개 칸을 CSV로 내보냄 → `\copy ... (format csv, header)` |
+| XS (1시간, 158,388행) COPY | 0.20초 |
+| BRIN(`created_at`) 생성 | 0.02초, 24kB |
+| B-tree(`repo_id`) 생성 | 0.05초, 2.5MB |
+| 힙 크기 | 19MB (같은 데이터 Parquet zstd 4.5MB의 약 4배) |
+
+PG 적재는 병목이 아닐 가능성이 높다. L 규모에서도 단순 비례 계산으로 수 분 수준 (추정).
+
+## 2. 크기 측정 (샘플 1시간 기준)
+
+| 형태 | 크기 |
+|---|---|
+| 원본 json.gz | 21.83MB |
+| bronze (Parquet zstd, payload JSON 문자열) | 17.54MB |
+| silver_events (Parquet zstd, 7칸) | 4.47MB |
+
+이벤트 타입 분포 (같은 시간): PushEvent 84%, CreateEvent 10%, DeleteEvent 4%, 나머지 2% 미만.
+
+**silver 크기 추정 (추정, 10월 실측 아님):**
+- 2026년 6월 수준(시간당 약 16만 건)이면 L(30일) ≈ 4.47MB × 720 ≈ **3.2GB**.
+- 2026년 10월 보고 수준(1~25일 시간당 5~9만 건, 이후 약 3천 건)이면 L ≈ **1GB 안팎**.
+- 둘 다 §5 "너무 작음" 기준에 걸릴 가능성이 높다. 기간 결정(0-1) 뒤에 대안(bronze 규모 실험 / 기간 확장 / 스캔량 중심)을 고른다.
+
+## 2-1. 2026년 8월 시간별 gz 크기 (실측, 2026-11-22)
+
+`ingestion/check_hour_sizes.py 2026-08` 결과. 744개 파일 모두 존재 (HTTP 206), 합계 11.65GB.
+
+- 시간당 중앙값 18.9MB (1~16일만 보면 20.7MB).
+- "작은 시간" 기준: 그달 중앙값의 절반 미만. 175개 시간이 해당.
+- **1~16일은 대체로 정상.** 일 합계 370~534MB. 06일 14·16시, 07일 9~13시만 작음.
+- **17일부터 불안정.** 18~21일 크게 줄어듦 (20일 91.5MB), 22~24일 회복, 25~31일 다시 줄어듦 (28~30일 약 170~190MB).
+- 작은 시간이 하나도 없는 날: 01~05, 08~16, 23, 24, 26일. **가장 긴 연속 구간은 08~16일 (9일).**
+- 결론: 8월 안에서는 M(7일)·S·XS는 고를 수 있지만, **끊김 없는 L(30일)은 없다.** → 7월 확인 후 고정 기간을 7월로 변경 (§2-2, ADR-016).
+
+## 2-2. 2026년 7월 시간별 gz 크기 (실측, 2026-11-22)
+
+`ingestion/check_hour_sizes.py 2026-07` 결과. 744개 파일 모두 존재 (HTTP 206).
+
+- 시간당 중앙값 21.0MB. 일 합계 481.2(16일) ~ 570.9MB(4일), 합계 약 15.8GB.
+- 그달 중앙값의 절반 미만인 시간: **07-16 22시, 23시 두 개뿐.**
+- 결정 (ADR-016): XS = 07-22 14시, S = 07-22 (498.7MB), M = 07-20~26 (약 3.5GB), L = 07-01~30.
+- silver 추정 (gz 대비 약 20%, 6월 샘플 비율): L 약 3GB, M 약 0.7GB.
+
+## 2-3. S 규모 (2026-07-22) 크기표 (실측, 2026-11-22)
+
+`bench/spike/measure_day.py data/raw/2026-07-22-*.json.gz` 결과. 측정 환경: 노트북의 Claude 작업용 VM (DuckDB 1.5.5, 2코어, 메모리 제한 2GB). 시간 칸은 이 VM 기준이라 벤치마크 수치로 쓰지 않는다.
+
+| 테이블 | 행 수 | Parquet (zstd) | 비고 |
+|---|---|---|---|
+| 원본 json.gz (24개) | — | 498.7MB (gz) | |
+| bronze_events | 3,927,554 | 348.0MB | payload JSON 문자열 포함 |
+| silver_events | 3,927,554 | 78.5MB | 7칸. event_id 중복 없음 |
+| silver_pr_labels | 4,542 | 0.1MB | labeled 이벤트의 라벨 펼침 |
+
+이벤트 타입 분포: PushEvent 3,679,042 (**93.7%**), CreateEvent 161,024 (4.1%), DeleteEvent 70,317 (1.8%), PullRequestEvent 6,545, IssueCommentEvent 3,085, IssuesEvent 2,260, PullRequestReviewEvent 1,517, PullRequestReviewCommentEvent 1,360, **WatchEvent 1,347**, ReleaseEvent 509, ForkEvent 340, 나머지 200 미만.
+
+**규모별 추정 (S × 일수, 추정):**
+
+| 규모 | silver_events | bronze_events |
+|---|---|---|
+| M (7일) | 약 550MB | 약 2.4GB |
+| L (30일) | 약 2.4GB | 약 10.4GB |
+
+### 발견 1: silver는 "너무 작음" 기준의 절반을 이미 충족
+- 기준 (§5): ① silver L이 노트북 메모리보다 훨씬 작고 ② M에서 엔진 간 시간 차이가 측정 오차 수준.
+- ①은 충족: silver L 약 2.4GB, 노트북 RAM 16GB.
+- ②는 엔진을 실제로 돌려 봐야 안다. 4단계 하네스 이전에 DuckDB로 M 규모 Q1~Q3를 간단히 돌려 확인하는 것을 제안.
+- bronze L은 약 10GB라 규모 실험 대안 ①(bronze로 규모 실험)은 의미 있는 크기다.
+
+### 발견 2: 이벤트 구성이 크게 치우침 → Q1 의미 약화 (결정 필요, 급하지 않음)
+- 2026년 7월은 파일 크기로는 완전하지만, PushEvent가 93.7%이고 WatchEvent(별)는 하루 1,347건뿐이다. 상류 Events API 변경과 수집 감소의 영향으로 보인다 (issue #326 보고자의 "2026년 봄 non-push 이벤트 붕괴"와 일치, 확인된 원인은 아님).
+- Q1(trending_repos)은 7일 이동 별 수(`rolling_7d_stars`)로 순위를 매긴다. 별이 하루 1,347건이면 Top 100은 동점이 많아 대시보드 지표로서 의미가 약하다.
+- 벤치마크 관점에서는 문제가 작다: Q1의 비용은 전체 이벤트를 저장소·날짜로 집계하는 부분에서 나오고, 그 부분은 그대로다.
+- Q4도 라벨 행이 하루 4,542건으로 작다. 다만 E5의 비용은 bronze 전체에서 PR 이벤트를 골라 JSON을 파싱하는 데서 나오므로 실험은 성립한다.
+- 선택지: (a) 그대로 두고 README에 데이터 성질로 적기 (b) Q1 순위 기준을 별 → 전체 이벤트 수나 고유 기여자 수로 바꾸기 (ADR 필요). 4단계 SQL 동결 전까지 정하면 된다.
+
+## 2-4. 노트북 사양 (벤치마크 환경 후보)
+
+- Intel Core Ultra 5 125H (기본 3.6GHz), RAM 16GB (사용 가능 15.6GB), SSD 477GB (여유 약 116GB), Windows 64비트.
+- 저장소 작업은 Windows PowerShell에서 직접 실행 중.
+
+## 3. 남은 일
+
+결정됨 (2026-11-22): 정식 측정은 EC2 m7i.xlarge, 측정할 때만 생성 (ADR-017). AWS·EC2 스파이크는 `infra/terraform/spike/` 임시 Terraform (ADR-018).
+
+0. 새 저장소 `gh-archive-lakehouse` 시작 (ADR-019). 이 문서와 스파이크 도구(`ingestion/check_hour_sizes.py`, `ingestion/download_hours.py`, `bench/spike/`)는 v1 저장소의 로컬 브랜치에서 옮겨 왔다.
+1. `infra/terraform/spike/` 작성 (Claude) → 사람이 `terraform apply`
+2. AWS 항목 확인: #1 패키지 크기, #2·#3 MWAA Serverless, #6 MERGE·OPTIMIZE, #7 CTAS 정렬, #12 S3 raw 7월 누락
+3. EC2 항목 확인: #10 PG S 규모 적재 시간·인덱스, #11 콜드 상태 → `bench/CACHES.md`
+4. silver "너무 작음" 기준 ② 확인: EC2에서 DuckDB로 M 규모 Q1~Q3를 간단히 실행
+5. 사람이 `terraform destroy`
+6. #4 Snowflake: 계정 상태 확인 후 7월 데이터 조회 쿼리 실행
+7. ADR-003(MWAA), ADR-013 상태 갱신 → 1단계 완료
+
+결정 대기 (급하지 않음): Q1 순위 기준 (§2-3 발견 2), 4단계 SQL 동결 전까지.

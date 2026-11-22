@@ -1,0 +1,27 @@
+
+target/
+dbt_packages/
+dbt_modules/
+logs/
+.user.yml
+
+# never let a real profiles.yml get committed by accident
+profiles.yml
+!profiles.yml.template
+
+.env
+*.json.gz
+
+# Python virtual environment
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+
+# Local images / scratch files not part of the project
+images/
+
+# Airflow
+airflow/logs/
+airflow/.env

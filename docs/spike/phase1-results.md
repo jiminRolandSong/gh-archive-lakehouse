@@ -46,9 +46,9 @@
 | 7 | Athena CTAS `ORDER BY`로 파일별 repo_id 범위가 좁아지는가 | **안 됨** → 대안(DuckDB 정렬 → PyIceberg 쓰기) | 정렬한 테이블도 세 파일 모두 repo_id 최대값이 약 13.09억으로 범위가 겹침. E3는 2차 범위 |
 | 8 | 로컬 사본 방식 (MinIO 미러 / DuckDB 경로 이동) | **됨 (두 방식 모두). 추천: 파일 복사 + `allow_moved_paths` + `version` 지정** | 아래 "#8·#9 상세". Athena가 쓴 메타데이터로 3단계 이후 한 번 더 확인 |
 | 9 | DuckDB가 Glue 카탈로그 또는 메타데이터 경로로 silver를 읽는가 | **메타데이터 경로 방식: 됨** (S3 호환 서버 기준) / Glue 연동: 미확인 | Glue는 AWS 필요. 대안(메타데이터 경로 직접 지정)이 동작하므로 Glue 연동은 없어도 된다 |
-| 10 | PostgreSQL 적재 방법·시간·인덱스 | **방법: 됨 (XS, 작업 공간)** / 시간: 미확인 | 적재 방법은 확인. S 규모 시간은 정식 측정 환경인 EC2에서 잰다 (ADR-017, ADR-018) |
-| 11 | 엔진별 콜드 상태와 결과 캐시 끄기 | 미확인 | EC2 Linux에서 확인 (ADR-017). `bench/CACHES.md`는 실제 확인 후 작성 |
-| 12 | 2026년 7월 raw 파일 누락 | GH Archive 쪽 됨 (744/744) / **S3 쪽: 7월 전부 없음** → 채우는 중 | S3 raw에는 `year=2026/month=06/`까지만 있음 (v1 Airflow가 꺼져 수집 중단). v1 `backfill.py`는 Lambda를 거쳐 Snowflake `COPY INTO`까지 하므로 쓰지 않는다. 대신 노트북에서 `download_hours.py` → `stage_s3_layout.py`(Lambda와 같은 키) → `aws s3 sync`로 채우고 `compare_s3_raw.py`로 744개·크기 일치 확인 |
+| 10 | PostgreSQL 적재 방법·시간·인덱스 | **됨 (EC2, S 규모)**: COPY 4.8초, 힙 444MB, BRIN 0.4초·32kB, B-tree 1.1초·37MB | 아래 "#10·#11 상세". L은 `/tmp`(메모리 기반, 약 8GB) 대신 디스크나 하루씩 적재 |
+| 11 | 엔진별 콜드 상태와 결과 캐시 끄기 | **됨 (EC2)**: DuckDB = OS 캐시 비우기 + 새 프로세스, PG = 재시작 + OS 캐시 비우기 | `bench/CACHES.md`. 미해결: PG 콜드 읽기(약 210MB/s)가 디스크 실측(133MB/s)보다 빠른 이유 |
+| 12 | 2026년 7월 raw 파일 누락 | **됨**: GH Archive 744/744, S3도 744/744·크기 일치 (노트북에서 채움) | S3에는 원래 `month=06`까지만 있었음 (v1 수집 중단). `download_hours.py` → `stage_s3_layout.py` → `aws s3 sync` → `compare_s3_raw.py` |
 
 ### #5 상세
 
@@ -113,6 +113,24 @@ SQL: `bench/spike/athena/`. 데이터: S3 raw 2026-07-22 (노트북에서 올림
 - 정렬한 쪽도 파일 범위가 거의 통째로 겹친다. 파일 단위 건너뛰기에 쓸 수 없다. Athena가 여러 작업자에게 나눠 쓰면서 전체 정렬 순서가 파일 단위로 유지되지 않는 것으로 보인다 (원인은 추정).
 - 파일 안에서 정렬됐는지(Parquet 행 그룹 통계)는 확인하지 않았다.
 - 결론: ADR-013의 대안대로 E3 정렬 테이블은 DuckDB에서 정렬한 뒤 PyIceberg로 쓴다. E3는 2차 범위다.
+
+### #10·#11 상세 (EC2 m7i.xlarge, Amazon Linux 2023, 2026-11-22)
+
+`infra/terraform/spike`에 `create_ec2=true`로 띄웠다. 계정에 기본 VPC가 없어 `network.tf`로 전용 VPC를 추가했다. 스크립트: `bench/spike/ec2/`.
+
+| 항목 | 결과 |
+|---|---|
+| 환경 | Python 3.12.16, DuckDB 1.5.5, PostgreSQL 16.16 (기본 설정: shared_buffers 128MB, work_mem 4MB) |
+| S 크기표 재측정 | 3,927,554행 (노트북과 같음 → S3 데이터 = 원본), silver 78.2MB, bronze 347.8MB |
+| PG 적재 | Parquet→CSV 0.7초(377MB), COPY 4.8초, VACUUM ANALYZE 0.4초, 힙 444MB |
+| PG 인덱스 | BRIN(created_at) 0.4초·32kB, B-tree(repo_id) 1.1초·37MB |
+| DuckDB 콜드/웜 | 0.151~0.157초 / 0.073~0.074초 |
+| PG 테이블 전체 읽기 콜드/웜 | read 56,848·2.06~2.30초 / read 약 56,800·0.34초 (링 버퍼 → 웜 효과는 OS 캐시) |
+| PG 인덱스만 읽기 콜드/웜 | read 4,759 / read 0 |
+| 디스크 (dd direct I/O 2GB) | 133MB/s (gp3 125MiB/s와 일치) |
+
+- `count(distinct)`가 work_mem 4MB를 넘어 임시 파일 약 90MB를 썼다 → PG 설정을 기본값으로 둘지 결정 필요 (4단계 전).
+- 추정: M 적재 약 35초·힙 약 3GB, L 약 2.5분·힙 약 13GB. 50GB 디스크로 충분하다.
 
 ### #10 상세
 

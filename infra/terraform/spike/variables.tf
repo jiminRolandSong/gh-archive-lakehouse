@@ -44,3 +44,9 @@ variable "budget_email" {
   type        = string
   default     = ""
 }
+
+variable "create_mwaa" {
+  description = "MWAA Serverless 스파이크(#1~3)용 실행 역할과 버킷 버전 관리를 만들지 여부."
+  type        = bool
+  default     = false
+}

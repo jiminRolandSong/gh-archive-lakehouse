@@ -1,0 +1,13 @@
+# 스파이크 #1~3: MWAA Serverless에서 dbt-athena가 도는지만 확인하는 최소 프로젝트.
+name: gh_spike
+version: "0.1.0"
+config-version: 2
+profile: gh_spike
+model-paths: ["models"]
+packages-install-path: dbt_packages   # dbt_utils를 미리 넣어 두므로 dbt deps가 필요 없다
+
+models:
+  gh_spike:
+    +materialized: table
+    +table_type: iceberg
+    +format: parquet

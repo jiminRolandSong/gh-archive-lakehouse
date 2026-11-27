@@ -1,0 +1,8 @@
+version: 2
+models:
+  - name: spike_mwaa_hour
+    columns:
+      - name: event_id
+        data_tests: [not_null]
+      - name: event_sk
+        data_tests: [not_null, unique]

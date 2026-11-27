@@ -1,0 +1,15 @@
+# 스파이크 #1~3 워크플로 정의 (MWAA Serverless YAML, dag-factory 형식).
+# 코드는 create-workflow의 --code 로 넘기는 dist/mwaa_code.zip 이다 (build.sh).
+gh_archive_spike_dbt:
+  start_date: "2026-11-01"
+  schedule: null
+  catchup: false
+  tasks:
+    check_network:
+      operator: airflow.providers.standard.operators.python.PythonOperator
+      python_callable: run_dbt.check_network
+    dbt_build:
+      operator: airflow.providers.standard.operators.python.PythonOperator
+      python_callable: run_dbt.dbt_build
+      execution_timeout: 1800   # 초. 서비스 상한은 60분
+      dependencies: [check_network]

@@ -1,0 +1,6 @@
+version: 2
+sources:
+  - name: raw
+    schema: gh_archive_spike
+    tables:
+      - name: raw_events   # bench/spike/athena/01_raw_events_external.sql 로 만든 외부 테이블

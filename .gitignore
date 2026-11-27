@@ -34,3 +34,9 @@ data/
 *.tfstate.*
 terraform.tfvars
 crash.log
+
+# MWAA 스파이크 빌드 산출물 (build.sh)
+bench/spike/mwaa/build/
+bench/spike/mwaa/dist/
+def.json
+code.json

@@ -37,10 +37,10 @@
 
 | # | 항목 | 결과 | 근거 / 다음 할 일 |
 |---|---|---|---|
-| 1 | MWAA Serverless: dbt-core + dbt-athena가 250MB 안에 들어가는가 | **부분 확인 (됨 가능성 높음)** | 새 venv에 `dbt-core 1.12.7 + dbt-athena 1.11.2` 설치 시 site-packages 151MB (pip 13MB 포함, Python 3.13, Linux). 실제 MWAA Serverless 런타임과 패키징 방식으로 배포해 봐야 확정 |
-| 2 | MWAA Serverless: 인터넷 없이 Athena·Glue·S3 호출 | 미확인 | AWS 계정 필요. 사람이 실행 |
-| 3 | dbt_utils를 미리 포함해 `dbt deps` 없이 실행 | 미확인 | `dbt_utils 1.3.0`은 매크로뿐이라 크기는 문제없음. `dbt_packages/`를 코드 번들에 넣어 실행되는지는 배포해서 확인 |
-| 4 | Snowflake 계정 상태와 7월 데이터 완전성 | 미확인 | S3 수집이 6월에 멈췄으므로 Snowflake에도 7월은 없을 가능성이 높다. 결정 필요: 기준값용으로 7월 S·M만 Snowflake에 1회 적재 vs Snowflake에 있는 기간으로 측정하고 "다른 데이터"임을 명시 |
+| 1 | MWAA Serverless: dbt-core + dbt-athena가 250MB 안에 들어가는가 | **크기는 됨 (비압축 106MB, zip 28MB). 워커 실행은 배포 대기** | pip 그대로 280MB → 실험용 파서 바이너리(145MB)·stub·사전 설치 패키지 제거. protobuf 충돌로 하위 프로세스 실행 필요. 아래 "#1~3 상세" |
+| 2 | MWAA Serverless: 인터넷 없이 Athena·Glue·S3 호출 | 미확인 (배포 준비 완료) | `run_dbt.check_network`가 STS·S3·Athena·Glue와 인터넷 접근을 기록. 사람이 `bench/spike/mwaa/README.md` 순서로 실행 |
+| 3 | dbt_utils를 미리 포함해 `dbt deps` 없이 실행 | **로컬 parse 됨**, 워커 실행은 배포 대기 | dbt_utils 1.3.0을 `gh_spike/dbt_packages/`에 넣은 상태로 Python 3.12에서 `dbt ls` 성공 (모델 1, 테스트 3). 워커에서 `dbt build` PASS 4 확인 필요 |
+| 4 | Snowflake 계정 상태와 7월 데이터 완전성 | **7월 없음.** `GH_ARCHIVE.RAW.RAW_EVENTS`에는 2026-06-15 00:00 ~ 06-30 17:59, 16일, 55,746,846행만 있음. 웨어하우스(COMPUTE_WH, X-Small)는 동작함. 결제 상태(트라이얼 종료 여부) 확인 필요 | 결정 필요: 기준값용으로 7월 M(07-20~26)을 v1 스테이지에서 **별도 테이블**에 1회 적재(추천) vs 6월 데이터로 참고값만 측정 |
 | 5 | PR 라벨 위치 | **됨: `payload.labels` (최상위)** | 아래 "#5 상세" |
 | 6 | Athena MERGE의 merge-on-read와 OPTIMIZE | **MERGE: 위치 삭제 파일 생성 (됨). OPTIMIZE: 데이터는 합치지만 삭제 파일이 남음 (매달린 삭제 파일). 파티션 전체 DELETE는 삭제 파일 없이 처리** | 아래 "#6·#7 상세". ADR-007·3단계 dbt 증분 방식에 결정 필요 |
 | 7 | Athena CTAS `ORDER BY`로 파일별 repo_id 범위가 좁아지는가 | **안 됨** → 대안(DuckDB 정렬 → PyIceberg 쓰기) | 정렬한 테이블도 세 파일 모두 repo_id 최대값이 약 13.09억으로 범위가 겹침. E3는 2차 범위 |
@@ -49,6 +49,22 @@
 | 10 | PostgreSQL 적재 방법·시간·인덱스 | **됨 (EC2, S 규모)**: COPY 4.8초, 힙 444MB, BRIN 0.4초·32kB, B-tree 1.1초·37MB | 아래 "#10·#11 상세". L은 `/tmp`(메모리 기반, 약 8GB) 대신 디스크나 하루씩 적재 |
 | 11 | 엔진별 콜드 상태와 결과 캐시 끄기 | **됨 (EC2)**: DuckDB = OS 캐시 비우기 + 새 프로세스, PG = 재시작 + OS 캐시 비우기 | `bench/CACHES.md`. 미해결: PG 콜드 읽기(약 210MB/s)가 디스크 실측(133MB/s)보다 빠른 이유 |
 | 12 | 2026년 7월 raw 파일 누락 | **됨**: GH Archive 744/744, S3도 744/744·크기 일치 (노트북에서 채움) | S3에는 원래 `month=06`까지만 있었음 (v1 수집 중단). `download_hours.py` → `stage_s3_layout.py` → `aws s3 sync` → `compare_s3_raw.py` |
+
+### #1~3 상세 (MWAA Serverless, 2026-11-28, 배포 전 로컬 확인분)
+
+도구: `bench/spike/mwaa/` (build.sh, run_dbt.py, 최소 dbt 프로젝트, workflow.yaml), `infra/terraform/spike/mwaa.tf` (`create_mwaa = true`).
+
+| 확인 | 결과 |
+|---|---|
+| pip 그대로 (dbt-core 1.12.0 + dbt-athena 1.11.2, cp312 manylinux) | 280MB → 한도 250MB 초과 |
+| 가장 큰 파일 | `bin/dbt-core-experimental-parser` 145MB. dbt-core 1.12의 필수 의존성이지만 `--v2-parser` 플래그를 쓸 때만 실행됨 (`dbt/parser/fusion.py`) |
+| 제거 후 | 비압축 106MB, zip 28MB. 제거: 실험용 파서, `boto3-stubs`·`botocore-stubs`, 사전 설치본이 우선인 boto3·botocore·s3transfer·pyyaml |
+| 함정 1 | `mypy_boto3_athena`는 이름과 달리 dbt-athena가 실행 중 import함 → 남겨야 함 |
+| 함정 2 | 사전 설치 Airflow 3.0.6의 protobuf 4.25.8이 번들(protobuf 6.33)보다 우선 → 작업 프로세스 안에서 dbt 실행 시 `MessageToJson() got an unexpected keyword argument 'always_print_fields_with_no_presence'`로 실패 (protobuf 4.25.8 + boto3 1.43.1 venv에서 재현) |
+| 해결 | `PYTHONPATH=dbt_lib`를 준 하위 프로세스에서 dbtRunner 실행 → 같은 venv에서 `dbt ls` 성공 |
+| 번들과 Airflow 3.0.6 constraints 버전 차이 | 35개 (protobuf, pydantic, click, networkx 등). 하위 프로세스 방식이라 영향 없음 |
+
+설계 영향 (ADR-003): MWAA Serverless로 가면 dbt는 PythonOperator → 하위 프로세스 방식으로 고정한다. dbt-core를 올릴 때마다 zip 크기(실험용 파서 같은 대형 의존성)와 사전 설치본 충돌을 다시 확인해야 한다.
 
 ### #5 상세
 

@@ -18,3 +18,8 @@ output "bench_connect_command" {
   description = "EC2 접속 명령 (AWS CLI와 Session Manager 플러그인 필요)"
   value       = var.create_ec2 ? "aws ssm start-session --region ${var.region} --target ${aws_instance.bench[0].id}" : null
 }
+
+output "mwaa_role_arn" {
+  description = "create-workflow --role-arn 에 넣는 실행 역할"
+  value       = var.create_mwaa ? aws_iam_role.mwaa[0].arn : null
+}

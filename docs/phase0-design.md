@@ -231,6 +231,7 @@ Streamlit + Claude 인사이트 (기능 추가 없음, 데이터 소스 연결�
 
 ### 3단계: 파이프라인 마이그레이션
 - [ ] **Snowflake 제거 전에** 네이티브 테이블로 Q1~Q4 기준값 측정 완료 (`bench/results/`에 저장, engine=snowflake_native)
+  - Snowflake에는 7월이 없다(6월 15~30일만). 7월 M을 v1 스테이지에서 별도 테이블에 1회 적재한 뒤 잰다 (1단계 스파이크 #4 결정)
 - [ ] Lambda에서 Snowflake 코드 제거, EventBridge로 매시간 S3 적재
 - [ ] Athena 외부 테이블 → bronze → silver_events / silver_pr_labels → gold 마트 4개
 - [ ] dbt tests 통과 (unique·not_null·accepted_values, raw 대비 행 수 조정)

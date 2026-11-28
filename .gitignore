@@ -33,6 +33,7 @@ data/
 *.tfstate
 *.tfstate.*
 terraform.tfvars
+backend.hcl
 crash.log
 
 # MWAA 스파이크 빌드 산출물 (build.sh)

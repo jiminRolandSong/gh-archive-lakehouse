@@ -1,6 +1,6 @@
 # 0단계 설계: GH Archive 레이크하우스와 쿼리 엔진 벤치마크
 
-> 상태: **0단계 결정 완료 (2026-11-16), 외부 리뷰 반영 (ADR-015), 1단계 스파이크 완료 (2026-11-28: ADR-016 고정 기간 7월·Q4 정의, ADR-017 정식 측정은 EC2, ADR-018 스파이크용 Terraform, ADR-019 새 저장소, ADR-003 MWAA + NAT 인스턴스 승인, ADR-007 파티션 교체, ADR-013 E3 방법, ADR-015 silver 판단).** 현재 2단계. 남은 결정은 §8 "작은 미결정"뿐이다.
+> 상태: **0단계 결정 완료 (2026-11-16), 외부 리뷰 반영 (ADR-015), 1단계 스파이크 완료 (2026-11-28: ADR-016 고정 기간 7월·Q4 정의, ADR-017 정식 측정은 EC2, ADR-018 스파이크용 Terraform, ADR-019 새 저장소, ADR-003 MWAA + NAT 인스턴스 승인, ADR-007 파티션 교체, ADR-013 E3 방법, ADR-015 silver 판단).** 현재 2단계 (ADR-020 Terraform 기준). 남은 결정은 §8 "작은 미결정"뿐이다.
 > 결정마다 상세 근거는 `docs/adr/`에 있다. 이 문서는 전체 그림과 "왜 이렇게 했는지"의 요약이다. 스파이크 진행 상황은 `docs/spike/phase1-results.md`.
 
 ---
@@ -222,11 +222,12 @@ Streamlit + Claude 인사이트 (기능 추가 없음, 데이터 소스 연결�
 - [x] `infra/terraform/spike/` 작성 → 사람이 apply → AWS 항목(#1~3·6·7·12)과 EC2 항목(#10·#11) 확인 → destroy
 
 ### 2단계: 클라우드 기반 + CI
-- [ ] Terraform: S3, Glue DB, Athena workgroup(**쿼리당 스캔 상한**), Lambda, EventBridge, IAM(최소 권한), AWS Budgets 알림(월 20달러)
+- [ ] Terraform state: S3 버킷 + 네이티브 잠금(`use_lockfile`), `infra/terraform/bootstrap/`으로 한 번 생성 (ADR-020)
+- [ ] Terraform: S3(raw 버킷 import, lake 버킷 신규), Glue DB, Athena workgroup(**쿼리당 스캔 상한**), IAM(최소 권한), AWS Budgets 알림(월 20달러)
 - [ ] 측정용 EC2 모듈 (m7i.xlarge, gp3 50GB, 자동 종료 user data). 평소엔 만들지 않고 측정 때만 apply (ADR-017)
 - [ ] `infra/terraform/spike/`에서 재사용할 부분을 옮기고 `spike/` 삭제 (ADR-018)
-- [ ] 기존 Lambda와 EventBridge 규칙을 Terraform으로 가져오기
-- [ ] GitHub Actions: ruff, sqlfluff, pytest, `terraform plan`. AWS 접근은 OIDC
+- [ ] 기존 EventBridge 일정을 Terraform으로 가져오기 (꺼진 상태 유지, 켜는 건 3단계). 기존 Lambda는 비밀값이 state에 남아 가져오지 않고, 3단계에서 Snowflake 코드를 뺀 새 Lambda를 Terraform으로 만든다 (ADR-020)
+- [ ] GitHub Actions: ruff, sqlfluff, pytest, `terraform fmt`/`validate`/`plan`. AWS 접근은 OIDC (읽기 전용 + state 잠금). v1 dbt 모델은 Snowflake 문법이라 3단계 재작성 전까지 sqlfluff에서 제외
 - [ ] `apply`/`destroy`는 사람이 수동 실행
 
 ### 3단계: 파이프라인 마이그레이션
@@ -298,7 +299,7 @@ Streamlit + Claude 인사이트 (기능 추가 없음, 데이터 소스 연결�
 | 항목 | 결정 시점 |
 |---|---|
 | Streamlit이 gold를 읽는 방법 (Athena 직접 조회 vs 다른 방식) | 3단계 시작 시 |
-| Lambda 리전 (현재 us-east-1, 서울 이전 여부) | 2단계 Terraform 작성 시 |
+| ~~Lambda 리전 (현재 us-east-1, 서울 이전 여부)~~ | ✅ 결정: us-east-1 유지 (ADR-020) |
 | silver_pr_labels 파티션 (월 단위 vs 없음). 실측 M 0.6MB(29,638행) → L도 수 MB라 "없음" 제안 | 3단계 모델 작성 시 |
 | ~~노트북 엔진 비용 환산 기준 인스턴스~~ | ✅ 결정: 측정용 EC2 m7i.xlarge 실제 요금 (ADR-017) |
 | Q1 순위 기준 (별 수 유지 vs 전체 이벤트·고유 기여자) | 4단계 SQL 동결 전 |

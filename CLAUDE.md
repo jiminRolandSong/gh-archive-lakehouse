@@ -44,6 +44,7 @@ GH Archive ─(EventBridge 매시)→ Lambda ─→ S3 raw/year=/month=/day=/hou
 - Q4는 라벨별 "라벨이 붙은 PR 수"(`count(distinct repo_id, pr_number)`) 일별 Top 20 (ADR-016)
 - 개발·기능 확인은 노트북(XS·S), `bench/results/`에 남기는 정식 측정은 EC2 m7i.xlarge On-Demand(us-east-1)에서만 한다 (ADR-017)
 - 1단계 AWS 스파이크는 `infra/terraform/spike/` 임시 Terraform으로 하고 끝나면 destroy (ADR-018)
+- Terraform state는 S3 + 네이티브 잠금, 버킷은 `infra/terraform/bootstrap/`. 기존 Lambda는 import하지 않는다(비밀값이 state에 남음). 리전 us-east-1 (ADR-020)
 - 작업 저장소는 `gh-archive-lakehouse`. v1 `gh-archive-dbt`는 건드리지 않는다. AWS 리소스(Lambda, EventBridge, raw 버킷)는 두 저장소가 공유하므로, 새 Lambda 배포는 Snowflake 기준값 측정 뒤에 한다 (ADR-019)
 - PR 라벨은 `payload.labels`(PR의 현재 라벨 전체)를 펼친다. `payload.pull_request`에는 id, url, number, head, base만 있다 (2025-10 GitHub Events API 변경, ADR-016)
 
@@ -66,6 +67,7 @@ bench/
   report/          결과 → 표/그래프
   CACHES.md        엔진별 캐시와 콜드 상태 만드는 방법 (실제 확인한 내용만)
 infra/terraform/   AWS 리소스 (측정용 EC2 모듈 포함)
+  bootstrap/       Terraform state 버킷 (로컬 state, 한 번만 apply, ADR-020)
   spike/           1단계 스파이크용 임시 리소스 (ADR-018, 끝나면 destroy 후 삭제)
 docs/
   phase0-design.md
@@ -145,7 +147,7 @@ python ingestion/check_hour_sizes.py 2026-07   # 한 달치 시간별 파일 크
 |---|---|
 | 0 설계 고정 ✅ | ADR 001~015, 쿼리 목록 확정 (1단계 중 ADR 016~019 추가) |
 | 1 스파이크 ✅ | 설계 문서 §7 체크리스트 12개 전부 결과 기록, 7월 데이터 크기표, silver 크기 판단, CACHES.md. AWS·EC2 항목은 `infra/terraform/spike/`로 |
-| 2 클라우드 + CI | Terraform(스캔 상한·Budgets 포함, 측정용 EC2 모듈), 기존 Lambda·EventBridge 가져오기, CI(lint·pytest·plan, OIDC) |
+| 2 클라우드 + CI | Terraform(S3 state, 스캔 상한·Budgets 포함, 측정용 EC2 모듈), 기존 EventBridge 가져오기(Lambda는 3단계에 새로, ADR-020), CI(lint·pytest·plan, OIDC) |
 | 3 파이프라인 마이그레이션 | **Snowflake 기준값 먼저 측정**, bronze→silver→gold, dbt tests·멱등성, 노트북 없이 매일 작업 동작, Streamlit 동일 동작, Snowflake 완전 제거 |
 | 4 벤치마크 하네스 | 쿼리 v1 동결, 설정 기반 실행, 메타데이터·정합성 자동화, 재현성 검증(EC2) |
 | 5 레이아웃 실험 | 1차: E1·E2·E4·E5 × DuckDB·Athena × S·M / 2차: E3, L |

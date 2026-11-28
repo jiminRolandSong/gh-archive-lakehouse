@@ -222,10 +222,10 @@ Streamlit + Claude 인사이트 (기능 추가 없음, 데이터 소스 연결�
 - [x] `infra/terraform/spike/` 작성 → 사람이 apply → AWS 항목(#1~3·6·7·12)과 EC2 항목(#10·#11) 확인 → destroy
 
 ### 2단계: 클라우드 기반 + CI
-- [ ] Terraform state: S3 버킷 + 네이티브 잠금(`use_lockfile`), `infra/terraform/bootstrap/`으로 한 번 생성 (ADR-020)
+- [x] Terraform state: S3 버킷 + 네이티브 잠금(`use_lockfile`), `infra/terraform/bootstrap/`으로 한 번 생성 (ADR-020)
 - [ ] Terraform: S3(raw 버킷 import, lake 버킷 신규), Glue DB, Athena workgroup(**쿼리당 스캔 상한**), IAM(최소 권한), AWS Budgets 알림(월 20달러)
-- [ ] 측정용 EC2 모듈 (m7i.xlarge, gp3 50GB, 자동 종료 user data). 평소엔 만들지 않고 측정 때만 apply (ADR-017)
-- [ ] `infra/terraform/spike/`에서 재사용할 부분을 옮기고 `spike/` 삭제 (ADR-018)
+- [x] 측정용 EC2 모듈 (m7i.xlarge, gp3 50GB, 자동 종료 user data). 평소엔 만들지 않고 측정 때만 apply (ADR-017). `infra/terraform/main/`의 `create_bench_ec2` 스위치
+- [x] `infra/terraform/spike/`에서 재사용할 부분(EC2·네트워크·user data)을 옮기고 `spike/` 삭제 (ADR-018)
 - [ ] 기존 EventBridge 일정을 Terraform으로 가져오기 (꺼진 상태 유지, 켜는 건 3단계). 기존 Lambda는 비밀값이 state에 남아 가져오지 않고, 3단계에서 Snowflake 코드를 뺀 새 Lambda를 Terraform으로 만든다 (ADR-020)
 - [ ] GitHub Actions: ruff, sqlfluff, pytest, `terraform fmt`/`validate`/`plan`. AWS 접근은 OIDC (읽기 전용 + state 잠금). v1 dbt 모델은 Snowflake 문법이라 3단계 재작성 전까지 sqlfluff에서 제외
 - [ ] `apply`/`destroy`는 사람이 수동 실행

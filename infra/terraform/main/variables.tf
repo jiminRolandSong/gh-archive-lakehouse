@@ -25,3 +25,21 @@ variable "budget_email" {
   description = "Budgets 알림을 받을 이메일."
   type        = string
 }
+
+variable "create_bench_ec2" {
+  description = "측정용 EC2와 전용 네트워크를 만들지 여부 (ADR-017). 측정할 때만 true로 apply하고, 끝나면 false로 apply해 디스크까지 지운다."
+  type        = bool
+  default     = false
+}
+
+variable "bench_instance_type" {
+  description = "측정용 EC2 종류 (ADR-017). 바꾸면 결과의 하드웨어 칸과 비용 기준도 바뀐다."
+  type        = string
+  default     = "m7i.xlarge"
+}
+
+variable "auto_shutdown_minutes" {
+  description = "부팅 후 자동 중지까지 분. 켜 둔 채 잊는 사고를 막는다."
+  type        = number
+  default     = 180
+}

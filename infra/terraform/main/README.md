@@ -11,6 +11,7 @@ state는 `bootstrap/`이 만든 S3 버킷에 두고 S3 네이티브 잠금(`use_
 | Glue DB `gh_archive_raw`, `_bronze`, `_silver`, `_gold` | 새로 만듦 | 0 |
 | Athena workgroup `gh-archive` | 새로 만듦. 쿼리당 스캔 상한 10GB, 설정 강제 | 쿼리당 스캔 TB × $5 |
 | Budgets `gh-archive-monthly` (월 20달러) | 새로 만듦 | 0 |
+| 측정용 EC2 m7i.xlarge + gp3 50GB, 전용 VPC (`create_bench_ec2 = true`일 때만) | 새로 만듦. SSM 접속, 인바운드 없음, 3시간 뒤 자동 중지 | 켜 둔 시간 × $0.2016 + 디스크 |
 
 기존 Lambda는 가져오지 않는다 (비밀값이 state에 남음, ADR-020 §2).
 
@@ -26,6 +27,15 @@ terraform "-chdir=infra/terraform/main" fmt -check
 terraform "-chdir=infra/terraform/main" validate
 terraform "-chdir=infra/terraform/main" plan
 terraform "-chdir=infra/terraform/main" apply
+```
+
+## 측정할 때 (ADR-017)
+
+```powershell
+terraform "-chdir=infra/terraform/main" apply "-var=create_bench_ec2=true"
+terraform "-chdir=infra/terraform/main" output bench_connect_command
+# 측정이 끝나면 EC2·디스크·VPC를 지운다 (버킷·Glue·workgroup은 그대로)
+terraform "-chdir=infra/terraform/main" apply "-var=create_bench_ec2=false"
 ```
 
 ## plan에서 확인할 것

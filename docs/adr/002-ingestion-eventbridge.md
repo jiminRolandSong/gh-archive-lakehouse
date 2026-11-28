@@ -20,3 +20,4 @@
 - Lambda가 이미 올라간 시간대를 다시 처리해도 결과가 같아야 한다(멱등). 같은 S3 키에 덮어쓰므로 현재도 충족한다.
 - 실패한 시간대 재처리: `backfill.py` 유지. 실패 알림(Lambda 오류 → CloudWatch 알람)은 Terraform 단계에서 추가한다.
 - EventBridge 규칙과 Lambda를 Terraform으로 가져온다(import).
+  - 개정 (2026-11-28, ADR-020): Lambda는 가져오지 않는다. 환경 변수의 비밀값이 state에 남기 때문이다. 3단계에서 S3 업로드만 하는 새 Lambda를 Terraform으로 만든다.

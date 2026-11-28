@@ -13,7 +13,7 @@
 
 | 가져옴 (수정 없이) | 이유 |
 |---|---|
-| `ingestion/lambda_function.py`, `Dockerfile`, `requirements.txt`, `backfill.py` | 2단계에서 운영 중인 Lambda를 Terraform으로 가져오고(import), 3단계에서 Snowflake 부분을 지운다 |
+| `ingestion/lambda_function.py`, `Dockerfile`, `requirements.txt`, `backfill.py` | 3단계에서 Snowflake 부분을 지우고 새 Lambda로 Terraform 배포한다 (2단계 import는 하지 않음, ADR-020) |
 | `models/`, `macros/`, `dbt_project.yml`, `packages.yml`, `package-lock.yml`, `profiles.yml.template` | 3단계에서 dbt-athena로 고쳐 쓴다. 원본이 있어야 변환 diff를 리뷰할 수 있다 |
 | `airflow/` | 로컬 개발·백필용으로 남긴다 (ADR-003) |
 | `streamlit_app.py`, `insights/` | 데이터 소스 연결만 바꾼다 (기능 추가 없음) |

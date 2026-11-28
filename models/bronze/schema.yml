@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: bronze_events
+    description: >
+      원본 보존 계층 (ADR-004). 공통 칸 + actor·repo·payload는 JSON 문자열 그대로.
+      day(created_at) 파티션. 같은 이벤트가 두 시간 파일에 들어 있으면 두 행 그대로 둔다 (중복 제거는 silver).
+    columns:
+      - name: event_id
+        description: "GitHub 이벤트 ID (문자열, ADR-006)"
+        tests:
+          - not_null
+      - name: event_type
+        tests:
+          - not_null
+      - name: created_at
+        description: "이벤트 시각 (UTC)"
+        tests:
+          - not_null
+      - name: payload
+        description: "이벤트 타입별 내용, JSON 문자열"

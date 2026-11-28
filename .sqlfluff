@@ -1,0 +1,26 @@
+# SQL 검사 (CLAUDE.md §4). CI의 python 작업에서 실행한다.
+# dbt 모델은 dbt를 실행하지 않고 jinja로만 펼친다 (dbt 템플레이터는 Athena 접속이 필요하다).
+# ref·source·config·var·is_incremental·this는 sqlfluff의 dbt 기본 제공 함수가 채운다.
+[sqlfluff]
+dialect = athena
+templater = jinja
+max_line_length = 100
+# 출력 칸 순서는 ADR-006 스키마 순서를 따른다 (계산 칸을 뒤로 미는 규칙은 끈다).
+exclude_rules = structure.column_order
+# v1 Snowflake 모델과 스파이크 SQL은 .sqlfluffignore로 뺀다.
+
+[sqlfluff:templater:jinja]
+apply_dbt_builtins = True
+
+# macros/run_days.sql은 dbt 전용 객체(run_started_at, modules)를 써서 jinja만으로는 펼칠 수 없다.
+# 검사할 때는 같은 모양의 SQL을 돌려주는 대역으로 바꾼다. 실제 내용은 dbt run-operation으로 확인한다.
+[sqlfluff:templater:jinja:macros]
+raw_partitions_for_run_days = {% macro raw_partitions_for_run_days() %}(year = 2026 and month = 7 and day = 22){% endmacro %}
+created_at_in_run_days = {% macro created_at_in_run_days(column='created_at') %}{{ column }} >= timestamp '2026-07-22 00:00:00'{% endmacro %}
+delete_run_days = {% macro delete_run_days() %}{% endmacro %}
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = lower

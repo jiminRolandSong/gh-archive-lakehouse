@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: silver_events
+    description: >
+      벤치마크 쿼리가 쓰는 7칸 (ADR-006). event_id 중복 제거, day(created_at) 파티션, 정렬 없음.
+    columns:
+      - name: event_id
+        tests:
+          - not_null
+          - unique
+      - name: event_type
+        tests:
+          - not_null
+      - name: created_at
+        tests:
+          - not_null
+      - name: actor_id
+        tests:
+          - not_null
+      - name: repo_id
+        description: >
+          원본 repo가 빈 객체 {}인 이벤트는 null이다 (7월 M ForkEvent 4건).
+          그래서 실패가 아니라 경고로 둔다. 갑자기 늘면 원본이나 파싱 문제다.
+        tests:
+          - not_null:
+              config:
+                severity: warn
+
+  - name: silver_pr_labels
+    description: >
+      PR 라벨 1개 = 1행 (ADR-006, ADR-016). labeled 이벤트의 payload.labels를 펼친다.
+      day(created_at) 파티션 (ADR-022).
+    columns:
+      - name: event_id
+        tests:
+          - not_null
+      - name: pr_number
+        tests:
+          - not_null
+      - name: label_name
+        tests:
+          - not_null

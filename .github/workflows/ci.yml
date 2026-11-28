@@ -1,5 +1,5 @@
 # PR과 main push마다 도는 검사 (CLAUDE.md §4·§6, ADR-020 §5).
-# - python: ruff, pytest
+# - python: ruff, pytest, sqlfluff, dbt parse (Athena 접속 없음)
 # - terraform: fmt, validate (두 루트), plan (main/만, 읽기 전용 역할)
 # apply는 하지 않는다. 사람이 노트북에서 한다.
 #
@@ -30,6 +30,19 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest -q
+      - run: sqlfluff lint models macros
+      # dbt 프로젝트가 읽히는지(jinja, ref, 설정)만 본다. parse는 Athena에 접속하지 않는다.
+      # profile은 템플릿을 그대로 쓰고, 버킷 이름은 가짜 값을 넣는다.
+      - name: dbt parse
+        env:
+          LAKE_BUCKET: ci-parse-only
+          DBT_PROFILES_DIR: ${{ runner.temp }}/dbt
+        run: |
+          pip install -r requirements-dbt.txt
+          mkdir -p "$DBT_PROFILES_DIR"
+          cp profiles.yml.template "$DBT_PROFILES_DIR/profiles.yml"
+          dbt deps
+          dbt parse
 
   terraform:
     runs-on: ubuntu-latest

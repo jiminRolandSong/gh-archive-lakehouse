@@ -1,0 +1,8 @@
+# v1 Snowflake 모델: phase 3 PR 4에서 Athena용 gold로 다시 쓴 뒤 검사에 넣는다.
+models/staging/
+models/intermediate/
+models/marts/
+# 스파이크 SQL과 동결된 벤치마크 SQL은 각자 다른 방언이다 (검사 대상 아님).
+bench/
+dbt_packages/
+target/

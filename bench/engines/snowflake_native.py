@@ -18,8 +18,9 @@ Snowflake를 지우기 전에 같은 데이터(7월 M)와 같은 쿼리(Q1~Q4)�
     python bench/engines/snowflake_native.py --allow-cloud
 
 접속 정보는 환경 변수로만 받는다 (코드와 결과 파일에 남기지 않는다):
-    SNOWFLAKE_ACCOUNT, SNOWFLAKE_USER, SNOWFLAKE_PASSWORD,
-    SNOWFLAKE_ROLE(선택), SNOWFLAKE_AUTHENTICATOR(선택, 예: username_password_mfa)
+    SNOWFLAKE_ACCOUNT, SNOWFLAKE_USER, SNOWFLAKE_ROLE(선택),
+    SNOWFLAKE_AUTHENTICATOR(선택. externalbrowser면 브라우저로 로그인·MFA, 비밀번호 불필요),
+    SNOWFLAKE_PASSWORD(비밀번호 로그인일 때만)
 """
 
 import argparse
@@ -105,12 +106,16 @@ def connect():
     options = {
         "account": os.environ["SNOWFLAKE_ACCOUNT"],
         "user": os.environ["SNOWFLAKE_USER"],
-        "password": os.environ["SNOWFLAKE_PASSWORD"],
     }
-    if os.environ.get("SNOWFLAKE_ROLE"):
-        options["role"] = os.environ["SNOWFLAKE_ROLE"]
-    if os.environ.get("SNOWFLAKE_AUTHENTICATOR"):
-        options["authenticator"] = os.environ["SNOWFLAKE_AUTHENTICATOR"]
+    # 있는 것만 넘긴다. externalbrowser 로그인은 비밀번호가 없다.
+    optional = {
+        "role": "SNOWFLAKE_ROLE",
+        "authenticator": "SNOWFLAKE_AUTHENTICATOR",
+        "password": "SNOWFLAKE_PASSWORD",
+    }
+    for option, env_name in optional.items():
+        if os.environ.get(env_name):
+            options[option] = os.environ[env_name]
     return snowflake.connector.connect(**options)
 
 

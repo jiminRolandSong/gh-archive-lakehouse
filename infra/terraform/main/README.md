@@ -11,6 +11,7 @@ state는 `bootstrap/`이 만든 S3 버킷에 두고 S3 네이티브 잠금(`use_
 | Glue DB `gh_archive_raw`, `_bronze`, `_silver`, `_gold` | 새로 만듦 | 0 |
 | Athena workgroup `gh-archive` | 새로 만듦. 쿼리당 스캔 상한 10GB, 설정 강제 | 쿼리당 스캔 TB × $5 |
 | Budgets `gh-archive-monthly` (월 20달러) | 새로 만듦 | 0 |
+| GitHub OIDC 발급처 + CI 역할 `gh-archive-ci` | 새로 만듦. main·PR에서만 빌림, plan 읽기 권한만 | 0 |
 | 매시 수집 일정 `gh-archive-hourly` (EventBridge Scheduler) | **import**, 꺼진 상태 유지. 대상 Lambda·실행 역할은 ARN만 참조 | 0 |
 | 측정용 EC2 m7i.xlarge + gp3 50GB, 전용 VPC (`create_bench_ec2 = true`일 때만) | 새로 만듦. SSM 접속, 인바운드 없음, 3시간 뒤 자동 중지 | 켜 둔 시간 × $0.2016 + 디스크 |
 

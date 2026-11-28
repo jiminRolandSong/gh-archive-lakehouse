@@ -1,0 +1,27 @@
+# 도구 설정만 둔다 (패키지로 설치하지 않는다). 의존성은 requirements*.txt.
+
+[tool.ruff]
+target-version = "py312"
+# 줄 길이는 기본값 88. 기존 코드가 이 기준으로 서식이 맞춰져 있다.
+
+# v1(gh-archive-dbt@f60c448)에서 수정 없이 가져온 파일. 3단계에서 다시 쓸 때 검사에 넣는다.
+# 지금 서식을 고치면 3단계의 실제 변경이 서식 diff에 묻힌다 (ADR-019, 020).
+extend-exclude = [
+    "streamlit_app.py",
+    "airflow/dags/gh_archive_daily_insights.py",
+    "airflow/dags/gh_archive_pipeline.py",
+    "ingestion/lambda_function.py",
+    "ingestion/backfill.py",
+    "insights/insights_generator.py",
+]
+
+[tool.ruff.lint]
+# E·F: 기본 오류, I: import 순서, UP: 3.12 문법, B: 흔한 버그 패턴
+select = ["E", "F", "I", "UP", "B"]
+# 줄 길이는 formatter가 맞춘다. 한글 docstring·SQL 문자열처럼 자를 수 없는 줄만 남는다.
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# ingestion/의 스크립트를 패키지 없이 import한다.
+pythonpath = ["ingestion"]

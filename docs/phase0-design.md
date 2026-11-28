@@ -227,8 +227,8 @@ Streamlit + Claude 인사이트 (기능 추가 없음, 데이터 소스 연결�
 - [x] 측정용 EC2 모듈 (m7i.xlarge, gp3 50GB, 자동 종료 user data). 평소엔 만들지 않고 측정 때만 apply (ADR-017). `infra/terraform/main/`의 `create_bench_ec2` 스위치
 - [x] `infra/terraform/spike/`에서 재사용할 부분(EC2·네트워크·user data)을 옮기고 `spike/` 삭제 (ADR-018)
 - [x] 기존 EventBridge 일정을 Terraform으로 가져오기 (꺼진 상태 유지, 켜는 건 3단계). 기존 Lambda는 비밀값이 state에 남아 가져오지 않고, 3단계에서 Snowflake 코드를 뺀 새 Lambda를 Terraform으로 만든다 (ADR-020). Scheduler 일정 `gh-archive-hourly`, `infra/terraform/main/ingest_schedule.tf`
-- [ ] GitHub Actions: ruff, sqlfluff, pytest, `terraform fmt`/`validate`/`plan`. AWS 접근은 OIDC (읽기 전용 + state 잠금). v1 dbt 모델은 Snowflake 문법이라 3단계 재작성 전까지 sqlfluff에서 제외
-- [ ] `apply`/`destroy`는 사람이 수동 실행
+- [x] GitHub Actions: ruff, sqlfluff, pytest, `terraform fmt`/`validate`/`plan`. AWS 접근은 OIDC (plan 읽기 전용, `-lock=false`, ADR-020 §5). v1 dbt 모델은 Snowflake 문법이라 3단계 재작성 전까지 sqlfluff에서 제외
+- [x] `apply`/`destroy`는 사람이 수동 실행
 
 ### 3단계: 파이프라인 마이그레이션
 - [ ] **Snowflake 제거 전에** 네이티브 테이블로 Q1~Q4 기준값 측정 완료 (`bench/results/`에 저장, engine=snowflake_native)

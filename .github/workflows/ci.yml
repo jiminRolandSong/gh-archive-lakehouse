@@ -1,0 +1,86 @@
+# PR과 main push마다 도는 검사 (CLAUDE.md §4·§6, ADR-020 §5).
+# - python: ruff, pytest
+# - terraform: fmt, validate (두 루트), plan (main/만, 읽기 전용 역할)
+# apply는 하지 않는다. 사람이 노트북에서 한다.
+#
+# 저장소 Secrets (Settings → Secrets and variables → Actions)
+#   AWS_ACCOUNT_ID : 역할·버킷 이름을 만들 때 쓴다. Secret이라 로그에 나오면 *** 로 가려진다.
+#   BUDGET_EMAIL   : terraform 변수 budget_email. plan 로그에서 가려진다.
+
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# 기본은 읽기만. OIDC 토큰은 terraform 작업에서만 연다.
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest -q
+
+  terraform:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # GitHub가 OIDC 토큰을 발급하게 허용
+    env:
+      AWS_REGION: us-east-1
+      TF_IN_AUTOMATION: "true"
+      TF_VAR_raw_bucket_name: gh-archive-raw-${{ secrets.AWS_ACCOUNT_ID }}
+      TF_VAR_budget_email: ${{ secrets.BUDGET_EMAIL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.2" # 노트북과 같은 버전
+          terraform_wrapper: false
+
+      - name: fmt (두 루트)
+        run: terraform fmt -check -recursive infra/terraform
+
+      - name: validate bootstrap
+        run: |
+          terraform -chdir=infra/terraform/bootstrap init -backend=false -input=false
+          terraform -chdir=infra/terraform/bootstrap validate
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/gh-archive-ci
+          aws-region: us-east-1
+          # 기본으로 세션 태그 7개를 붙이는데, 그러려면 신뢰 규칙에 sts:TagSession이 필요하다.
+          # 태그를 쓰지 않으므로 끄고 신뢰 규칙은 AssumeRoleWithWebIdentity 하나로 둔다.
+          role-skip-session-tagging: true
+
+      - name: init main (S3 backend)
+        run: >
+          terraform -chdir=infra/terraform/main init -input=false
+          -backend-config=bucket=gh-archive-tfstate-${{ secrets.AWS_ACCOUNT_ID }}
+
+      - name: validate main
+        run: terraform -chdir=infra/terraform/main validate
+
+      # 잠그지 않는다: CI 역할은 state 버킷에 쓸 권한이 없다. plan은 아무것도 바꾸지 않는다.
+      # -detailed-exitcode: 0 = 변경 없음, 2 = 변경 있음(실패 아님), 1 = 오류
+      - name: plan main
+        run: |
+          set +e
+          terraform -chdir=infra/terraform/main plan -input=false -lock=false -no-color -detailed-exitcode
+          code=$?
+          if [ "$code" -eq 2 ]; then
+            echo "::notice::plan에 변경이 있다. 머지 후 노트북에서 apply한다."
+            exit 0
+          fi
+          exit $code

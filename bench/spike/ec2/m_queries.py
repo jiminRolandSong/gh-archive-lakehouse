@@ -25,12 +25,13 @@ QUERIES = ["q1_trending", "q2_retention", "q3_categories"]
 DUCKDB_CHILD = """
 import sys, time, duckdb
 con = duckdb.connect()
+con.sql("set enable_progress_bar = false")  # 진행 표시줄이 표준 출력에 섞이지 않게
 con.sql("create view silver_events as select * from read_parquet('" + sys.argv[1] + "')")
 sql = open(sys.argv[2]).read()
 started = time.perf_counter()
 row = con.sql(sql).fetchall()[0]
-print(time.perf_counter() - started)
-print("|".join(str(v) for v in row))
+seconds = time.perf_counter() - started
+print("SPIKE_RESULT", seconds, "|".join(str(v) for v in row))
 """
 
 
@@ -51,7 +52,11 @@ def run_duckdb(parquet: str, sql_path: str) -> tuple[float, str]:
         text=True,
         check=True,
     ).stdout.splitlines()
-    return float(out[0]), out[1]
+    # "SPIKE_RESULT <초> <결과 행>" 줄만 읽는다 (다른 출력이 섞여도 되게)
+    _, seconds, row = next(
+        line for line in out if line.startswith("SPIKE_RESULT ")
+    ).split(" ", 2)
+    return float(seconds), row
 
 
 def run_postgres(sql_path: str) -> tuple[float, str]:

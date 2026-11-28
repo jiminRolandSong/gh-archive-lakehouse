@@ -1,0 +1,35 @@
+# 운영 리소스 Terraform (ADR-020)
+
+state는 `bootstrap/`이 만든 S3 버킷에 두고 S3 네이티브 잠금(`use_lockfile`)을 쓴다.
+
+## 만드는 것 / 가져오는 것
+
+| 리소스 | 방법 | 비용 |
+|---|---|---|
+| raw 버킷 `gh-archive-raw-<계정 ID>` + 공개 차단 + 암호화 | **import** (현재 설정 그대로. 버전 관리·수명 주기 없음) | 기존과 같음 |
+| lake 버킷 `gh-archive-lake-<계정 ID>` | 새로 만듦. `warehouse/`(Iceberg), `athena-results/`(7일 뒤 삭제) | 저장량 GB × $0.023/월 |
+| Glue DB `gh_archive_raw`, `_bronze`, `_silver`, `_gold` | 새로 만듦 | 0 |
+| Athena workgroup `gh-archive` | 새로 만듦. 쿼리당 스캔 상한 10GB, 설정 강제 | 쿼리당 스캔 TB × $5 |
+| Budgets `gh-archive-monthly` (월 20달러) | 새로 만듦 | 0 |
+
+기존 Lambda는 가져오지 않는다 (비밀값이 state에 남음, ADR-020 §2).
+
+## 사용법 (사람이 실행, PowerShell, 저장소 루트)
+
+```powershell
+Copy-Item infra/terraform/main/backend.hcl.example infra/terraform/main/backend.hcl
+Copy-Item infra/terraform/main/terraform.tfvars.example infra/terraform/main/terraform.tfvars
+# 두 파일을 메모장으로 열어 계정 ID와 이메일을 채운다 (둘 다 gitignore)
+
+terraform "-chdir=infra/terraform/main" init "-backend-config=backend.hcl"
+terraform "-chdir=infra/terraform/main" fmt -check
+terraform "-chdir=infra/terraform/main" validate
+terraform "-chdir=infra/terraform/main" plan
+terraform "-chdir=infra/terraform/main" apply
+```
+
+## plan에서 확인할 것
+
+- raw 버킷 리소스 3개는 **import**로 나와야 한다. **destroy나 replace가 하나라도 있으면 apply하지 않는다.**
+- raw 버킷의 변경은 태그 추가(default_tags) 정도만 허용한다.
+- import 블록은 import가 끝난 뒤에도 남겨 둔다. 이미 state에 있으면 아무 일도 하지 않는다.

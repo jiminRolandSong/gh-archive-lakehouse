@@ -13,6 +13,7 @@ from snowflake_native import (
     normalize_value,
     result_fingerprint,
     round_orders,
+    scan_stats,
 )
 
 
@@ -52,3 +53,28 @@ def test_round_orders_shuffle_but_keep_all_queries():
     assert len(orders) == 5
     assert all(sorted(order) == names for order in orders)
     assert len({tuple(order) for order in orders}) > 1
+
+
+def test_scan_stats_weights_cache_by_bytes():
+    # 연산자 통계 형식 (GET_QUERY_OPERATOR_STATS의 operator_statistics)
+    operators = [
+        {
+            "io": {"bytes_scanned": 300, "percentage_scanned_from_cache": 1.0},
+            "pruning": {"partitions_scanned": 3, "partitions_total": 4},
+        },
+        {
+            "io": {"bytes_scanned": 100, "percentage_scanned_from_cache": 0.0},
+            "pruning": {"partitions_scanned": 1, "partitions_total": 1},
+        },
+    ]
+    stats = scan_stats(operators)
+    assert stats["bytes_scanned"] == 400
+    assert stats["percentage_scanned_from_cache"] == 0.75
+    assert stats["partitions_scanned"] == 4
+    assert stats["partitions_total"] == 5
+    assert stats["table_scans"] == 2
+
+
+def test_scan_stats_handles_missing_fields():
+    # 아무것도 안 읽은 연산자(예: 메타데이터만으로 답한 경우)에도 깨지지 않아야 한다.
+    assert scan_stats([{}])["percentage_scanned_from_cache"] == 0

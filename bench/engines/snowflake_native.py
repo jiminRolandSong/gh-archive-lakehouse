@@ -100,6 +100,13 @@ def summarize(values: list[float]) -> dict:
 # ---------- Snowflake ----------
 
 
+def load_private_key(path: Path):
+    """암호 없는 PKCS#8 PEM 개인 키를 읽는다 (cryptography는 커넥터와 함께 설치된다)."""
+    from cryptography.hazmat.primitives import serialization
+
+    return serialization.load_pem_private_key(path.read_bytes(), password=None)
+
+
 def connect():
     # CI에는 Snowflake 커넥터를 설치하지 않으므로, 실제로 접속할 때만 불러온다.
     import snowflake.connector
@@ -108,16 +115,21 @@ def connect():
         "account": os.environ["SNOWFLAKE_ACCOUNT"],
         "user": os.environ["SNOWFLAKE_USER"],
     }
-    # 있는 것만 넘긴다. 키 쌍 인증은 비밀번호 대신 개인 키 파일을 쓴다.
+    # 있는 것만 넘긴다.
     optional = {
         "role": "SNOWFLAKE_ROLE",
         "authenticator": "SNOWFLAKE_AUTHENTICATOR",
-        "private_key_file": "SNOWFLAKE_PRIVATE_KEY_FILE",
         "password": "SNOWFLAKE_PASSWORD",
     }
     for option, env_name in optional.items():
         if os.environ.get(env_name):
             options[option] = os.environ[env_name]
+    # 키 쌍 인증: 개인 키 파일을 직접 읽어 넘긴다.
+    # 커넥터 버전에 따라 private_key_file 옵션이 없어서, 모든 버전이 받는 키 객체로 준다.
+    if os.environ.get("SNOWFLAKE_PRIVATE_KEY_FILE"):
+        options["private_key"] = load_private_key(
+            Path(os.environ["SNOWFLAKE_PRIVATE_KEY_FILE"])
+        )
     return snowflake.connector.connect(**options)
 
 
@@ -169,40 +181,74 @@ def run_query(cur, sql: str) -> dict:
     }
 
 
-METRICS_SQL = """
+TIMING_SQL = """
 select
     total_elapsed_time,
     execution_time,
     compilation_time,
-    queued_provisioning_time,
-    bytes_scanned,
-    percentage_scanned_from_cache,
-    partitions_scanned,
-    partitions_total
+    queued_provisioning_time
 from table(information_schema.query_history_by_session(result_limit => 100))
 where query_id = %s
 """
 
+# 스캔량·캐시·파티션은 INFORMATION_SCHEMA 쿼리 기록에 없다 (ACCOUNT_USAGE에만 있고 늦게 뜬다).
+# 쿼리 직후에 바로 볼 수 있는 연산자 통계에서 테이블 스캔 연산자만 읽는다.
+SCAN_SQL = """
+select operator_statistics
+from table(get_query_operator_stats(%s))
+where operator_type = 'TableScan'
+"""
+
+
+def scan_stats(operators: list[dict]) -> dict:
+    """테이블 스캔 연산자 통계를 합친다. 캐시 비율은 읽은 바이트로 가중 평균한다.
+
+    percentage_scanned_from_cache는 Snowflake가 준 값을 그대로 쓴다 (콜드면 0이어야 한다).
+    """
+    total_bytes = 0
+    cached_bytes = 0.0
+    scanned = 0
+    total = 0
+    for stats in operators:
+        io = stats.get("io", {})
+        pruning = stats.get("pruning", {})
+        nbytes = io.get("bytes_scanned", 0)
+        total_bytes += nbytes
+        cached_bytes += nbytes * io.get("percentage_scanned_from_cache", 0)
+        scanned += pruning.get("partitions_scanned", 0)
+        total += pruning.get("partitions_total", 0)
+    return {
+        "bytes_scanned": total_bytes,
+        "percentage_scanned_from_cache": cached_bytes / total_bytes
+        if total_bytes
+        else 0,
+        "partitions_scanned": scanned,
+        "partitions_total": total,
+        "table_scans": len(operators),
+    }
+
 
 def query_metrics(cur, query_id: str) -> dict:
-    """Snowflake가 기록한 실행 시간·스캔량. 기록이 늦게 뜰 수 있어 몇 번 다시 본다."""
+    """Snowflake가 기록한 실행 시간과 스캔량. 기록이 늦게 뜰 수 있어 몇 번 다시 본다."""
     for _ in range(10):
-        cur.execute(METRICS_SQL, (query_id,))
+        cur.execute(TIMING_SQL, (query_id,))
         row = cur.fetchone()
         if row is not None:
-            columns = [c[0].lower() for c in cur.description]
-            metrics = dict(zip(columns, row, strict=True))
-            # 시간 칸은 밀리초로 온다. 초로 바꾼다.
-            for name in [
-                "total_elapsed_time",
-                "execution_time",
-                "compilation_time",
-                "queued_provisioning_time",
-            ]:
-                metrics[name.replace("_time", "_seconds")] = metrics.pop(name) / 1000
-            return metrics
+            break
         time.sleep(1)
-    raise RuntimeError(f"QUERY_HISTORY에서 {query_id}를 찾지 못함")
+    else:
+        raise RuntimeError(f"QUERY_HISTORY에서 {query_id}를 찾지 못함")
+
+    # 시간 칸은 밀리초로 온다. 초로 바꾼다.
+    names = ["total_elapsed", "execution", "compilation", "queued_provisioning"]
+    metrics = {
+        f"{name}_seconds": ms / 1000 for name, ms in zip(names, row, strict=True)
+    }
+
+    cur.execute(SCAN_SQL, (query_id,))
+    # VARIANT 칸은 JSON 문자열로 온다.
+    operators = [json.loads(r[0]) for r in cur.fetchall()]
+    return {**metrics, **scan_stats(operators)}
 
 
 # ---------- 기록 ----------
@@ -281,7 +327,8 @@ def measure(cur, config: dict, sqls: dict, meta: dict, out: Path, seed: int) -> 
         print(
             f"{row['mode']:4} #{row['repeat']} {row['query']:26} "
             f"{row['total_elapsed_seconds']:7.3f}s  "
-            f"cache {row['percentage_scanned_from_cache']:.0%}  rows {row['result_rows']}"
+            f"cache {row['percentage_scanned_from_cache']:.3f}  "
+            f"scan {row['bytes_scanned'] / 1e6:.0f}MB  rows {row['result_rows']}"
         )
 
     # 콜드: 쿼리마다 웨어하우스를 멈췄다 켠다.

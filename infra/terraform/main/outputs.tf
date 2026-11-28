@@ -22,3 +22,8 @@ output "bench_connect_command" {
   description = "EC2 접속 명령 (AWS CLI와 Session Manager 플러그인 필요)"
   value       = var.create_bench_ec2 ? "aws ssm start-session --region ${var.region} --target ${aws_instance.bench[0].id}" : null
 }
+
+output "ci_role_name" {
+  description = "GitHub Actions가 빌리는 역할 (ARN은 계정 ID가 들어가서 워크플로에서 만든다)"
+  value       = aws_iam_role.ci.name
+}

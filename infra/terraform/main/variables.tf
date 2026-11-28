@@ -43,3 +43,9 @@ variable "auto_shutdown_minutes" {
   type        = number
   default     = 180
 }
+
+variable "github_repository" {
+  description = "CI 역할을 빌릴 수 있는 GitHub 저장소 (owner/name)."
+  type        = string
+  default     = "jiminRolandSong/gh-archive-lakehouse"
+}

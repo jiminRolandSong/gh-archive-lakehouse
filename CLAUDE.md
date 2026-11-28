@@ -136,6 +136,7 @@ make dbt-build SCALE=XS
 make bench ENGINE=duckdb LAYOUT=silver_day SCALE=M
 make report
 make lint test
+pip install -r requirements-dev.txt && ruff check . && ruff format --check . && pytest   # CI의 python 작업과 같음 (v1 파일 6개는 pyproject.toml에서 제외)
 python ingestion/check_hour_sizes.py 2026-07   # 한 달치 시간별 파일 크기·누락 확인 (다운로드 없음)
 ```
 

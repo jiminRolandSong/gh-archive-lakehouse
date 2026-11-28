@@ -40,9 +40,9 @@
 | 1 | MWAA Serverless: dbt-core + dbt-athena가 250MB 안에 들어가는가 | **됨** (비압축 106MB, zip 28MB, 워커에서 `dbt-core 1.12.0 protobuf 6.33.6`로 실행 확인 2026-11-28) | pip 그대로 280MB → 실험용 파서 바이너리(145MB)·stub·사전 설치 패키지 제거. 사전 설치 protobuf 4.25.8 충돌 → 하위 프로세스 실행 필수. 아래 "#1~3 상세" |
 | 2 | MWAA Serverless: 인터넷 없이 Athena·Glue·S3 호출 | **기본 네트워크: 안 됨 (S3·STS만 됨, Athena·Glue 연결 타임아웃). 사설 VPC + 엔드포인트: 됨** | 인터넷은 두 경우 모두 없음. VPC 고정비가 생김 → ADR-003 판단 자료. 아래 "#1~3 상세" |
 | 3 | dbt_utils를 미리 포함해 `dbt deps` 없이 실행 | **됨** (워커에서 `dbt build` PASS 4: Iceberg 모델 165,773행 22.4초 + 테스트 3개, 전체 28.4초) | 사설 VPC + 엔드포인트 필요(#2). dbt-athena는 Iceberg 테이블에 고유 경로가 필요 → `s3_data_naming: schema_table_unique` (3단계 dbt 설정에도 적용) |
-| 4 | Snowflake 계정 상태와 7월 데이터 완전성 | **7월 없음.** `GH_ARCHIVE.RAW.RAW_EVENTS`에는 2026-06-15 00:00 ~ 06-30 17:59, 16일, 55,746,846행만 있음. 웨어하우스(COMPUTE_WH, X-Small)는 동작함. 결제 상태(트라이얼 종료 여부) 확인 필요 | 결정 필요: 기준값용으로 7월 M(07-20~26)을 v1 스테이지에서 **별도 테이블**에 1회 적재(추천) vs 6월 데이터로 참고값만 측정 |
+| 4 | Snowflake 계정 상태와 7월 데이터 완전성 | **됨. 7월 없음.** `GH_ARCHIVE.RAW.RAW_EVENTS`에는 2026-06-15 00:00 ~ 06-30 17:59, 16일, 55,746,846행만 있음. 웨어하우스(COMPUTE_WH, X-Small)는 동작함. 트라이얼 종료, 카드 등록(사용량 과금) | **결정 (2026-11-22): 7월 M(07-20~26)을 v1 스테이지에서 별도 테이블(예: `GH_ARCHIVE.BENCH.RAW_EVENTS_JULY`)에 1회 적재**해 다른 엔진과 같은 데이터로 Q1~Q4 기준값을 잰다. 기존 `RAW.RAW_EVENTS`에는 섞지 않는다. 시점은 3단계 초반(Q1~Q4 SQL 확정 후). 계정은 카드 등록 상태라 사용량 과금 → `AUTO_SUSPEND = 60` |
 | 5 | PR 라벨 위치 | **됨: `payload.labels` (최상위)** | 아래 "#5 상세" |
-| 6 | Athena MERGE의 merge-on-read와 OPTIMIZE | **MERGE: 위치 삭제 파일 생성 (됨). OPTIMIZE: 데이터는 합치지만 삭제 파일이 남음 (매달린 삭제 파일). 파티션 전체 DELETE는 삭제 파일 없이 처리** | 아래 "#6·#7 상세". ADR-007·3단계 dbt 증분 방식에 결정 필요 |
+| 6 | Athena MERGE의 merge-on-read와 OPTIMIZE | **MERGE: 위치 삭제 파일 생성 (됨). OPTIMIZE: 데이터는 합치지만 삭제 파일이 남음 (매달린 삭제 파일). 파티션 전체 DELETE는 삭제 파일 없이 처리** | 아래 "#6·#7 상세". 결정됨: 하루 파티션 교체 (ADR-007 §2) |
 | 7 | Athena CTAS `ORDER BY`로 파일별 repo_id 범위가 좁아지는가 | **안 됨** → 대안(DuckDB 정렬 → PyIceberg 쓰기) | 정렬한 테이블도 세 파일 모두 repo_id 최대값이 약 13.09억으로 범위가 겹침. E3는 2차 범위 |
 | 8 | 로컬 사본 방식 (MinIO 미러 / DuckDB 경로 이동) | **됨 (두 방식 모두). 추천: 파일 복사 + `allow_moved_paths` + `version` 지정** | 아래 "#8·#9 상세". Athena가 쓴 메타데이터로 3단계 이후 한 번 더 확인 |
 | 9 | DuckDB가 Glue 카탈로그 또는 메타데이터 경로로 silver를 읽는가 | **메타데이터 경로 방식: 됨** (S3 호환 서버 기준) / Glue 연동: 미확인 | Glue는 AWS 필요. 대안(메타데이터 경로 직접 지정)이 동작하므로 Glue 연동은 없어도 된다 |
@@ -50,7 +50,7 @@
 | 11 | 엔진별 콜드 상태와 결과 캐시 끄기 | **됨 (EC2)**: DuckDB = OS 캐시 비우기 + 새 프로세스, PG = 재시작 + OS 캐시 비우기 | `bench/CACHES.md`. 미해결: PG 콜드 읽기(약 210MB/s)가 디스크 실측(133MB/s)보다 빠른 이유 |
 | 12 | 2026년 7월 raw 파일 누락 | **됨**: GH Archive 744/744, S3도 744/744·크기 일치 (노트북에서 채움) | S3에는 원래 `month=06`까지만 있었음 (v1 수집 중단). `download_hours.py` → `stage_s3_layout.py` → `aws s3 sync` → `compare_s3_raw.py` |
 
-### #1~3 상세 (MWAA Serverless, 2026-11-28, 배포 전 로컬 확인분)
+### #1~3 상세 (MWAA Serverless, 2026-11-28)
 
 도구: `bench/spike/mwaa/` (build.sh, run_dbt.py, 최소 dbt 프로젝트, workflow.yaml), `infra/terraform/spike/mwaa.tf` (`create_mwaa = true`).
 
@@ -81,7 +81,7 @@
 
 네트워크 비용 (24시간 유지 시, us-east-1 대략값): 인터페이스 엔드포인트 6개 × 2 AZ 약 $88/월, 3개(athena·glue·sts)로 줄이면 약 $44/월, NAT 게이트웨이 1개 약 $33/월 + 데이터, NAT 인스턴스(t4g.nano) 약 $7/월. 매일 작업의 인사이트 단계(Claude API)는 인터넷이 필요하므로 엔드포인트만으로는 부족하고 NAT가 필요하다. 같은 VPC는 여러 워크플로·프로젝트가 공유할 수 있다.
 
-설계 영향 (ADR-003): MWAA Serverless로 가면 dbt는 PythonOperator → 하위 프로세스 방식으로 고정한다. dbt-core를 올릴 때마다 zip 크기(실험용 파서 같은 대형 의존성)와 사전 설치본 충돌을 다시 확인해야 한다.
+설계 영향 → **ADR-003 승인 (2026-11-28): MWAA Serverless + 사설 VPC + NAT 인스턴스 (월 약 $8), 3단계에서 NAT 경로 확인 실패 시 GitHub Actions.** dbt는 PythonOperator → 하위 프로세스 방식으로 고정한다. dbt-core를 올릴 때마다 zip 크기(실험용 파서 같은 대형 의존성)와 사전 설치본 충돌을 다시 확인해야 한다.
 
 ### #5 상세
 

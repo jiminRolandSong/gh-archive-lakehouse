@@ -129,7 +129,7 @@ SQL: `bench/spike/athena/`. 데이터: S3 raw 2026-07-22 (노트북에서 올림
 
 - Athena의 `$files`는 데이터 파일만 보여 준다. 삭제 파일은 `$snapshots`의 summary(`total-delete-files`, `total-position-deletes`)와 `$manifests`로 확인했다.
 - 해석: Iceberg의 알려진 "매달린 삭제 파일(dangling delete)" 문제. 데이터 재작성은 더 이상 살아 있는 데이터 파일을 가리키지 않는 삭제 파일을 지우지 않는다. Iceberg 1.6.1부터 `rewrite_position_delete_files`로 해결하지만, Athena는 Iceberg 1.4.2 기반이고 이 절차를 SQL로 제공하지 않는다.
-- **결정 필요 (ADR-007, 3단계):** 매일 MERGE + OPTIMIZE로는 삭제 파일이 하루 1개씩 영구히 쌓인다. 후보:
+- **결정됨 (2026-11-28, ADR-007 §2): 하루 파티션 교체(DELETE 파티션 → INSERT).** 매일 MERGE + OPTIMIZE로는 삭제 파일이 하루 1개씩 영구히 쌓인다. 검토한 후보:
   1. GH Archive 이벤트는 바뀌지 않으므로, 증분 구간이 겹치지 않게 해서 MERGE가 UPDATE할 행 자체를 없앤다 (삭제 파일이 생기는지 3단계에서 확인).
   2. **하루 파티션 전체를 지우고 다시 넣는 방식** (`DELETE` 파티션 전체 → `INSERT`). 이번에 삭제 파일 없이 처리되는 것을 확인했다. 재실행해도 중복이 없다.
 - 벤치마크 테이블(7월 고정)은 한 번에 만들고 MERGE하지 않으므로 영향이 없다. 단 E2에서 파일 수를 셀 때 삭제 파일을 따로 센다.
@@ -252,17 +252,11 @@ PG 적재는 병목이 아닐 가능성이 높다. L 규모에서도 단순 비�
 - Intel Core Ultra 5 125H (기본 3.6GHz), RAM 16GB (사용 가능 15.6GB), SSD 477GB (여유 약 116GB), Windows 64비트.
 - 저장소 작업은 Windows PowerShell에서 직접 실행 중.
 
-## 3. 남은 일
+## 3. 남은 일 (2026-11-28 갱신)
 
-결정됨 (2026-11-22): 정식 측정은 EC2 m7i.xlarge, 측정할 때만 생성 (ADR-017). AWS·EC2 스파이크는 `infra/terraform/spike/` 임시 Terraform (ADR-018).
+완료: 체크리스트 #1~8, #10~12, 7월 크기표, `bench/CACHES.md`, ADR-003(MWAA + 사설 VPC + NAT 인스턴스 승인), ADR-007(파티션 교체, 스파이크 결과), ADR-013(E3 = DuckDB 정렬 → PyIceberg). #9 Glue 연동은 선택 항목이라 건너뛴다.
 
-0. 새 저장소 `gh-archive-lakehouse` 시작 (ADR-019). 이 문서와 스파이크 도구(`ingestion/check_hour_sizes.py`, `ingestion/download_hours.py`, `bench/spike/`)는 v1 저장소의 로컬 브랜치에서 옮겨 왔다.
-1. `infra/terraform/spike/` 작성 (Claude) → 사람이 `terraform apply`
-2. AWS 항목 확인: #1 패키지 크기, #2·#3 MWAA Serverless, #6 MERGE·OPTIMIZE, #7 CTAS 정렬, #12 S3 raw 7월 누락
-3. EC2 항목 확인: #10 PG S 규모 적재 시간·인덱스, #11 콜드 상태 → `bench/CACHES.md`
-4. silver "너무 작음" 기준 ② 확인: EC2에서 DuckDB로 M 규모 Q1~Q3를 간단히 실행
-5. 사람이 `terraform destroy`
-6. #4 Snowflake: 계정 상태 확인 후 7월 데이터 조회 쿼리 실행
-7. ADR-003(MWAA), ADR-013 상태 갱신 → 1단계 완료
+1. silver "너무 작음" 기준 ② 확인: EC2에서 DuckDB로 M 규모 Q1~Q3를 간단히 실행 (사람이 apply·실행). "너무 작음"이면 ADR-015 §5에 대안 선택을 적는다.
+2. `terraform destroy` 후 스파이크 정리 → 1단계 완료
 
-결정 대기 (급하지 않음): Q1 순위 기준 (§2-3 발견 2), 4단계 SQL 동결 전까지.
+결정 대기 (급하지 않음): Q1 순위 기준 (§2-3 발견 2), PG 설정(기본값 vs 튜닝). 4단계 SQL 동결 전까지.

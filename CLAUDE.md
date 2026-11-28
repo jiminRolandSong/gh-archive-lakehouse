@@ -43,7 +43,7 @@ GH Archive ─(EventBridge 매시)→ Lambda ─→ S3 raw/year=/month=/day=/hou
 - 고정 기간은 **2026년 7월**: XS = 07-22 14시, S = 07-22, M = 07-20~26, L = 07-01~30 (ADR-016)
 - Q4는 라벨별 "라벨이 붙은 PR 수"(`count(distinct repo_id, pr_number)`) 일별 Top 20 (ADR-016)
 - 개발·기능 확인은 노트북(XS·S), `bench/results/`에 남기는 정식 측정은 EC2 m7i.xlarge On-Demand(us-east-1)에서만 한다 (ADR-017)
-- 1단계 AWS 스파이크는 `infra/terraform/spike/` 임시 Terraform으로 하고 끝나면 destroy (ADR-018)
+- 1단계 AWS 스파이크는 `infra/terraform/spike/` 임시 Terraform으로 하고 끝나면 destroy (ADR-018). 2단계에서 EC2 부분을 `main/`으로 옮기고 삭제함
 - Terraform state는 S3 + 네이티브 잠금, 버킷은 `infra/terraform/bootstrap/`. 기존 Lambda는 import하지 않는다(비밀값이 state에 남음). 리전 us-east-1 (ADR-020)
 - 작업 저장소는 `gh-archive-lakehouse`. v1 `gh-archive-dbt`는 건드리지 않는다. AWS 리소스(Lambda, EventBridge, raw 버킷)는 두 저장소가 공유하므로, 새 Lambda 배포는 Snowflake 기준값 측정 뒤에 한다 (ADR-019)
 - PR 라벨은 `payload.labels`(PR의 현재 라벨 전체)를 펼친다. `payload.pull_request`에는 id, url, number, head, base만 있다 (2025-10 GitHub Events API 변경, ADR-016)
@@ -68,8 +68,7 @@ bench/
   CACHES.md        엔진별 캐시와 콜드 상태 만드는 방법 (실제 확인한 내용만)
 infra/terraform/   AWS 리소스 (측정용 EC2 모듈 포함)
   bootstrap/       Terraform state 버킷 (로컬 state, 한 번만 apply, ADR-020)
-  main/            운영 리소스 (S3 backend): raw 버킷(import), lake 버킷, Glue DB, Athena workgroup, Budgets
-  spike/           1단계 스파이크용 임시 리소스 (ADR-018, 끝나면 destroy 후 삭제)
+  main/            운영 리소스 (S3 backend): raw 버킷(import), lake 버킷, Glue DB, Athena workgroup, Budgets, 측정용 EC2(create_bench_ec2)
 docs/
   phase0-design.md
   adr/

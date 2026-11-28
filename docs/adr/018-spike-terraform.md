@@ -11,6 +11,7 @@
   - 범위: 스파이크에 필요한 것만. S3 버킷(또는 기존 버킷 참조), Glue DB, Athena workgroup(쿼리당 스캔 상한), 측정용 EC2(ADR-017 사양), 필요한 IAM, MWAA Serverless 확인용 리소스.
   - 확인이 끝나면 `terraform destroy`한다. 기존 운영 리소스(Lambda, EventBridge, raw 버킷)는 건드리지 않는다.
 - 2단계 정식 Terraform을 쓸 때 재사용할 수 있는 부분은 옮겨 가고, `spike/`는 지운다.
+  - 완료 (2026-11-28, 2단계 PR 3): EC2·네트워크·user data를 `infra/terraform/main/`(`create_bench_ec2`)으로 옮기고 `spike/` 삭제. MWAA 확인용 코드는 3단계에서 다시 쓴다 (git 이력에 남아 있음).
 - `apply`/`destroy`는 사람이 실행한다 (CLAUDE.md §6).
 
 ## 검토한 선택지

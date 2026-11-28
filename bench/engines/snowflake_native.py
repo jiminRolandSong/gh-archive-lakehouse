@@ -19,7 +19,8 @@ Snowflake를 지우기 전에 같은 데이터(7월 M)와 같은 쿼리(Q1~Q4)�
 
 접속 정보는 환경 변수로만 받는다 (코드와 결과 파일에 남기지 않는다):
     SNOWFLAKE_ACCOUNT, SNOWFLAKE_USER, SNOWFLAKE_ROLE(선택),
-    SNOWFLAKE_AUTHENTICATOR(선택. externalbrowser면 브라우저로 로그인·MFA, 비밀번호 불필요),
+    SNOWFLAKE_AUTHENTICATOR(선택. 키 쌍 인증이면 SNOWFLAKE_JWT),
+    SNOWFLAKE_PRIVATE_KEY_FILE(키 쌍 인증의 개인 키 경로. 저장소 밖에 둔다),
     SNOWFLAKE_PASSWORD(비밀번호 로그인일 때만)
 """
 
@@ -107,10 +108,11 @@ def connect():
         "account": os.environ["SNOWFLAKE_ACCOUNT"],
         "user": os.environ["SNOWFLAKE_USER"],
     }
-    # 있는 것만 넘긴다. externalbrowser 로그인은 비밀번호가 없다.
+    # 있는 것만 넘긴다. 키 쌍 인증은 비밀번호 대신 개인 키 파일을 쓴다.
     optional = {
         "role": "SNOWFLAKE_ROLE",
         "authenticator": "SNOWFLAKE_AUTHENTICATOR",
+        "private_key_file": "SNOWFLAKE_PRIVATE_KEY_FILE",
         "password": "SNOWFLAKE_PASSWORD",
     }
     for option, env_name in optional.items():

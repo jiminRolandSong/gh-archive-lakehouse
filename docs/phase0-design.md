@@ -22,7 +22,7 @@
 |---|---|---|---|
 | 1 | 쓰기 엔진 = **Athena**, 카탈로그 = **Glue**, 컴팩션 = Athena `OPTIMIZE` | Iceberg가 처음이라 불확실한 도구를 줄인다. dbt-athena가 가장 성숙했고 비용은 무시할 수준 | 001 |
 | 2 | 수집 = **EventBridge → Lambda → S3** (Airflow에서 분리) | 노트북이 꺼져도 수집이 끊기지 않는다. 변환은 늦게 돌아도 따라잡는다 | 002 |
-| 3 | 변환 오케스트레이션 = **MWAA Serverless** (스파이크 통과 조건부, 대안 GitHub Actions), dbt는 **하루 1회** | Airflow를 유지하면서 상시 운영하고 쓴 만큼만 과금. 대시보드가 일 단위라 매시 실행은 불필요 | 003, 015 |
+| 3 | 변환 오케스트레이션 = **MWAA Serverless + 사설 VPC + NAT 인스턴스** (스파이크 결과로 승인, 3단계에서 NAT 경로 확인 실패 시 GitHub Actions), dbt는 **하루 1회** | Airflow를 AWS 안에서 유지. 기본 네트워크로는 Athena·Glue에 닿지 않고 인사이트에 인터넷이 필요해 NAT 인스턴스(월 약 $7)를 둔다. 대시보드가 일 단위라 매시 실행은 불필요 | 003, 015 |
 | 4 | 계층 = **bronze + silver + gold(기존 마트)** | 원본 보존 + "JSON vs 타입 컬럼" 실험이 공짜로 생긴다 | 004 |
 | 5 | 쿼리 출처 = **기존 마트 4개 + 메커니즘 확인용 3개** | 실제 대시보드 쿼리로 이야기하고, 확인용 쿼리로 원인을 분리해 증명 | 005, 014 |
 | 6 | silver = **silver_events + silver_pr_labels**, 쿼리가 쓰는 칸만. event_id는 string | 쓰지 않는 칸은 넣지 않는다. 라벨 리스트는 평평한 별도 테이블로 | 006 |
@@ -65,7 +65,7 @@ gold: 기존 마트 4개 (trending, retention, language_trends, label_usage) + d
 Streamlit + Claude 인사이트 (기능 추가 없음, 데이터 소스 연결만 변경)
 
 카탈로그: AWS Glue
-오케스트레이션: MWAA Serverless (조건부, 대안 GitHub Actions)
+오케스트레이션: MWAA Serverless (사설 VPC + NAT 인스턴스, ADR-003)
   - 매일 1회: dbt build (증분) → OPTIMIZE(어제 파티션) → VACUUM(7일) → Claude 인사이트
 벤치마크: bench/ → DuckDB(EC2 로컬 사본), Athena(S3), PostgreSQL(EC2에 적재, 힙 / 인덱스)
   - 정식 측정 환경: EC2 m7i.xlarge (측정할 때만 생성), 개발은 노트북 (ADR-017)
@@ -85,7 +85,7 @@ Streamlit + Claude 인사이트 (기능 추가 없음, 데이터 소스 연결�
 | S3 raw 경로 | `raw/year=/month=/day=/hour=/` | 유지 |
 | 저장소 | Snowflake RAW.raw_events | Iceberg bronze / silver / gold |
 | dbt | dbt-snowflake, `payload:...::` VARIANT 문법, `lateral flatten`, `qualify`, `cluster_by` | dbt-athena, Athena JSON 함수와 `UNNEST`로 재작성. `int_pr_labels` → `silver_pr_labels` 테이블로 승격. `mart_label_usage`는 Q4 새 정의로 수정 (ADR-016) |
-| 오케스트레이션 | 로컬 docker compose Airflow, 매시 실행, DAG 안에 Snowflake profile 직접 작성 | MWAA Serverless (YAML DAG), **하루 1회**. 스파이크 실패 시 GitHub Actions. 로컬 Airflow는 개발·백필 용도로만 |
+| 오케스트레이션 | 로컬 docker compose Airflow, 매시 실행, DAG 안에 Snowflake profile 직접 작성 | MWAA Serverless (YAML DAG, 사설 VPC + NAT 인스턴스), **하루 1회**. NAT 경로 확인 실패 시 GitHub Actions. 로컬 Airflow는 개발·백필 용도로만 |
 | Snowflake 실험 코드 | `analyses/snowlake_setup/` (Stream/Task) | 새 저장소로 가져오지 않음 |
 | 저장소 | `gh-archive-dbt` (v1) | `gh-archive-lakehouse` (새 저장소). v1은 기준값 측정 뒤 보관 처리 검토 |
 | Streamlit | Snowflake 연결 | 새 소스 연결 (§8 미결정) |

@@ -26,7 +26,7 @@ GH Archive ─(EventBridge 매시)→ Lambda ─→ S3 raw/year=/month=/day=/hou
                                               ▼
                        gold: 기존 마트 4개 + daily_insights → Streamlit
 카탈로그: AWS Glue
-오케스트레이션: MWAA Serverless (ADR-003, 조건부, 대안 GitHub Actions) — 매일 1회: dbt build → OPTIMIZE → VACUUM → 인사이트
+오케스트레이션: MWAA Serverless (ADR-003, 사설 VPC + NAT 인스턴스. dbt는 하위 프로세스로 실행) — 매일 1회: dbt build → OPTIMIZE → VACUUM → 인사이트
 벤치마크 엔진: DuckDB(EC2 로컬 사본) · Athena(S3) · PostgreSQL(EC2, 힙 / 인덱스 두 버전)
 측정 환경: 개발은 노트북(XS·S), 정식 측정은 EC2 m7i.xlarge (측정할 때만 생성, ADR-017)
 기준값: Snowflake 네이티브 테이블 Q1~Q4 (제거 전 1회만)
@@ -53,7 +53,7 @@ GH Archive ─(EventBridge 매시)→ Lambda ─→ S3 raw/year=/month=/day=/hou
 ingestion/         Lambda 수집 코드 (S3 업로드만), backfill.py, check_hour_sizes.py, download_hours.py
 models/            dbt 모델 (bronze, silver, gold)
 macros/            dbt 매크로
-orchestration/     MWAA Serverless YAML DAG (스파이크 결과에 따라 GitHub Actions로 대체 가능)
+orchestration/     MWAA Serverless YAML DAG + 코드 zip 빌드 (3단계 NAT 경로 확인 실패 시 GitHub Actions로 대체)
 airflow/           로컬 개발·백필용 Airflow
 streamlit_app.py   기존 앱 (데이터 소스 연결만 수정 허용)
 insights/          Claude 인사이트 생성 (기존 유지)

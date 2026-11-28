@@ -1,0 +1,4 @@
+# dbt (Athena). MWAA Serverless 스파이크에서 동작을 확인한 버전 (ADR-003, bench/spike/mwaa/build.sh).
+# 노트북에서는 가상환경에 설치한다: python -m venv .venv; .venv\Scripts\pip install -r requirements-dbt.txt
+dbt-core==1.12.0
+dbt-athena==1.11.2

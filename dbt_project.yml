@@ -1,44 +1,49 @@
+# dbt-athena 프로젝트 (ADR-001). Iceberg 테이블을 Glue 카탈로그에 쓴다.
+# 흐름: raw 외부 테이블 → bronze → silver → gold (ADR-004)
+name: gh_archive
+version: "2.0.0"
+config-version: 2
+profile: gh_archive
 
-# Name your project! Project names should contain only lowercase characters
-# and underscores. A good package name should reflect your organization's
-# name or the intended use of these models
-name: 'gh_archive'
-version: '1.0.0'
-
-# This setting configures which "profile" dbt uses for this project.
-profile: 'gh_archive'
-
-# These configurations specify where dbt should look for different types of files.
-# The `model-paths` config, for example, states that models in this project can be
-# found in the "models/" directory. You probably won't need to change these!
 model-paths: ["models"]
-analysis-paths: ["analyses"]
-test-paths: ["tests"]
-seed-paths: ["seeds"]
 macro-paths: ["macros"]
+# tests/에는 pytest 파일이 있다. dbt 단일 테스트는 따로 둔다.
+test-paths: ["tests/dbt"]
+analysis-paths: ["analyses"]
+seed-paths: ["seeds"]
 snapshot-paths: ["snapshots"]
 
-clean-targets:         # directories to be removed by `dbt clean`
+clean-targets:
   - "target"
   - "dbt_packages"
 
+vars:
+  # 처리할 날짜 범위 (UTC, YYYY-MM-DD, 둘 다 포함). 주지 않으면 어제 하루 (macros/run_days.sql).
+  #   dbt build --vars "{start_day: 2026-07-20, end_day: 2026-07-26}"
+  # 다음 날 0시~이 시각 파일까지 읽어 늦게 실린 이벤트를 원래 날짜에 넣는다 (ADR-022).
+  late_hours: 2
 
-# Configuring models
-# Full documentation: https://docs.getdbt.com/docs/configuring-models
-#
-# Materialization strategy by layer:
-#   staging      -> view        (cheap, no storage cost, light transforms)
-#   intermediate -> ephemeral   (inlined as CTEs, never queried directly)
-#   marts        -> table       (final outputs queried by BI tools / Claude API)
-# Note: stg_gh_events itself overrides this to `incremental` inside its own
-# {{ config(...) }} block, since it's the one model with real volume (GH Archive
-# emits ~30k-60k events/hour). That in-file override takes precedence over this
-# folder-level default - see materialization precedence order.
 models:
   gh_archive:
+    # 모든 테이블은 Iceberg + Parquet(zstd). 위치는 profile의 s3_data_dir 아래 schema/table별 고유 경로.
+    +table_type: iceberg
+    +format: parquet
+    +write_compression: zstd
+    # Glue DB 이름 = <target schema>_<schema> = gh_archive_bronze 등 (infra/terraform/main/catalog.tf)
+    bronze:
+      +schema: bronze
+    silver:
+      +schema: silver
+    # v1(Snowflake) 모델. phase 3 PR 4에서 Athena용 gold로 다시 쓴다. 그때까지 실행하지 않는다.
     staging:
-      +materialized: view
+      +enabled: false
     intermediate:
-      +materialized: ephemeral
+      +enabled: false
     marts:
-      +materialized: table
+      +enabled: false
+
+sources:
+  gh_archive:
+    # v1 Snowflake 원천 (GH_ARCHIVE.RAW.raw_events). 쓰지 않는다. PR 4에서 지운다.
+    staging:
+      +enabled: false

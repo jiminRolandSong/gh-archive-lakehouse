@@ -1,41 +1,19 @@
-# profiles.yml
-#
-# IMPORTANT: this file does NOT live in the project repo.
-# Copy this to ~/.dbt/profiles.yml on your actual machine and fill in real values.
-# Never commit a profiles.yml with real credentials to GitHub.
-#
-# env_var() reads from your shell environment at runtime, so you set these
-# once in your terminal (or a .env file you source) and dbt picks them up
-# without the secret ever touching a file that gets pushed to git:
-#
-#   export SNOWFLAKE_ACCOUNT="xy12345.us-east-1"
-#   export SNOWFLAKE_USER="jimin"
-#   export SNOWFLAKE_PASSWORD="..."
+# dbt-athena 연결 설정. 이 파일을 ~/.dbt/profiles.yml로 복사해서 쓴다 (profiles.yml은 gitignore).
+# 버킷 이름에 계정 ID가 들어가서 환경 변수로 받는다:
+#   PowerShell: $env:LAKE_BUCKET = terraform "-chdir=infra/terraform/main" output -raw lake_bucket
+# AWS 자격은 AWS CLI와 같은 기본 경로(프로필, 환경 변수)를 쓴다.
 
 gh_archive:
-  target: dev
+  target: main
   outputs:
-    dev:
-      type: snowflake
-      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
-      user: "{{ env_var('SNOWFLAKE_USER') }}"
-      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
-      role: TRANSFORMER
-      database: GH_ARCHIVE
-      warehouse: COMPUTE_WH
-      schema: dbt_jimin_dev
+    main:
+      type: athena
+      region_name: us-east-1
+      database: awsdatacatalog              # Glue 카탈로그
+      schema: gh_archive                    # 모델 schema가 붙어 gh_archive_bronze 등이 된다
+      work_group: gh-archive                # 쿼리당 스캔 상한 10GB (infra/terraform/main/athena.tf)
+      s3_staging_dir: "s3://{{ env_var('LAKE_BUCKET') }}/athena-results/"
+      s3_data_dir: "s3://{{ env_var('LAKE_BUCKET') }}/warehouse/"
+      s3_data_naming: schema_table_unique   # Iceberg 테이블은 고유 경로가 필요하다 (ADR-003)
       threads: 4
-      client_session_keep_alive: false
-
-    # A separate target for CI / prod once the pipeline is live.
-    # Switch with: dbt run --target prod
-    prod:
-      type: snowflake
-      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
-      user: "{{ env_var('SNOWFLAKE_USER') }}"
-      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
-      role: TRANSFORMER
-      database: GH_ARCHIVE
-      warehouse: COMPUTE_WH
-      schema: analytics
-      threads: 8
+      num_retries: 1

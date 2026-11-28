@@ -11,7 +11,7 @@ Lambda가 같은 S3 키에 덮어쓰므로, 이미 있는 시간을 다시 넣�
 import argparse
 import json
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 
 from download_hours import hours_between
 
@@ -19,6 +19,20 @@ FUNCTION_NAME = "gh-archive-raw-ingest"
 REGION = "us-east-1"
 # GH Archive와 Lambda에 무리를 주지 않게 동시에 5개까지만 부른다.
 WORKERS = 5
+
+
+def finished_hours(hours: list[str], now: datetime) -> list[str]:
+    """이미 끝난 시간만 남긴다. GH Archive는 시간이 끝난 뒤에 그 시간 파일을 올린다.
+
+    아직 안 끝난 시간을 부르면 404로 실패하고, 실패 알람(한 시간 오류 3번)이 울린다.
+    """
+    finished = []
+    for hour in hours:
+        day, hour_part = hour.rsplit("-", 1)
+        start = datetime.fromisoformat(f"{day}T{int(hour_part):02d}:00:00+00:00")
+        if start + timedelta(hours=1) <= now:
+            finished.append(hour)
+    return finished
 
 
 def invoke_hour(client, hour: str) -> str:
@@ -44,7 +58,10 @@ def main() -> None:
     import boto3
 
     client = boto3.client("lambda", region_name=REGION)
-    hours = hours_between(args.start, args.end or args.start)
+    requested = hours_between(args.start, args.end or args.start)
+    hours = finished_hours(requested, datetime.now(UTC))
+    if len(hours) < len(requested):
+        print(f"아직 끝나지 않은 {len(requested) - len(hours)}시간은 건너뛴다")
     with ThreadPoolExecutor(max_workers=WORKERS) as executor:
         results = list(executor.map(lambda hour: invoke_hour(client, hour), hours))
     for line in results:

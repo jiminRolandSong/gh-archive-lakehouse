@@ -51,3 +51,16 @@ def test_s3_key_matches_manual_upload_layout():
     # 7월 raw는 stage_s3_layout.py로 손으로 올렸다. Lambda가 올리는 키와 같아야 한다.
     for hour in ["2026-07-01-0", "2026-07-22-14", "2026-12-31-23"]:
         assert build_s3_key(hour) == s3_key(hour)
+
+
+def test_backfill_skips_hours_not_finished():
+    from backfill import finished_hours
+
+    hours = ["2026-11-28-6", "2026-11-28-7", "2026-11-28-8"]
+    now = datetime(2026, 11, 28, 7, 58, tzinfo=UTC)
+    # 6시는 07:00에 끝났다. 7시는 08:00에 끝나므로 아직이다.
+    assert finished_hours(hours, now) == ["2026-11-28-6"]
+    assert finished_hours(hours, datetime(2026, 11, 28, 8, 0, tzinfo=UTC)) == [
+        "2026-11-28-6",
+        "2026-11-28-7",
+    ]

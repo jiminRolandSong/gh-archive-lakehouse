@@ -37,6 +37,7 @@ GH Archive ─(EventBridge 매시)→ Lambda ─→ S3 raw/year=/month=/day=/hou
 - Lambda는 S3 업로드만 한다. Snowflake 코드는 남기지 않는다 (ADR-002, 008)
 - silver 컬럼은 벤치마크 쿼리가 쓰는 것만. event_id는 string (ADR-006)
 - 파티션 `day(created_at)`, 정렬 없음, 매일 어제 파티션 컴팩션, 스냅샷 7일 (ADR-006, 007)
+- dbt 증분 = 날짜 범위(`start_day`·`end_day`, 기본 어제)를 pre_hook DELETE 후 append. 다음 날 0~2시 파일까지 읽고 created_at으로 거른다. bronze·silver는 `full_refresh=false`. silver_pr_labels도 day 파티션 (ADR-022)
 - dbt는 하루 1회 실행한다 (ADR-015)
 - Trino는 사용하지 않는다. Snowflake는 **제거 전 기준값 측정(Q1~Q4) 용도로만** 쓰고, 그 뒤 파이프라인에서 완전히 제거한다 (ADR-008, 015)
 - 범위는 1차 / 2차 완성선으로 나뉜다. 2차 작업은 1차 완료 전에 시작하지 않는다 (ADR-015)

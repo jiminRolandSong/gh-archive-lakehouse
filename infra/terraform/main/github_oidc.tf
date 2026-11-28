@@ -84,6 +84,7 @@ data "aws_iam_policy_document" "ci" {
     sid = "ReadCatalogAndQueryConfig"
     actions = [
       "glue:GetDatabase",
+      "glue:GetTable",
       "glue:GetTags",
       "athena:GetWorkGroup",
       "athena:ListTagsForResource",

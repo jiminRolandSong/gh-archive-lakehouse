@@ -16,7 +16,7 @@
 | Terraform | v1.17.2 |
 | Lambda `gh-archive-ingestion` (us-east-1) | 컨테이너 이미지(ECR `gh-archive-ingestion`), 600초, 1024MB, x86_64. 환경 변수에 Snowflake 비밀번호 포함 |
 | raw 버킷 | 버전 관리 꺼짐(설정한 적 없음), SSE-S3(AES256), 공개 차단 4개 모두 켜짐, 수명 주기 규칙 없음 |
-| EventBridge 규칙 (us-east-1 기본 버스) | `aws events list-rules` 결과 **없음**. ADR-002의 "꺼진 규칙"이 EventBridge Scheduler 일정이거나 다른 리전에 있을 수 있어 PR 4 전에 확인한다 |
+| 매시 수집 일정 | EventBridge **규칙**이 아니라 **EventBridge Scheduler 일정** `gh-archive-hourly` (그룹 `default`, DISABLED). Scheduler는 실행 역할로 Lambda를 호출해서 Lambda 리소스 정책이 없다 (`get-policy` → 없음). EventBridge 규칙(`list-rules`)은 0개 |
 | ECR | `gh-archive-ingestion` 외 저장소 2개는 다른 프로젝트 것이라 관리하지 않는다 |
 
 ## 결정
@@ -39,7 +39,7 @@
 | raw 버킷 | import. **현재 설정 그대로** 코드로 옮긴다 (버전 관리 끔, AES256, 공개 차단, 수명 주기 없음) | 2 |
 | lake 버킷(Iceberg·Athena 결과), Glue DB, Athena workgroup(쿼리당 스캔 상한), Budgets 월 20달러 | 새로 만듦 | 2 |
 | 측정용 EC2 (`create_bench_ec2` 스위치) | 스파이크 코드 재사용, `spike/` 삭제 | 3 |
-| 기존 EventBridge 일정 | import, **꺼진 상태 유지** (켜는 건 3단계) | 4 |
+| 기존 Scheduler 일정 `gh-archive-hourly`와 실행 역할 | import, **꺼진 상태 유지** (켜는 건 3단계) | 4 |
 | GitHub OIDC 역할 | 새로 만듦 (읽기 전용 + state 잠금 파일 쓰기) | 5 |
 | MWAA용 사설 VPC·NAT 인스턴스 | 3단계에서 만듦 (켜 두면 고정비) | — |
 

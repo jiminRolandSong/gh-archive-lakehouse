@@ -60,6 +60,9 @@ jobs:
         with:
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/gh-archive-ci
           aws-region: us-east-1
+          # 기본으로 세션 태그 7개를 붙이는데, 그러려면 신뢰 규칙에 sts:TagSession이 필요하다.
+          # 태그를 쓰지 않으므로 끄고 신뢰 규칙은 AssumeRoleWithWebIdentity 하나로 둔다.
+          role-skip-session-tagging: true
 
       - name: init main (S3 backend)
         run: >

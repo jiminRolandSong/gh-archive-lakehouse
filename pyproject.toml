@@ -10,8 +10,6 @@ extend-exclude = [
     "streamlit_app.py",
     "airflow/dags/gh_archive_daily_insights.py",
     "airflow/dags/gh_archive_pipeline.py",
-    "ingestion/lambda_function.py",
-    "ingestion/backfill.py",
     "insights/insights_generator.py",
 ]
 

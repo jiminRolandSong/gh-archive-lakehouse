@@ -108,6 +108,39 @@ data "aws_iam_policy_document" "ci" {
     resources = ["*"]
   }
 
+  # 수집 Lambda (ingest_lambda.tf). 새 함수만 읽는다: 함수 정보에는 환경 변수가 들어 있어서,
+  # v1 Lambda(Snowflake 비밀번호가 든 환경 변수)까지 읽게 하지 않으려고 ARN을 좁힌다.
+  statement {
+    sid = "ReadIngestLambda"
+    actions = [
+      "lambda:GetFunction",
+      "lambda:GetFunctionCodeSigningConfig",
+      "lambda:GetFunctionEventInvokeConfig",
+      "lambda:ListVersionsByFunction",
+      "lambda:ListTags",
+    ]
+    resources = [
+      "arn:aws:lambda:${var.region}:${local.account_id}:function:${local.ingest_function_name}",
+      "arn:aws:lambda:${var.region}:${local.account_id}:function:${local.ingest_function_name}:*",
+    ]
+  }
+
+  # 수집 Lambda의 로그 그룹, 실패 알람, 알림 주제
+  statement {
+    sid = "ReadIngestMonitoring"
+    actions = [
+      "logs:DescribeLogGroups",
+      "logs:ListTagsForResource",
+      "logs:ListTagsLogGroup",
+      "cloudwatch:DescribeAlarms",
+      "cloudwatch:ListTagsForResource",
+      "sns:GetTopicAttributes",
+      "sns:GetSubscriptionAttributes",
+      "sns:ListTagsForResource",
+    ]
+    resources = ["*"]
+  }
+
   # 측정용 EC2가 켜져 있을 때 plan이 읽는 것
   statement {
     sid = "ReadBenchEc2"

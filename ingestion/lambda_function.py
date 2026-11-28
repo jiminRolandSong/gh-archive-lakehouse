@@ -1,124 +1,73 @@
-import json
+"""매시 수집 Lambda: GH Archive 시간 파일 하나를 받아 S3 raw에 그대로 올린다 (ADR-002).
+
+- Snowflake 적재는 없다. 변환은 dbt-athena가 raw를 읽어서 한다 (ADR-001, 002).
+- 입력이 비어 있으면 직전 시간(UTC) 파일을 받는다. 다시 받을 때는 {"target_hour": "2026-07-22-14"}.
+- 같은 시간은 같은 S3 키에 덮어쓴다. 다시 실행해도 결과가 같다 (멱등).
+- 파일이 아직 없거나(404) 받다가 끊기면 예외를 던진다. Lambda 비동기 재시도(2회)가 다시 실행하고,
+  모두 실패하면 CloudWatch 알람이 메일을 보낸다 (infra/terraform/main/ingest_lambda.tf).
+- 외부 패키지가 없다. urllib(표준 라이브러리)와 boto3(Lambda 런타임에 포함)만 쓴다.
+
+환경 변수: RAW_BUCKET (raw 버킷 이름)
+"""
+
 import os
-import io
-import logging
-import boto3
-import requests
-import snowflake.connector
-from datetime import datetime, timedelta, timezone
+import re
+import urllib.request
+from datetime import UTC, datetime, timedelta
 
-logger = logging.getLogger()
-logger.setLevel(logging.INFO)
-
-S3_BUCKET           = os.environ["S3_BUCKET"]
-SNOWFLAKE_ACCOUNT   = os.environ["SNOWFLAKE_ACCOUNT"]
-SNOWFLAKE_USER      = os.environ["SNOWFLAKE_USER"]
-SNOWFLAKE_PASSWORD  = os.environ["SNOWFLAKE_PASSWORD"]
-
-CHUNK_SIZE = 10 * 1024 * 1024  # 10MB
+SOURCE_URL = "https://data.gharchive.org/{hour}.json.gz"
+TIMEOUT_SECONDS = 120
+USER_AGENT = "gh-archive-lakehouse-ingest/1.0"
+# GH Archive 파일 이름: 날짜-시간, 시간은 0을 붙이지 않는다 (2026-07-22-9)
+HOUR_PATTERN = re.compile(r"^(\d{4})-(\d{2})-(\d{2})-(\d{1,2})$")
 
 
-def resolve_hour(event):
-    if "target_hour" in event:
-        return event["target_hour"]
-    target = datetime.now(timezone.utc) - timedelta(hours=1)
-    return f"{target.strftime('%Y-%m-%d')}-{target.hour}"
+def previous_hour(now: datetime) -> str:
+    """now(UTC)의 직전 시간을 GH Archive 이름으로 낸다. 00시대면 전날 23시."""
+    target = now - timedelta(hours=1)
+    return f"{target.date().isoformat()}-{target.hour}"
 
 
-def build_s3_key(hour_str):
-    date_str, hour = hour_str.rsplit("-", 1)
+def resolve_hour(event: dict, now: datetime) -> str:
+    """받을 시간. 입력에 target_hour가 있으면 그것을, 없으면 직전 시간을 쓴다."""
+    hour = event.get("target_hour") or previous_hour(now)
+    match = HOUR_PATTERN.match(hour)
+    if not match or not 0 <= int(match.group(4)) <= 23:
+        raise ValueError(f"target_hour 형식이 아님: {hour!r} (예: 2026-07-22-14)")
+    # 실제 있는 날짜인지 확인한다 (2026-02-30 같은 값 거르기)
+    datetime.strptime(hour.rsplit("-", 1)[0], "%Y-%m-%d")
+    return hour
+
+
+def build_s3_key(hour: str) -> str:
+    """S3 키. v1 Lambda와 같은 구조라 기존 raw와 Athena 외부 테이블 경로가 그대로 맞는다."""
+    date_str, hour_part = hour.rsplit("-", 1)
     year, month, day = date_str.split("-")
-    return f"raw/year={year}/month={month}/day={day}/hour={hour.zfill(2)}/{hour_str}.json.gz"
-
-
-def stream_to_s3(hour_str, s3):
-    url = f"https://data.gharchive.org/{hour_str}.json.gz"
-    s3_key = build_s3_key(hour_str)
-    logger.info(f"Fetching {url} → s3://{S3_BUCKET}/{s3_key}")
-
-    resp = requests.get(url, stream=True, timeout=300)
-    resp.raise_for_status()
-
-    mpu = s3.create_multipart_upload(Bucket=S3_BUCKET, Key=s3_key)
-    upload_id = mpu["UploadId"]
-    parts, part_num, buf, total = [], 1, io.BytesIO(), 0
-
-    try:
-        for chunk in resp.iter_content(chunk_size=5 * 1024 * 1024):
-            if not chunk:
-                continue
-            buf.write(chunk)
-            total += len(chunk)
-            if buf.tell() >= CHUNK_SIZE:
-                buf.seek(0)
-                part = s3.upload_part(Bucket=S3_BUCKET, Key=s3_key,
-                                      PartNumber=part_num, UploadId=upload_id, Body=buf.read())
-                parts.append({"PartNumber": part_num, "ETag": part["ETag"]})
-                part_num += 1
-                buf = io.BytesIO()
-
-        if buf.tell() > 0:
-            buf.seek(0)
-            part = s3.upload_part(Bucket=S3_BUCKET, Key=s3_key,
-                                  PartNumber=part_num, UploadId=upload_id, Body=buf.read())
-            parts.append({"PartNumber": part_num, "ETag": part["ETag"]})
-
-        s3.complete_multipart_upload(Bucket=S3_BUCKET, Key=s3_key,
-                                     UploadId=upload_id, MultipartUpload={"Parts": parts})
-        logger.info(f"S3 upload done: {total:,} bytes")
-        return s3_key, total
-
-    except Exception:
-        s3.abort_multipart_upload(Bucket=S3_BUCKET, Key=s3_key, UploadId=upload_id)
-        raise
-
-
-def copy_into_snowflake(s3_key):
-    conn = snowflake.connector.connect(
-        account=SNOWFLAKE_ACCOUNT,
-        user=SNOWFLAKE_USER,
-        password=SNOWFLAKE_PASSWORD,
-        database="GH_ARCHIVE",
-        schema="RAW",
-        warehouse="COMPUTE_WH",
-        role="TRANSFORMER",
-    )
-    try:
-        cur = conn.cursor()
-        stage_path = s3_key.removeprefix("raw/")
-        sql = f"""
-        COPY INTO GH_ARCHIVE.RAW.RAW_EVENTS (id, type, actor, repo, payload, created_at)
-        FROM (
-            SELECT
-                $1:id::STRING,
-                $1:type::STRING,
-                $1:actor::VARIANT,
-                $1:repo::VARIANT,
-                $1:payload::VARIANT,
-                $1:created_at::TIMESTAMP_NTZ
-            FROM @GH_ARCHIVE.RAW.GH_ARCHIVE_STAGE/{stage_path}
-        )
-        FILE_FORMAT = (TYPE='JSON' COMPRESSION='GZIP' STRIP_OUTER_ARRAY=FALSE IGNORE_UTF8_ERRORS=TRUE)
-        ON_ERROR  = 'CONTINUE'
-        FORCE     = FALSE
-        PURGE     = FALSE;
-        """
-        cur.execute(sql)
-        rows = cur.fetchall()
-        if not rows:
-            return {"rows_loaded": 0, "status": "ALREADY_LOADED"}
-        loaded = sum(r[3] or 0 for r in rows if len(r) > 3)
-        errors = sum(r[5] or 0 for r in rows if len(r) > 5)
-        logger.info(f"COPY INTO done: loaded={loaded:,}, errors={errors}")
-        return {"rows_loaded": loaded, "errors_seen": errors, "status": "SUCCESS"}
-    finally:
-        conn.close()
+    return f"raw/year={year}/month={month}/day={day}/hour={hour_part.zfill(2)}/{hour}.json.gz"
 
 
 def lambda_handler(event, context):
-    hour_str = resolve_hour(event)
-    logger.info(f"Processing hour: {hour_str}")
+    # boto3는 Lambda 런타임에 있다. CI에는 설치하지 않아서, 테스트가 이 파일을 읽을 수 있게 여기서 불러온다.
+    import boto3
+
+    hour = resolve_hour(event or {}, datetime.now(UTC))
+    key = build_s3_key(hour)
+    bucket = os.environ["RAW_BUCKET"]
     s3 = boto3.client("s3")
-    s3_key, bytes_up = stream_to_s3(hour_str, s3)
-    sf = copy_into_snowflake(s3_key)
-    return {"hour": hour_str, "bytes_uploaded": bytes_up, **sf}
+
+    request = urllib.request.Request(
+        SOURCE_URL.format(hour=hour), headers={"User-Agent": USER_AGENT}
+    )
+    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+        expected = int(response.headers.get("Content-Length", 0))
+        # 받으면서 바로 올린다 (파일을 메모리나 디스크에 다 담지 않는다).
+        # 크면 boto3가 나눠 올리고, 중간에 실패하면 올리던 조각을 지운다.
+        s3.upload_fileobj(response, bucket, key)
+
+    # 끊긴 채로 끝난 경우를 잡는다: 올라간 크기가 원본 크기와 같아야 한다.
+    uploaded = s3.head_object(Bucket=bucket, Key=key)["ContentLength"]
+    if expected and uploaded != expected:
+        raise RuntimeError(f"{key}: 크기 불일치 (원본 {expected}, S3 {uploaded})")
+
+    print(f"ok {hour} -> s3://{bucket}/{key} ({uploaded:,} bytes)")
+    return {"hour": hour, "key": key, "bytes": uploaded}

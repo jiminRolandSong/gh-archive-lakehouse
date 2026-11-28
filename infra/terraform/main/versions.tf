@@ -6,6 +6,11 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 6.0"
     }
+    # 수집 Lambda 코드를 zip으로 묶는다 (ingest_lambda.tf)
+    archive = {
+      source  = "hashicorp/archive"
+      version = "~> 2.7"
+    }
   }
 
   # state는 bootstrap/이 만든 버킷에 둔다 (ADR-020).

@@ -30,6 +30,8 @@ data/
 
 # Terraform
 .terraform/
+# 수집 Lambda zip (archive_file이 plan·apply 때 만든다)
+infra/terraform/main/.build/
 *.tfstate
 *.tfstate.*
 terraform.tfvars

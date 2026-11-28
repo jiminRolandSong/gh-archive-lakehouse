@@ -2,15 +2,15 @@
 
 - 상태: 승인 (2026-11-16). SQL 작성과 동결은 4단계에서 한다.
 - **2026-11-22: Q4 정의를 ADR-016에 따라 변경** (라벨별 "라벨이 붙은 PR 수" 일별 Top 20).
-- **2026-11-28: Q1 순위 기준을 ADR-021에 따라 변경** (7일 이동 고유 기여자 합). 결과 칸 규칙(정수 칸만, ORDER BY 없음)도 ADR-021.
+- **2026-11-28: Q1·Q2·Q3를 ADR-021에 따라 변경** (Q1 순위 = 7일 이동 고유 기여자 합, Q2 = 첫 활동 날 코호트, Q3 = 전날 비교. Q2·Q3는 벤치마크 쿼리만 바꾸고 gold 마트는 그대로). 결과 칸 규칙(정수 칸만, ORDER BY 없음)도 ADR-021.
 - ADR-005(쿼리 출처)를 구체화한다.
 
 ## 결정
 | # | 쿼리 | 출처 | 주로 쓰는 곳 |
 |---|---|---|---|
 | Q1 | trending_repos: 저장소별 일 집계 → 7일 이동합 → Top 100 (순위 = 고유 기여자, ADR-021) | mart_trending_repos | 엔진 비교, E2 |
-| Q2 | contributor_retention: 첫 활동 월 코호트 → 월별 잔존 | mart_contributor_retention | 엔진 비교, E2 |
-| Q3 | language_trends: 일별 카테고리 집계 → 7일 전 비교 | mart_language_trends | 엔진 비교, E2 |
+| Q2 | contributor_retention: 첫 활동 날 코호트 → 0~6일 뒤 잔존 (마트는 월 코호트, ADR-021) | mart_contributor_retention | 엔진 비교, E2 |
+| Q3 | language_trends: 일별 카테고리 집계 → 전날 비교 (마트는 7일 전 비교, ADR-021) | mart_language_trends | 엔진 비교, E2 |
 | Q4 | label_usage: PR 라벨별 `count(distinct repo_id, pr_number)` 일별 Top 20 (ADR-016) | mart_label_usage (3단계에서 새 정의로 수정) | 엔진 비교, E5 (bronze vs silver) |
 | Q5 | 특정 하루 조회 | 확인용 | E1 (파티션 프루닝) |
 | Q6 | 특정 저장소 하나 조회 | 확인용 | E3 (정렬, min/max 통계) |

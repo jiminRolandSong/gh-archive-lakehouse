@@ -1,9 +1,12 @@
--- Q3 language_trends (Snowflake 기준값용, ADR-014)
--- v1 mart_language_trends 로직: 이벤트 분류별 일 집계 -> 7일 전 값과 비교.
+-- Q3 language_trends (Snowflake 기준값용, ADR-014, ADR-021)
+-- 이벤트 분류별 일 집계 -> 전날 값과 비교.
+-- v1 mart_language_trends는 7일 전과 비교한다. M(7일)에서는 7일 전 값이 모두 null이라
+-- 벤치마크에서는 전날 비교로 바꿨다 (ADR-021). 작업 모양(분류별 일 집계 -> lag 창 함수)은 같다.
+-- gold 마트는 7일 전 비교 그대로 둔다.
 -- 이름과 달리 실제 언어 데이터는 없고, 이벤트 분류(get_event_category 매크로)로 집계한다.
--- wow_growth_rate(나눗셈)는 뺐다. 실수 계산은 엔진마다 자릿수가 달라 결과 해시가 어긋난다.
--- event_count와 event_count_7d_ago로 다시 구할 수 있다.
--- M(7일)에서는 7일 전 값이 모두 null이지만, 실행 계획(작업량)은 같다.
+-- 증가율(나눗셈)은 뺐다. event_count와 event_count_prev_day로 다시 구할 수 있다.
+-- "전날"은 그 분류의 바로 앞 행이다 (v1의 lag(7)과 같은 방식). 그 분류가 없는 날이 있으면
+-- 달력 전날과 다를 수 있다.
 -- 읽는 테이블: silver_events (세션 스키마 GH_ARCHIVE.BENCH)
 with categorized as (
     select
@@ -50,8 +53,8 @@ select
     event_count,
     unique_contributors,
     unique_repos,
-    lag(event_count, 7) over (
+    lag(event_count, 1) over (
         partition by event_category
         order by date_day
-    ) as event_count_7d_ago
+    ) as event_count_prev_day
 from daily

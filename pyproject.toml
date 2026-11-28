@@ -23,5 +23,5 @@ ignore = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# ingestion/의 스크립트를 패키지 없이 import한다.
-pythonpath = ["ingestion"]
+# ingestion/과 bench/engines/의 스크립트를 패키지 없이 import한다.
+pythonpath = ["ingestion", "bench/engines"]

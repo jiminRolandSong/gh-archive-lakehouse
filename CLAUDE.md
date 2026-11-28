@@ -42,7 +42,7 @@ GH Archive ─(EventBridge 매시)→ Lambda ─→ S3 raw/year=/month=/day=/hou
 - 범위는 1차 / 2차 완성선으로 나뉜다. 2차 작업은 1차 완료 전에 시작하지 않는다 (ADR-015)
 - 고정 기간은 **2026년 7월**: XS = 07-22 14시, S = 07-22, M = 07-20~26, L = 07-01~30 (ADR-016)
 - Q4는 라벨별 "라벨이 붙은 PR 수"(`count(distinct repo_id, pr_number)`) 일별 Top 20 (ADR-016)
-- Q1 순위는 7일 이동 고유 기여자 합(`rolling_7d_contributors`). 벤치마크 쿼리 결과는 정수·날짜·문자열 칸만, ORDER BY 없음 (ADR-021)
+- Q1 순위는 7일 이동 고유 기여자 합(`rolling_7d_contributors`). Q2는 첫 활동 날 코호트, Q3는 전날 비교 (벤치마크 쿼리만, gold 마트는 월 코호트·7일 전 비교 그대로). 벤치마크 쿼리 결과는 정수·날짜·문자열 칸만, ORDER BY 없음 (ADR-021)
 - 개발·기능 확인은 노트북(XS·S), `bench/results/`에 남기는 정식 측정은 EC2 m7i.xlarge On-Demand(us-east-1)에서만 한다 (ADR-017)
 - 1단계 AWS 스파이크는 `infra/terraform/spike/` 임시 Terraform으로 하고 끝나면 destroy (ADR-018). 2단계에서 EC2 부분을 `main/`으로 옮기고 삭제함
 - Terraform state는 S3 + 네이티브 잠금, 버킷은 `infra/terraform/bootstrap/`. 기존 Lambda는 import하지 않는다(비밀값이 state에 남음). 리전 us-east-1 (ADR-020)

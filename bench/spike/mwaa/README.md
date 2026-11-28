@@ -43,8 +43,8 @@ pip로 그대로 받으면 280MB다. 다음을 빼서 비압축 106MB, zip 28MB�
 
 ```powershell
 $TF = "infra/terraform/spike"
-$B = terraform -chdir=$TF output -raw spike_bucket
-$ROLE = terraform -chdir=$TF output -raw mwaa_role_arn
+$B = terraform "-chdir=$TF" output -raw spike_bucket
+$ROLE = terraform "-chdir=$TF" output -raw mwaa_role_arn
 
 aws s3 cp bench/spike/mwaa/dist/mwaa_code.zip "s3://$B/code/mwaa_code.zip"
 aws s3 cp bench/spike/mwaa/workflow.yaml "s3://$B/dags/gh_archive_spike_dbt.yaml"

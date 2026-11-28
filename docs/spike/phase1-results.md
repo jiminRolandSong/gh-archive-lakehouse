@@ -37,9 +37,9 @@
 
 | # | 항목 | 결과 | 근거 / 다음 할 일 |
 |---|---|---|---|
-| 1 | MWAA Serverless: dbt-core + dbt-athena가 250MB 안에 들어가는가 | **크기는 됨 (비압축 106MB, zip 28MB). 워커 실행은 배포 대기** | pip 그대로 280MB → 실험용 파서 바이너리(145MB)·stub·사전 설치 패키지 제거. protobuf 충돌로 하위 프로세스 실행 필요. 아래 "#1~3 상세" |
-| 2 | MWAA Serverless: 인터넷 없이 Athena·Glue·S3 호출 | 미확인 (배포 준비 완료) | `run_dbt.check_network`가 STS·S3·Athena·Glue와 인터넷 접근을 기록. 사람이 `bench/spike/mwaa/README.md` 순서로 실행 |
-| 3 | dbt_utils를 미리 포함해 `dbt deps` 없이 실행 | **로컬 parse 됨**, 워커 실행은 배포 대기 | dbt_utils 1.3.0을 `gh_spike/dbt_packages/`에 넣은 상태로 Python 3.12에서 `dbt ls` 성공 (모델 1, 테스트 3). 워커에서 `dbt build` PASS 4 확인 필요 |
+| 1 | MWAA Serverless: dbt-core + dbt-athena가 250MB 안에 들어가는가 | **됨** (비압축 106MB, zip 28MB, 워커에서 `dbt-core 1.12.0 protobuf 6.33.6`로 실행 확인 2026-11-28) | pip 그대로 280MB → 실험용 파서 바이너리(145MB)·stub·사전 설치 패키지 제거. 사전 설치 protobuf 4.25.8 충돌 → 하위 프로세스 실행 필수. 아래 "#1~3 상세" |
+| 2 | MWAA Serverless: 인터넷 없이 Athena·Glue·S3 호출 | **기본 네트워크: 안 됨 (S3·STS만 됨, Athena·Glue 연결 타임아웃). 사설 VPC + 엔드포인트: 됨** | 인터넷은 두 경우 모두 없음. VPC 고정비가 생김 → ADR-003 판단 자료. 아래 "#1~3 상세" |
+| 3 | dbt_utils를 미리 포함해 `dbt deps` 없이 실행 | **됨** (워커에서 `dbt build` PASS 4: Iceberg 모델 165,773행 22.4초 + 테스트 3개, 전체 28.4초) | 사설 VPC + 엔드포인트 필요(#2). dbt-athena는 Iceberg 테이블에 고유 경로가 필요 → `s3_data_naming: schema_table_unique` (3단계 dbt 설정에도 적용) |
 | 4 | Snowflake 계정 상태와 7월 데이터 완전성 | **7월 없음.** `GH_ARCHIVE.RAW.RAW_EVENTS`에는 2026-06-15 00:00 ~ 06-30 17:59, 16일, 55,746,846행만 있음. 웨어하우스(COMPUTE_WH, X-Small)는 동작함. 결제 상태(트라이얼 종료 여부) 확인 필요 | 결정 필요: 기준값용으로 7월 M(07-20~26)을 v1 스테이지에서 **별도 테이블**에 1회 적재(추천) vs 6월 데이터로 참고값만 측정 |
 | 5 | PR 라벨 위치 | **됨: `payload.labels` (최상위)** | 아래 "#5 상세" |
 | 6 | Athena MERGE의 merge-on-read와 OPTIMIZE | **MERGE: 위치 삭제 파일 생성 (됨). OPTIMIZE: 데이터는 합치지만 삭제 파일이 남음 (매달린 삭제 파일). 파티션 전체 DELETE는 삭제 파일 없이 처리** | 아래 "#6·#7 상세". ADR-007·3단계 dbt 증분 방식에 결정 필요 |
@@ -63,6 +63,23 @@
 | 함정 2 | 사전 설치 Airflow 3.0.6의 protobuf 4.25.8이 번들(protobuf 6.33)보다 우선 → 작업 프로세스 안에서 dbt 실행 시 `MessageToJson() got an unexpected keyword argument 'always_print_fields_with_no_presence'`로 실패 (protobuf 4.25.8 + boto3 1.43.1 venv에서 재현) |
 | 해결 | `PYTHONPATH=dbt_lib`를 준 하위 프로세스에서 dbtRunner 실행 → 같은 venv에서 `dbt ls` 성공 |
 | 번들과 Airflow 3.0.6 constraints 버전 차이 | 35개 (protobuf, pydantic, click, networkx 등). 하위 프로세스 방식이라 영향 없음 |
+
+#### 워커 실행 기록 (2026-11-28)
+
+| 실행 | 네트워크 | 결과 | 원인 / 조치 |
+|---|---|---|---|
+| 1 | 서비스 기본 (VPC 없음) | 실패 | Athena·Glue 연결 타임아웃 (S3·STS는 됨, 인터넷 없음). `/tmp` 쓰기 거부 (PermissionError) |
+| 2 | 사설 VPC + 엔드포인트 | 실패 | 쓸 수 있는 곳이 코드 폴더(`/usr/local/airflow/dags`)로 잡혀 작업 폴더가 원본과 겹침 → 원본 삭제 (스파이크 코드 버그). Glue는 apply 직후라 엔드포인트 준비 전 타임아웃 |
+| 3 | 사설 VPC + 엔드포인트 | 실패 | STS·S3·Athena·Glue 모두 0.1초 안. dbt 1.12.0 / protobuf 6.33.6 실행, parse 성공. 모델 생성에서 dbt-athena 오류: Iceberg 테이블은 고유 위치 필요 → `s3_data_naming: schema_table_unique` |
+| 4 | 사설 VPC + 엔드포인트 | **성공** | `dbt build` PASS=4: `spike_mwaa_hour` 165,773행(22.4초), not_null 2개·unique 1개 통과. dbt 전체 28.4초, 워커 준비 포함 작업당 약 4~5초 대기 |
+
+워커 환경 사실 (문서에 없거나 문서끼리 다른 것):
+- 쓸 수 있는 곳: `/usr/local/airflow/dags`, `/var/tmp`, `/dev/shm`. `/tmp`는 쓰기 거부.
+- 사전 설치: protobuf 4.25.8, pydantic 2.11.7, jinja2 3.1.6, boto3 1.43.1. Python 3.12.16 (`/opt/mwaa-serverless-venv`).
+- 기본 네트워크는 S3·STS만 닿는다. Athena·Glue를 쓰려면 사설 VPC(서브넷 2개, `use1-az3` 제외)와 인터페이스 엔드포인트가 필요하다. 엔드포인트는 만든 직후 몇 분간 응답하지 않을 수 있다.
+- YAML의 `execution_timeout`은 정수 불가(timedelta 요구), `catchup`은 무시된다.
+
+네트워크 비용 (24시간 유지 시, us-east-1 대략값): 인터페이스 엔드포인트 6개 × 2 AZ 약 $88/월, 3개(athena·glue·sts)로 줄이면 약 $44/월, NAT 게이트웨이 1개 약 $33/월 + 데이터, NAT 인스턴스(t4g.nano) 약 $7/월. 매일 작업의 인사이트 단계(Claude API)는 인터넷이 필요하므로 엔드포인트만으로는 부족하고 NAT가 필요하다. 같은 VPC는 여러 워크플로·프로젝트가 공유할 수 있다.
 
 설계 영향 (ADR-003): MWAA Serverless로 가면 dbt는 PythonOperator → 하위 프로세스 방식으로 고정한다. dbt-core를 올릴 때마다 zip 크기(실험용 파서 같은 대형 의존성)와 사전 설치본 충돌을 다시 확인해야 한다.
 

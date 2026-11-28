@@ -23,3 +23,11 @@ output "mwaa_role_arn" {
   description = "create-workflow --role-arn 에 넣는 실행 역할"
   value       = var.create_mwaa ? aws_iam_role.mwaa[0].arn : null
 }
+
+output "mwaa_network_configuration" {
+  description = "create-workflow --network-configuration 에 넣을 JSON"
+  value = var.create_mwaa_vpc ? jsonencode({
+    SubnetIds        = aws_subnet.mwaa_private[*].id
+    SecurityGroupIds = [aws_security_group.mwaa[0].id]
+  }) : null
+}

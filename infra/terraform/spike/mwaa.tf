@@ -51,6 +51,18 @@ data "aws_iam_policy_document" "mwaa" {
     resources = ["arn:aws:logs:${var.region}:${local.acct}:log-group:/aws/mwaa-serverless/*"]
   }
 
+  # 문서: "CloudWatchLogsAccess and VPCAccess are required". 워커를 VPC에 띄울 때 ENI를 다룬다.
+  statement {
+    sid = "VpcAccess"
+    actions = [
+      "ec2:CreateNetworkInterface", "ec2:DeleteNetworkInterface",
+      "ec2:DescribeNetworkInterfaces", "ec2:DescribeSubnets",
+      "ec2:DescribeSecurityGroups", "ec2:DescribeVpcs",
+      "ec2:AssignPrivateIpAddresses", "ec2:UnassignPrivateIpAddresses",
+    ]
+    resources = ["*"]
+  }
+
   # 정의(dags/)·코드(code/) 읽기, Athena 결과와 dbt 테이블 데이터 쓰기
   statement {
     sid = "SpikeBucket"

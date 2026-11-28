@@ -3,3 +3,4 @@ raw_bucket_name = "gh-archive-raw-<계정 ID>"
 budget_email    = ""
 # create_ec2    = true   # EC2 스파이크(#10, #11)를 할 때만
 # create_mwaa   = true   # MWAA Serverless 스파이크(#1~3)를 할 때만
+# create_mwaa_vpc = true   # MWAA 워커를 사설 VPC + 엔드포인트로 띄울 때만 (시간당 과금)

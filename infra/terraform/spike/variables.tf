@@ -50,3 +50,9 @@ variable "create_mwaa" {
   type        = bool
   default     = false
 }
+
+variable "create_mwaa_vpc" {
+  description = "MWAA Serverless 워커용 사설 VPC와 VPC 엔드포인트(Athena·Glue 등)를 만들지 여부. 켜 둔 시간만큼 과금된다."
+  type        = bool
+  default     = false
+}

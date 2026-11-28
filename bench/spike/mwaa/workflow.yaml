@@ -11,5 +11,4 @@ gh_archive_spike_dbt:
     dbt_build:
       operator: airflow.providers.standard.operators.python.PythonOperator
       python_callable: run_dbt.dbt_build
-      execution_timeout: 1800   # 초. 서비스 상한은 60분
       dependencies: [check_network]

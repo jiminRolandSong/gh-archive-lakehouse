@@ -16,13 +16,23 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 
 CODE_DIR = os.path.dirname(os.path.abspath(__file__))  # /usr/local/airflow/dags
 LIB_DIR = os.path.join(CODE_DIR, "dbt_lib")
 PROJECT_SRC = os.path.join(CODE_DIR, "gh_spike")
-WORK_DIR = "/tmp/gh_spike"
+# 첫 실행에서 /tmp 쓰기가 거부됐다 (PermissionError). 쓸 수 있는 곳을 순서대로 찾는다.
+WRITABLE_CANDIDATES = [
+    os.environ.get("TMPDIR"),
+    "/tmp",
+    os.environ.get("AIRFLOW_HOME"),
+    os.path.expanduser("~"),
+    os.getcwd(),
+    "/var/tmp",
+    "/dev/shm",
+]
 REGION = os.environ.get("AWS_REGION", "us-east-1")
 WORKGROUP = "gh-archive-spike"
 GLUE_DB = "gh_archive_spike"
@@ -43,6 +53,27 @@ def _try(fn):
             "seconds": round(time.time() - start, 2),
             "detail": f"{type(exc).__name__}: {exc}"[:300],
         }
+
+
+def _writable_dirs():
+    found = {}
+    for path in WRITABLE_CANDIDATES:
+        if not path or path in found:
+            continue
+        try:
+            probe = tempfile.mkdtemp(prefix="spike_", dir=path)
+            os.rmdir(probe)
+            found[path] = True
+        except OSError as exc:
+            found[path] = f"{type(exc).__name__}: {exc.strerror}"
+    return found
+
+
+def _work_root():
+    for path, ok in _writable_dirs().items():
+        if ok is True:
+            return path
+    raise RuntimeError(f"no writable directory: {_writable_dirs()}")
 
 
 def check_network():
@@ -93,6 +124,8 @@ def check_network():
             versions[dist] = "not installed"
     result["preinstalled_versions"] = versions
 
+    result["writable_dirs"] = _writable_dirs()
+
     print("SPIKE_NETWORK_RESULT " + json.dumps(result, ensure_ascii=False))
     return result
 
@@ -111,10 +144,17 @@ def dbt_build():
     import boto3
 
     start = time.time()
-    shutil.rmtree(WORK_DIR, ignore_errors=True)
-    shutil.copytree(
-        PROJECT_SRC, WORK_DIR
-    )  # dags 폴더는 읽기 전용일 수 있으니 /tmp로 복사
+    # 쓸 수 있는 곳이 코드 폴더(/usr/local/airflow/dags)일 수 있으므로 원본 gh_spike/와
+    # 겹치지 않게 별도 하위 폴더를 쓴다 (2차 실행에서 원본 위치와 같아지는 문제가 있었다).
+    root = os.path.join(_work_root(), "spike_work")
+    work_dir = os.path.join(root, "gh_spike")
+    print(f"SPIKE_WORK_DIR {work_dir}")
+    if os.path.abspath(work_dir) == os.path.abspath(PROJECT_SRC):
+        raise RuntimeError(f"work dir must differ from project source: {work_dir}")
+    shutil.rmtree(root, ignore_errors=True)
+    os.makedirs(root)
+    # dags 폴더는 읽기 전용일 수 있으니 쓸 수 있는 곳으로 복사
+    shutil.copytree(PROJECT_SRC, work_dir)
 
     account = boto3.client("sts", region_name=REGION).get_caller_identity()["Account"]
     env = os.environ.copy()
@@ -125,18 +165,19 @@ def dbt_build():
         {
             "SPIKE_BUCKET": _spike_bucket(account),
             "AWS_REGION": REGION,
-            "DBT_PROFILES_DIR": WORK_DIR,
-            "DBT_TARGET_PATH": "/tmp/dbt_target",
-            "DBT_LOG_PATH": "/tmp/dbt_logs",
+            "DBT_PROFILES_DIR": work_dir,
+            "DBT_TARGET_PATH": os.path.join(root, "dbt_target"),
+            "DBT_LOG_PATH": os.path.join(root, "dbt_logs"),
             "DBT_SEND_ANONYMOUS_USAGE_STATS": "false",
             "DBT_PARTIAL_PARSE": "false",
+            "TMPDIR": root,
         }
     )
-    cmd = [sys.executable, "-c", DBT_ENTRY, "build", "--project-dir", WORK_DIR]
+    cmd = [sys.executable, "-c", DBT_ENTRY, "build", "--project-dir", work_dir]
     proc = subprocess.Popen(
         cmd,
         env=env,
-        cwd=WORK_DIR,
+        cwd=work_dir,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,

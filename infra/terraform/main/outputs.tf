@@ -27,3 +27,8 @@ output "ci_role_name" {
   description = "GitHub Actions가 빌리는 역할 (ARN은 계정 ID가 들어가서 워크플로에서 만든다)"
   value       = aws_iam_role.ci.name
 }
+
+output "ingest_function_name" {
+  description = "매시 수집 Lambda. 손으로 실행: aws lambda invoke --function-name <이름> ..."
+  value       = aws_lambda_function.ingest.function_name
+}

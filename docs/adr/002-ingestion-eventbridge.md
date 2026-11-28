@@ -21,3 +21,11 @@
 - 실패한 시간대 재처리: `backfill.py` 유지. 실패 알림(Lambda 오류 → CloudWatch 알람)은 Terraform 단계에서 추가한다.
 - EventBridge 규칙과 Lambda를 Terraform으로 가져온다(import).
   - 개정 (2026-11-28, ADR-020): Lambda는 가져오지 않는다. 환경 변수의 비밀값이 state에 남기 때문이다. 3단계에서 S3 업로드만 하는 새 Lambda를 Terraform으로 만든다.
+
+## 개정 (2026-11-28, 3단계 PR `phase3-pr2-lambda`)
+- **새 Lambda `gh-archive-raw-ingest`를 Terraform으로 만든다.** v1 Lambda `gh-archive-ingestion`은 건드리지 않고, 3단계 7번(Snowflake 제거) 때 ECR 저장소·콘솔이 만든 일정 역할과 함께 지운다. 그때까지 부르는 곳이 없다.
+- **패키징 = zip, 외부 패키지 없음.** urllib(표준 라이브러리)로 받고 boto3(Lambda 런타임에 포함)로 올린다. Terraform `archive_file`이 `ingestion/lambda_function.py`를 묶으므로 docker 빌드·ECR이 필요 없다. 탈락: 컨테이너 이미지 유지(빌드·푸시가 Terraform 밖 단계로 남음).
+- **일정 = 매시 15분(UTC).** GH Archive가 시간 파일을 올리는 데 몇 분 걸린다. Lambda가 "직전 시간"을 UTC로 계산하므로 일정 시간대도 UTC로 맞췄다 (예전: 정각, America/New_York).
+- **재시도:** 함수 실행 실패는 Lambda 비동기 재시도 2회(약 1분, 2분 뒤)가 맡고, 일정의 재시도 2회는 Lambda에 요청을 전달하지 못한 경우만 맡는다.
+- **실패 알림:** 한 시간에 Lambda 오류가 3번(처음 + 재시도 2회 모두 실패)이면 CloudWatch 알람 → SNS → 이메일(Budgets와 같은 주소). 첫 시도만 실패한 경우는 알리지 않는다. 채우기는 `ingestion/backfill.py`.
+- 실행 역할은 raw 버킷 `raw/` 아래 쓰기·조각 지우기·크기 확인(GetObject)과 로그 쓰기만 갖는다. 지우기 권한은 없다 (버전 관리가 없는 raw 버킷에 7월 벤치마크 원본이 있다).

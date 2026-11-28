@@ -1,34 +1,57 @@
-import boto3
+"""빠진 시간대를 수집 Lambda로 다시 채운다 (ADR-002).
+
+매시 수집이 재시도까지 실패한 시간(실패 알림 메일)이나 꺼져 있던 구간을 채울 때 쓴다.
+Lambda가 같은 S3 키에 덮어쓰므로, 이미 있는 시간을 다시 넣어도 결과가 같다.
+
+사용법 (AWS 자격이 있는 노트북에서, Lambda 실행 비용 발생):
+    python ingestion/backfill.py 2026-11-28
+    python ingestion/backfill.py 2026-11-20 2026-11-27
+"""
+
+import argparse
 import json
-from datetime import datetime, timedelta
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date
 
-def invoke_hour(hour_str):
-    client = boto3.client('lambda', region_name='us-east-1')
-    print(f"Triggering: {hour_str}")
+from download_hours import hours_between
+
+FUNCTION_NAME = "gh-archive-raw-ingest"
+REGION = "us-east-1"
+# GH Archive와 Lambda에 무리를 주지 않게 동시에 5개까지만 부른다.
+WORKERS = 5
+
+
+def invoke_hour(client, hour: str) -> str:
+    """시간 하나를 Lambda로 수집한다. 실패해도 예외를 던지지 않고 결과를 한 줄로 돌려준다."""
     response = client.invoke(
-        FunctionName='gh-archive-ingestion',
-        InvocationType='RequestResponse',
-        Payload=json.dumps({"target_hour": hour_str})
+        FunctionName=FUNCTION_NAME,
+        InvocationType="RequestResponse",
+        Payload=json.dumps({"target_hour": hour}),
     )
-    result = json.loads(response['Payload'].read())
-    rows = result.get('rows_loaded', 0)
-    print(f"  → {rows:,} rows loaded")
-    return rows
+    result = json.loads(response["Payload"].read())
+    if "FunctionError" in response:
+        return f"FAIL {hour} ({result.get('errorMessage')})"
+    return f"ok   {hour} {result['bytes'] / 1e6:.1f}MB"
 
-def backfill(start_date: str, end_date: str):
-    start = datetime.strptime(start_date, '%Y-%m-%d')
-    end = datetime.strptime(end_date, '%Y-%m-%d')
-    
-    hour_list = []
-    current = start
-    while current <= end:
-        for hour in range(24):
-            hour_list.append(f"{current.strftime('%Y-%m-%d')}-{hour}")
-        current += timedelta(days=1)
-    
-    with ThreadPoolExecutor(max_workers=5) as executor:
-        executor.map(invoke_hour, hour_list)
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("start", type=date.fromisoformat, help="시작 날짜 (UTC)")
+    parser.add_argument("end", type=date.fromisoformat, nargs="?", help="끝 날짜")
+    args = parser.parse_args()
+
+    # boto3는 AWS 자격이 있는 노트북에서만 쓴다. CI에는 설치하지 않는다.
+    import boto3
+
+    client = boto3.client("lambda", region_name=REGION)
+    hours = hours_between(args.start, args.end or args.start)
+    with ThreadPoolExecutor(max_workers=WORKERS) as executor:
+        results = list(executor.map(lambda hour: invoke_hour(client, hour), hours))
+    for line in results:
+        print(line)
+    failed = sum(line.startswith("FAIL") for line in results)
+    print(f"{len(hours) - failed}/{len(hours)} 성공")
+
 
 if __name__ == "__main__":
-    backfill("2026-06-15", "2026-06-26")
+    main()

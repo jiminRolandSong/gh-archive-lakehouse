@@ -1,0 +1,25 @@
+# Snowflake 기준값 측정 설정 (bench/engines/snowflake_native.py, ADR-015 §4)
+
+warehouse = "BENCH_WH"
+warehouse_size = "X-Small"
+database = "GH_ARCHIVE"
+schema = "BENCH"
+
+# 7월 M (2026-07-20 ~ 07-26, ADR-016). BENCH에는 M만 적재했다.
+scale = "M"
+
+# CLAUDE.md §5-5
+cold_repeats = 3
+warm_repeats = 5
+warm_warmup = 1
+
+# 비용 = 크레딧 × 시간 (CLAUDE.md §5-11). X-Small = 시간당 1크레딧, 켤 때마다 최소 60초 과금
+credits_per_hour = 1
+min_billed_seconds = 60
+
+# 크레딧 단가: 온디맨드, 계정 리전 AWS_CA_CENTRAL_1 (current_region()으로 확인)
+# Canada (Central) Standard $2.25 / Enterprise $3.50
+# 에디션은 Standard로 본다 (계정 주인 진술, 화면 확인 전). 다르면 결과의 credits로 다시 계산한다.
+# 출처: https://www.snowflake.com/pricing/pricing-guide/ (2026-11-28 조회)
+credit_price_usd = 2.25
+credit_price_checked = "2026-11-28"

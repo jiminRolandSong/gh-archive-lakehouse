@@ -46,7 +46,16 @@ echo 3 | sudo tee /proc/sys/vm/drop_caches > /dev/null
 
 ## Snowflake (기준값)
 
-- 미확인. 측정 시 `ALTER SESSION SET USE_CACHED_RESULT = FALSE`로 결과 캐시를 끈다 (3단계 기준값 측정 전에 확인해서 이 칸을 채운다).
+확인: 2026-11-28 기준값 측정 (`bench/engines/snowflake_native.py`, X-Small, 7월 M, 결과 `bench/results/snowflake_native_M_20261128T063423Z.jsonl`).
+
+| 상태 | 만드는 방법 | 확인 결과 |
+|---|---|---|
+| 콜드 | 쿼리마다 웨어하우스 `SUSPEND` → `RESUME` (상태가 SUSPENDED / STARTED가 될 때까지 기다림) | 12회 모두 `percentage_scanned_from_cache` = 0 |
+| 웜 | 켜 둔 채로 웜업 1회 뒤 반복 | 20회 모두 `percentage_scanned_from_cache` = 1 |
+
+- 결과 캐시는 세션에서 끈다: `ALTER SESSION SET USE_CACHED_RESULT = FALSE`. 웜에서도 매번 실제로 읽고 계산했다 (스캔 바이트가 콜드와 같음).
+- 웨어하우스를 멈추면 로컬 디스크 캐시가 비워진다. 콜드 확인은 `GET_QUERY_OPERATOR_STATS`의 테이블 스캔 연산자 `io.percentage_scanned_from_cache`로 한다 (`INFORMATION_SCHEMA` 쿼리 기록에는 이 칸이 없다).
+- 콜드는 켤 때마다 최소 60초가 과금된다. 비용 계산에 반영한다 (CLAUDE.md §5-11).
 
 ## 아직 풀리지 않은 것
 

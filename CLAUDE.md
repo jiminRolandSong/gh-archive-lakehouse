@@ -139,12 +139,12 @@ python ingestion/check_hour_sizes.py 2026-07   # 한 달치 시간별 파일 크
 
 ## 9. 단계별 완료 기준
 
-현재 단계: **1단계 (스파이크)**
+현재 단계: **2단계 (클라우드 + CI)**. 1단계 결과: `docs/spike/phase1-results.md`
 
 | 단계 | 핵심 완료 기준 |
 |---|---|
 | 0 설계 고정 ✅ | ADR 001~015, 쿼리 목록 확정 (1단계 중 ADR 016~019 추가) |
-| 1 스파이크 | 설계 문서 §7 체크리스트 12개 전부 결과 기록, 7월 데이터 크기표, silver 크기 판단, CACHES.md. AWS·EC2 항목은 `infra/terraform/spike/`로 |
+| 1 스파이크 ✅ | 설계 문서 §7 체크리스트 12개 전부 결과 기록, 7월 데이터 크기표, silver 크기 판단, CACHES.md. AWS·EC2 항목은 `infra/terraform/spike/`로 |
 | 2 클라우드 + CI | Terraform(스캔 상한·Budgets 포함, 측정용 EC2 모듈), 기존 Lambda·EventBridge 가져오기, CI(lint·pytest·plan, OIDC) |
 | 3 파이프라인 마이그레이션 | **Snowflake 기준값 먼저 측정**, bronze→silver→gold, dbt tests·멱등성, 노트북 없이 매일 작업 동작, Streamlit 동일 동작, Snowflake 완전 제거 |
 | 4 벤치마크 하네스 | 쿼리 v1 동결, 설정 기반 실행, 메타데이터·정합성 자동화, 재현성 검증(EC2) |

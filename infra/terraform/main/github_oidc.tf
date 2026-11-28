@@ -11,6 +11,7 @@ resource "aws_iam_openid_connect_provider" "github" {
 }
 
 # 이 저장소의 main 브랜치 push와 PR에서만 역할을 빌릴 수 있다.
+# 토큰의 sub 예: repo:jiminRolandSong@124591008/gh-archive-lakehouse@1467174701:pull_request
 # 포크에서 온 PR은 GitHub가 토큰을 주지 않는다.
 data "aws_iam_policy_document" "ci_assume" {
   statement {
@@ -31,8 +32,8 @@ data "aws_iam_policy_document" "ci_assume" {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
       values = [
-        "repo:${var.github_repository}:ref:refs/heads/main",
-        "repo:${var.github_repository}:pull_request",
+        "repo:${var.github_oidc_repo}:ref:refs/heads/main",
+        "repo:${var.github_oidc_repo}:pull_request",
       ]
     }
   }

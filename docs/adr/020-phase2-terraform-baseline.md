@@ -49,7 +49,7 @@
 - raw 버킷, Lambda, 측정용 EC2가 모두 us-east-1이다. 같은 리전이어야 S3 → EC2 전송 요금이 0이다 (ADR-017). 서울로 옮기면 7월 raw 데이터를 복사해야 하고 얻는 것이 없다.
 
 ### 5. CI = GitHub Actions + OIDC, plan은 잠금 없이 읽기만 (2026-11-28 추가, PR 5)
-- GitHub Actions는 액세스 키 없이 OIDC로 역할 `gh-archive-ci`를 빌린다. 이 저장소의 main push와 PR에서만 빌릴 수 있다.
+- GitHub Actions는 액세스 키 없이 OIDC로 역할 `gh-archive-ci`를 빌린다. 이 저장소의 main push와 PR에서만 빌릴 수 있다. 신뢰 규칙은 토큰 `sub`의 ID 포함 형식(`repo:jiminRolandSong@124591008/gh-archive-lakehouse@1467174701:pull_request`)으로 맞춘다. 이름만 쓴 형식으로는 거절됐다 (2026-11-28 CloudTrail 확인). 워크플로는 세션 태그를 끈다(`role-skip-session-tagging`).
 - 역할 권한은 `terraform plan`에 필요한 읽기뿐이다. raw·lake 버킷은 설정만 읽고 객체는 읽지 않는다. state 버킷은 `main/terraform.tfstate` 읽기만 한다.
 - plan은 `-lock=false`로 돌린다. 처음 계획은 "state 잠금 파일 쓰기" 권한을 주는 것이었지만, plan은 아무것도 바꾸지 않으므로 잠글 이유가 없고 역할을 완전히 읽기 전용으로 둘 수 있다. apply가 도는 중에 plan이 돌면 결과가 잠시 어긋날 수 있지만, 다음 실행에서 바로잡힌다.
 - 계정 ID와 예산 이메일은 GitHub Secrets(`AWS_ACCOUNT_ID`, `BUDGET_EMAIL`)로 넘긴다. Secret 값은 로그에서 가려진다.

@@ -44,8 +44,12 @@ variable "auto_shutdown_minutes" {
   default     = 180
 }
 
-variable "github_repository" {
-  description = "CI 역할을 빌릴 수 있는 GitHub 저장소 (owner/name)."
+variable "github_oidc_repo" {
+  description = <<-EOT
+    CI 역할을 빌릴 수 있는 저장소. GitHub OIDC 토큰 sub의 앞부분 형식 그대로 쓴다:
+    <owner>@<owner ID>/<repo>@<repo ID>. ID가 붙어 있어서, 같은 이름으로 저장소를 다시 만들어도
+    역할을 빌릴 수 없다. ID는 비밀값이 아니다 (2026-11-28 CloudTrail에서 확인).
+  EOT
   type        = string
-  default     = "jiminRolandSong/gh-archive-lakehouse"
+  default     = "jiminRolandSong@124591008/gh-archive-lakehouse@1467174701"
 }

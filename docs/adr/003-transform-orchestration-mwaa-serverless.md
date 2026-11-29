@@ -74,4 +74,4 @@ VPC와 NAT는 같은 계정·리전의 다른 워크플로·프로젝트가 함�
 - **확인 1번 통과 (2026-11-29):** `orchestration/mwaa/check_network.py` 워크플로를 사설 서브넷 2개 + NAT 인스턴스로 실행. STS 0.03초, S3(게이트웨이 엔드포인트) 0.04초, Glue `silver_events` 0.14초, Athena `select 1` 실행·결과 쓰기 1.16초, Claude API(`api.anthropic.com`, 404 = 닿음) 0.04초, PyPI 200. 작업 9초, 상태 SUCCESS. → **MWAA Serverless로 진행 (GitHub Actions 전환 없음).**
   - 첫 시도는 NAT 인스턴스 설정이 메모리 부족으로 실패해 워커가 로그조차 못 보냈다 (CloudWatch Logs도 NAT로 나간다). 스왑을 넣고 NAT를 다시 만든 뒤 통과.
   - 남은 확인: 2번 실패 알림, 3번 월 비용 실측 (PR 6 이후).
-- 매일 워크플로를 Terraform으로 만드는 방법(hashicorp/aws에 리소스가 있는지, CloudFormation `AWS::MWAAServerless::Workflow` 등)은 PR 6에서 정한다.
+- 매일 워크플로(phase 3 PR 6): Terraform `aws_cloudformation_stack`으로 `AWS::MWAAServerless::Workflow`를 만든다. 작업 구성, 배포, 실패 알림은 ADR-024.

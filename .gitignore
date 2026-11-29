@@ -45,3 +45,6 @@ bench/spike/mwaa/build/
 bench/spike/mwaa/dist/
 def.json
 code.json
+# 매일 작업 코드 zip 빌드 산출물 (orchestration/mwaa/build_bundle.py)
+orchestration/mwaa/build/
+orchestration/mwaa/dist/

@@ -160,3 +160,49 @@ def test_run_athena_stops_query_on_timeout():
     with pytest.raises(TimeoutError):
         pipeline.run_athena(athena, "vacuum t", poll_seconds=0, timeout=-1)
     assert athena.stopped == ["q1"]
+
+
+def test_export_keeps_text_columns_as_text():
+    rows = [
+        {
+            "date_day": "2026-11-28",
+            "label_name": "2024",  # 숫자처럼 보이는 라벨 이름
+            "labeled_pr_count": "12",
+            "wow_growth_rate": "0.25",
+            "unique_repos": None,
+        }
+    ]
+    assert pipeline.typed_rows(rows) == [
+        {
+            "date_day": "2026-11-28",
+            "label_name": "2024",
+            "labeled_pr_count": 12,
+            "wow_growth_rate": 0.25,
+            "unique_repos": None,
+        }
+    ]
+
+
+def test_export_queries_cover_what_streamlit_reads():
+    assert set(pipeline.GOLD_EXPORTS) == {
+        "trending_repos",
+        "activity_trends",
+        "label_usage",
+    }
+    assert "rolling_7d_contributors" in pipeline.GOLD_EXPORTS["trending_repos"]
+    assert "labeled_pr_count" in pipeline.GOLD_EXPORTS["label_usage"]
+    assert all("gh_archive_gold." in sql for sql in pipeline.GOLD_EXPORTS.values())
+
+
+def test_manifest_records_data_date_and_counts():
+    tables = {
+        "trending_repos": [{"date_day": "2026-11-27"}, {"date_day": "2026-11-28"}],
+        "label_usage": [],
+    }
+    manifest = pipeline.gold_manifest(tables, now=utc(2026, 11, 29, 3, 40))
+    assert manifest == {
+        "exported_at": "2026-11-29T03:40:00+00:00",
+        "data_date": "2026-11-28",
+        "rows": {"trending_repos": 2, "label_usage": 0},
+    }
+    assert pipeline.gold_manifest({"trending_repos": []})["data_date"] is None

@@ -1,13 +1,13 @@
 # MWAA Serverless 매일 작업 (ADR-003, ADR-024)
 
-매일 03:30 UTC에 `dbt build`(어제 하루 교체 + gold 90일) → `VACUUM`(7일)과 인사이트(Claude API → S3 JSON, ADR-025)를 돌린다.
+매일 03:30 UTC에 `dbt build`(어제 하루 교체 + gold 90일) 뒤 세 작업을 나란히 돌린다: `VACUUM`(7일), 인사이트(Claude API → S3 JSON, ADR-025), Streamlit용 gold 내보내기(S3 JSON, ADR-026).
 워커는 사설 VPC(`infra/terraform/main/pipeline_network.tf`)에 뜨고, 인터넷과 AWS API는 NAT 인스턴스로 나간다.
 워크플로·알림·대시보드는 Terraform(`infra/terraform/main/pipeline_workflow.tf`)이 만든다.
 
 | 파일 | 역할 |
 |---|---|
 | `daily.yaml` | 워크플로 정의 (dag-factory 형식). Terraform이 코드 버킷 `dags/gh_archive_daily.yaml`로 올린다 |
-| `pipeline.py` | PythonOperator 함수 `dbt_build`, `maintain_tables`, `generate_insights` |
+| `pipeline.py` | PythonOperator 함수 `dbt_build`, `maintain_tables`, `generate_insights`, `export_gold` |
 | `../../insights/insights_generator.py` | 인사이트 본체. zip 루트에 함께 들어간다 |
 | `build_bundle.py` | 코드 zip 빌드 → `dist/mwaa_code.zip` (pipeline.py + dbt 프로젝트 + dbt 라이브러리) |
 | `check_network.py`, `check_network.yaml` | 네트워크 확인 (PR 5, 통과). 다시 확인할 때만 쓴다 |
@@ -65,7 +65,7 @@ aws mwaa-serverless start-workflow-run --region us-east-1 --workflow-arn $ARN --
 aws mwaa-serverless get-workflow-run --region us-east-1 --workflow-arn $ARN --run-id "<RunId>"
 ```
 
-- 로그: CloudWatch Logs `/aws/mwaa-serverless/gh-archive-daily`. `PIPELINE_DBT_START`, `PIPELINE_DBT_RESULT`, `PIPELINE_MAINTAIN_RESULT`, `INSIGHT_RESULT` 줄과 dbt 출력 전체.
+- 로그: CloudWatch Logs `/aws/mwaa-serverless/gh-archive-daily`. `PIPELINE_DBT_START`, `PIPELINE_DBT_RESULT`, `PIPELINE_MAINTAIN_RESULT`, `INSIGHT_RESULT`, `PIPELINE_EXPORT_RESULT` 줄과 dbt 출력 전체.
 - 한눈에 보기: CloudWatch → 대시보드 → `gh-archive`.
 - 실패·시간 초과는 메일이 온다. 26시간 동안 성공이 없어도 메일이 온다 (`gh-archive-daily-missed`). **apply 직후에는 이 알람이 울린 상태이므로 한 번 실행해 둔다.**
 - 31일보다 긴 백필은 노트북에서: `.venv\Scripts\dbt build --vars "{start_day: ..., end_day: ...}"`

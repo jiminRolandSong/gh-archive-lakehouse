@@ -22,6 +22,7 @@ state는 `bootstrap/`이 만든 S3 버킷에 두고 S3 네이티브 잠금(`use_
 | 매일 작업 워크플로 `gh-archive-daily` (CloudFormation 스택, 매일 03:30 UTC) + 로그 그룹(30일) | 새로 만듦. **코드 zip을 먼저 버킷에 올려야 plan이 된다** (`orchestration/mwaa/README.md`) | 하루 몇 분, 월 $1 미만 |
 | 매일 작업 알림: 실패·시간 초과 이벤트 → SNS 메일, 26시간 성공 없음 알람 `gh-archive-daily-missed` | 새로 만듦 (ADR-024). SNS 주제 정책에 EventBridge 발행 추가 | 0 |
 | 인사이트: 실행 역할에 SSM 파라미터 `/gh-archive/anthropic-api-key` 읽기·복호화, 워크플로 환경 변수 `CLAUDE_MODEL`(변수 `claude_model`) | 권한만 만듦. **키 값은 사람이 CLI로 넣는다** (ADR-025) | Claude API 월 1달러 미만 |
+| Streamlit 읽기 전용 IAM 사용자 `gh-archive-streamlit` (lake 버킷 `exports/*` 읽기만) | 새로 만듦. **접근 키는 사람이 CLI로 만든다** (ADR-026) | 0 |
 | CloudWatch 대시보드 `gh-archive` | 새로 만듦. 알람·매일 작업·수집 Lambda·Athena 스캔·NAT·작업 결과 로그 | 0 (대시보드 3개까지 무료) |
 | 측정용 EC2 m7i.xlarge + gp3 50GB, 전용 VPC (`create_bench_ec2 = true`일 때만) | 새로 만듦. SSM 접속, 인바운드 없음, 3시간 뒤 자동 중지 | 켜 둔 시간 × $0.2016 + 디스크 |
 

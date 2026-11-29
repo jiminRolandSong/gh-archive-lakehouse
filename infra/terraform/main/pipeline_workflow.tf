@@ -54,7 +54,7 @@ resource "aws_cloudformation_stack" "daily_workflow" {
         Type = "AWS::MWAAServerless::Workflow"
         Properties = {
           Name        = local.daily_workflow_name
-          Description = "dbt build (raw -> bronze -> silver -> gold), Iceberg VACUUM, Claude insight, daily 03:30 UTC"
+          Description = "dbt build (raw -> bronze -> silver -> gold), Iceberg VACUUM, Claude insight, gold export for Streamlit, daily 03:30 UTC"
           RoleArn     = aws_iam_role.mwaa.arn
           DefinitionS3Location = {
             Bucket    = aws_s3_bucket.mwaa.id
@@ -237,7 +237,7 @@ resource "aws_cloudwatch_dashboard" "main" {
         width  = 24
         height = 2
         properties = {
-          markdown = "## gh-archive 파이프라인\n매시 15분 수집 Lambda → raw (S3) · 매일 03:30 UTC MWAA Serverless `gh-archive-daily` (dbt build → VACUUM, 인사이트) · 실패하면 SNS `gh-archive-ingest-alerts` 메일"
+          markdown = "## gh-archive 파이프라인\n매시 15분 수집 Lambda → raw (S3) · 매일 03:30 UTC MWAA Serverless `gh-archive-daily` (dbt build → VACUUM · 인사이트 · Streamlit용 내보내기) · 실패하면 SNS `gh-archive-ingest-alerts` 메일"
         }
       },
       {

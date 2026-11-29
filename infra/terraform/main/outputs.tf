@@ -54,3 +54,8 @@ output "daily_workflow_arn" {
   description = "매일 작업 워크플로. 손으로 실행: aws mwaa-serverless start-workflow-run --workflow-arn <ARN>"
   value       = aws_cloudformation_stack.daily_workflow.outputs["WorkflowArn"]
 }
+
+output "streamlit_user_name" {
+  description = "Streamlit 읽기 전용 사용자. 키: aws iam create-access-key --user-name <이름>"
+  value       = aws_iam_user.streamlit.name
+}

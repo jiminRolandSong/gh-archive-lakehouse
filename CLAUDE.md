@@ -73,6 +73,8 @@ bench/
   layouts/         벤치마크 테이블 생성 SQL. 레이아웃마다 폴더 하나 (silver_day = 규모별 고정 테이블, 5단계 변형 테이블)
   config/          실행 설정 (규모, 반복, 콜드/웜, 비용 환산 기준)
   fetch_tables.py  규모별 고정 테이블을 S3에서 data/bench/로 받는다 (DuckDB 로컬 사본·PG 적재용)
+  check_repro.py   같은 설정 두 회차의 중앙값 비교 (로컬 5% / Athena 15%, ADR-028), 판정을 repro_<시각>.jsonl로 기록
+  ec2/             측정용 EC2 절차: setup.sh(PG 16 설정·M 적재), run_round.sh(회차 측정), pg_default_q1.sh, README.md
   check_consistency.py  결과 파일에서 같은 규모·쿼리의 엔진 간 결과 해시 비교, 판정을 consistency_<시각>.jsonl로 기록 (불일치면 종료 코드 1)
   pg_load.py       로컬 사본을 PostgreSQL 스키마 <레이아웃>_<규모>_<heap|index>에 적재, 적재·인덱스 시간과 크기 기록
   results/         측정 결과 JSONL (추가만, 수정·삭제 금지)

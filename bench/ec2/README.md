@@ -1,0 +1,64 @@
+# 측정용 EC2에서 재현성 검증 (4단계 PR 9, ADR-017·028·029)
+
+M 규모 정식 측정을 **같은 설정으로 두 번** 돌려 중앙값 차이가 임계값(로컬 5%, Athena 15%, 짧은 쿼리 예외) 안인지 본다.
+여기서 만든 결과가 `bench/results/`에 처음 남는 정식 결과다.
+
+예상: EC2 켜 둔 시간 2~3시간, 비용 1달러 안팎 (EC2 약 0.6달러 + Athena M 2회 약 0.15달러 + 디스크).
+가장 오래 걸리는 것은 PostgreSQL(힙·인덱스 × Q1~Q3, 콜드는 매번 재시작)이다.
+
+## 0. 전날까지 (노트북)
+- 이 브랜치의 코드를 커밋·push한다. EC2는 GitHub에서 이 브랜치를 받는다. `--official`은 커밋하지 않은 코드 변경이 있으면 실행되지 않는다.
+- Session Manager 플러그인: `winget install --id Amazon.SessionManagerPlugin -e`
+
+## 1. EC2 켜기 (노트북 PowerShell)
+```powershell
+cd C:\Users\aanga\gh-archive-lakehouse
+terraform -chdir=infra/terraform/main plan -var create_bench_ec2=true    # 측정용 EC2·네트워크·역할만 추가되는지 확인
+terraform -chdir=infra/terraform/main apply -var create_bench_ec2=true
+aws ssm start-session --target (terraform -chdir=infra/terraform/main output -raw bench_instance_id)
+```
+- 부팅 3시간 뒤 자동으로 **중지**된다 (디스크는 남는다). 연장: `sudo shutdown -c; sudo shutdown -h +120`
+- 측정용 EC2가 켜진 동안 다른 `terraform apply`를 하지 않는다.
+
+## 2. 준비 (EC2 안, 15~20분)
+```bash
+cd ~
+git clone -b phase4-pr9-repro-ec2 https://github.com/jiminRolandSong/gh-archive-lakehouse.git
+cd gh-archive-lakehouse
+bash bench/ec2/setup.sh 2>&1 | tee ~/setup.log
+```
+첫 줄의 인스턴스가 `m7i.xlarge`인지 본다. 끝에 PG 설정 7개가 ADR-028 값과 같고("← 기대와 다름" 없음) 힙·인덱스 적재 기록이 나오면 된다.
+
+## 3. 측정 1회차·2회차 (EC2 안, 회차당 30분~1시간)
+```bash
+bash bench/ec2/run_round.sh r1 2>&1 | tee ~/r1.log
+bash bench/ec2/run_round.sh r2 2>&1 | tee ~/r2.log
+```
+- 회차 끝의 정합성 검사가 "무효 0개"여야 한다. 불일치면 멈춘다 → 로그를 노트북으로 옮겨 원인을 본다.
+- 두 회차 사이에 아무것도 바꾸지 않는다.
+
+## 4. 재현성 판정 (EC2 안)
+```bash
+source bench/ec2/env.sh
+python bench/check_repro.py data/rounds/r1.txt data/rounds/r2.txt --write bench/results | tee ~/repro.log
+```
+실패한 칸이 있어도 다시 돌려서 덮지 않는다. 판정 파일과 함께 원인을 조사한다 (ADR-028 결정 2).
+
+## 5. PG 기본값 Q1 기록 (EC2 안, 10~30분)
+```bash
+bash bench/ec2/pg_default_q1.sh 2>&1 | tee ~/pg_default.log
+```
+
+## 6. 결과 올리기와 EC2 지우기
+EC2 안:
+```bash
+aws s3 cp bench/results/ s3://<LAKE_BUCKET>/bench-results/ --recursive --exclude "snowflake_native_*"
+aws s3 cp ~/ s3://<LAKE_BUCKET>/bench-results/logs/ --recursive --exclude "*" --include "*.log"
+```
+노트북 PowerShell:
+```powershell
+aws s3 sync s3://<LAKE_BUCKET>/bench-results/ bench/results/ --exclude "logs/*"
+terraform -chdir=infra/terraform/main apply -var create_bench_ec2=false   # 인스턴스·디스크·네트워크 삭제
+```
+`<LAKE_BUCKET>`은 `terraform -chdir=infra/terraform/main output -raw lake_bucket` 값이다 (저장소에 적지 않는다).
+결과 파일과 판정 파일을 커밋해 이 PR에 넣는다.

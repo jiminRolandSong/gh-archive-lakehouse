@@ -1,0 +1,39 @@
+#!/bin/bash
+# 측정용 EC2 준비 (4단계 PR 9, ADR-017·028·029). 저장소 루트에서: bash bench/ec2/setup.sh
+# 1) Python 환경 2) M 고정 테이블 사본 3) PostgreSQL 역할·DB 4) ADR-028 설정 5) PG 힙·인덱스 적재(정식 기록)
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+echo "인스턴스: $(curl -s -X PUT -H 'X-aws-ec2-metadata-token-ttl-seconds: 60' http://169.254.169.254/latest/api/token \
+  | xargs -I{} curl -s -H 'X-aws-ec2-metadata-token: {}' http://169.254.169.254/latest/meta-data/instance-type)"
+echo "자동 중지 예약: $(sudo cat /run/systemd/shutdown/scheduled 2>/dev/null | head -1 || echo 확인 못 함)"
+
+# 1) Python (user data가 python3.12를 설치한다)
+if [ ! -d .venv ]; then
+  python3.12 -m venv .venv
+fi
+.venv/bin/pip install -q --upgrade pip
+.venv/bin/pip install -q -r requirements-bench.txt
+
+# 2) M 사본 (같은 리전이라 전송 요금 없음)
+.venv/bin/python bench/fetch_tables.py --layout silver_day --scale m
+
+# 3) PostgreSQL 역할과 DB. peer 인증이라 OS 사용자 이름과 같은 역할을 만든다.
+if ! sudo -u postgres psql -tAc "select 1 from pg_roles where rolname = '$USER'" | grep -q 1; then
+  sudo -u postgres createuser --superuser "$USER"
+fi
+if ! sudo -u postgres psql -tAc "select 1 from pg_database where datname = 'gh_archive_bench'" | grep -q 1; then
+  sudo -u postgres createdb --owner "$USER" gh_archive_bench
+fi
+
+# shellcheck disable=SC1091
+source bench/ec2/env.sh
+
+# 4) 서버 설정 (ADR-028 결정 1)
+python bench/ec2/pg_settings.py apply
+
+# 5) 적재: 힙·인덱스 스키마 (적재·인덱스 시간과 크기를 bench/results/에 기록)
+python bench/pg_load.py --layout silver_day --scale m --pg-layout heap --official
+python bench/pg_load.py --layout silver_day --scale m --pg-layout index --official
+
+echo "준비 끝. 다음: bash bench/ec2/run_round.sh r1"

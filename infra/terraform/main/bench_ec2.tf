@@ -37,6 +37,7 @@ resource "aws_iam_role_policy_attachment" "bench_ssm" {
 # - Athena 쿼리 실행: gh-archive workgroup에서만
 # - Athena 결과 쓰기: lake 버킷 athena-results/ 아래만
 # - Glue 읽기: Athena가 테이블 정의를 읽는다
+# - 결과 올리기: lake 버킷 bench-results/ 아래만 (정식 결과 JSONL을 노트북으로 옮겨 커밋한다, ADR-017)
 data "aws_iam_policy_document" "bench" {
   statement {
     sid     = "ReadRawAndLake"
@@ -47,6 +48,12 @@ data "aws_iam_policy_document" "bench" {
       aws_s3_bucket.lake.arn,
       "${aws_s3_bucket.lake.arn}/*",
     ]
+  }
+
+  statement {
+    sid       = "WriteBenchResults"
+    actions   = ["s3:PutObject", "s3:AbortMultipartUpload"]
+    resources = ["${aws_s3_bucket.lake.arn}/bench-results/*"]
   }
 
   statement {

@@ -59,7 +59,7 @@ bronze_events (Iceberg)         payload = JSON 문자열 그대로
 silver_events (Iceberg, day 파티션)      silver_pr_labels (Iceberg, 라벨 1개 = 1행)
    │  dbt-athena
    ▼
-gold: 기존 마트 4개 (trending, retention, language_trends, label_usage) + daily_insights
+gold: 기존 마트 4개 (trending, retention, language_trends, label_usage) + daily_insights. 최근 90일만 계산 (ADR-023)
    │
    ▼
 Streamlit + Claude 인사이트 (기능 추가 없음, 데이터 소스 연결만 변경)
@@ -231,17 +231,17 @@ Streamlit + Claude 인사이트 (기능 추가 없음, 데이터 소스 연결�
 - [x] `apply`/`destroy`는 사람이 수동 실행
 
 ### 3단계: 파이프라인 마이그레이션
-- [ ] **Snowflake 제거 전에** 네이티브 테이블로 Q1~Q4 기준값 측정 완료 (`bench/results/`에 저장, engine=snowflake_native)
+- [x] **Snowflake 제거 전에** 네이티브 테이블로 Q1~Q4 기준값 측정 완료 (`bench/results/`에 저장, engine=snowflake_native) (2026-11-28, PR #6)
   - Snowflake에는 7월이 없다(6월 15~30일만). 7월 M을 v1 스테이지에서 별도 테이블에 1회 적재한 뒤 잰다 (1단계 스파이크 #4 결정)
 - [x] Lambda에서 Snowflake 코드 제거, EventBridge로 매시간 S3 적재 (2026-11-28, 새 Lambda `gh-archive-raw-ingest`, ADR-002 개정)
-- [ ] Athena 외부 테이블 → bronze → silver_events / silver_pr_labels → gold 마트 4개
+- [x] Athena 외부 테이블 → bronze → silver_events / silver_pr_labels → gold 마트 4개 (2026-11-28, ADR-022·023. 7월 전체 백필, gold는 최근 90일)
 - [ ] dbt tests 통과 (unique·not_null·accepted_values, raw 대비 행 수 조정)
-- [ ] 같은 시간대를 두 번 처리해도 중복 없음 (멱등성 테스트)
+- [x] 같은 시간대를 두 번 처리해도 중복 없음 (멱등성 테스트) (2026-11-28: 07-22 재실행 행 수 동일, 삭제 파일 0, ADR-022)
 - [ ] 오케스트레이션: 매일 dbt build → OPTIMIZE → VACUUM → 인사이트가 노트북 없이 동작
 - [ ] Streamlit 기존 화면이 새 소스로 동일하게 동작 (기능 추가 없음. 라벨 화면 숫자는 Q4 정의 수정으로 바뀜)
 - [ ] Snowflake 관련 코드와 의존성 전부 제거 (새 저장소 기준)
 - [ ] 새 Lambda 배포 후 v1 저장소 README에 보관 날짜 표기 (ADR-019)
-- [ ] 2026년 7월 raw 데이터가 S3에 빠짐없이 있음 확인 (필요 시 backfill)
+- [x] 2026년 7월 raw 데이터가 S3에 빠짐없이 있음 확인 (필요 시 backfill) (2026-11-28: 7월 전체 bronze 적재, M 행 수가 스파이크와 같음)
 
 ### 4단계: 벤치마크 하네스
 - [ ] 쿼리 v1 SQL 7개 작성·동결 (`bench/queries/v1/`, 엔진별 방언 분리)

@@ -13,8 +13,9 @@ cohorts as (
         total_events,
         code_contributions,
 
-        -- cohort = the month the developer was first seen
-        date_trunc('month',
+        -- cohort = the month the developer was first seen (gold 기간 안에서, ADR-023)
+        date_trunc(
+            'month',
             min(date_day) over (partition by actor_id)
         ) as cohort_month
 
@@ -26,11 +27,12 @@ retention as (
 
     select
         cohort_month,
-        date_trunc('month', date_day)                           as activity_month,
-        datediff('month', cohort_month,
-            date_trunc('month', date_day))                      as months_since_first,
-        count(distinct actor_id)                                as retained_contributors,
-        sum(code_contributions)                                 as total_code_contributions
+        date_trunc('month', date_day) as activity_month,
+        date_diff(
+            'month', cohort_month, date_trunc('month', date_day)
+        ) as months_since_first,
+        count(distinct actor_id) as retained_contributors,
+        sum(code_contributions) as total_code_contributions
 
     from cohorts
     group by 1, 2, 3
@@ -65,4 +67,3 @@ select
     retention_rate,
     total_code_contributions
 from with_cohort_size
-order by cohort_month, months_since_first

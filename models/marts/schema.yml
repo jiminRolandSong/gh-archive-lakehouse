@@ -1,31 +1,44 @@
 version: 2
 
+# gold 마트 (Glue DB gh_archive_gold). 매일 전체를 다시 만든다 (table).
+# 모두 가장 최근 데이터 날짜 기준 90일(gold_window_days) 안에서 계산한다 (ADR-023).
 models:
   - name: mart_trending_repos
-    description: "Top 100 trending GitHub repositories per day, ranked by 7-day rolling star count. Primary output for Looker Studio dashboard and Claude API trend analysis."
+    description: >
+      날짜별 트렌딩 저장소 Top 100 (동점 포함). 순위 기준은 일별 고유 기여자의 7행 이동합
+      (rolling_7d_contributors, ADR-021). 별 수 등 다른 이동합은 칸으로 남긴다.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [repo_id, date_day]
     columns:
       - name: repo_id
-        description: "GitHub repository ID"
-        tests:
-          - not_null
+        description: "GitHub repository ID. 원본 repo가 빈 객체 {}인 이벤트 묶음은 null."
       - name: repo_name
         description: "Full repository name (owner/repo)"
-        tests:
-          - not_null
       - name: date_day
-        description: "Date of activity"
+        description: "Date of activity (UTC)"
         tests:
           - not_null
       - name: rolling_7d_stars
-        description: "Total stars received in the 7-day window ending on date_day"
+        description: "7행(활동한 날 7개) 동안의 별 수 합"
+      - name: rolling_7d_contributors
+        description: "7행 동안의 일별 고유 기여자 합 (사람-일). 순위 기준."
       - name: trending_rank
-        description: "Rank within date_day, ordered by rolling_7d_stars descending. Top 100 only."
+        description: "date_day 안에서 rolling_7d_contributors 내림차순 순위. 100 이하."
+        tests:
+          - not_null
 
   - name: mart_contributor_retention
-    description: "Monthly cohort retention matrix for GitHub contributors. Each row = one cohort_month x activity_month combination. Used for contributor growth analysis."
+    description: >
+      개발자를 처음 보인 달(코호트)로 묶은 월별 잔존. gold 기간 안에서 처음 보인 달이다.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [cohort_month, activity_month]
     columns:
       - name: cohort_month
-        description: "Month the contributor was first seen on GitHub"
+        description: "Month the contributor was first seen (gold 기간 안)"
         tests:
           - not_null
       - name: months_since_first
@@ -35,36 +48,47 @@ models:
       - name: retained_contributors
         description: "Unique contributors from the cohort still active in activity_month"
       - name: retention_rate
-        description: "retained_contributors / cohort_size"
+        description: "retained_contributors / cohort_size (실수)"
 
   - name: mart_language_trends
-    description: "Daily event category breakdown across all GitHub activity. Feeds Claude API for trend insight generation."
+    description: >
+      이벤트 분류별 일 집계와 7일 전 비교. 이름과 달리 언어 데이터는 없고 이벤트 분류를 쓴다.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [date_day, event_category]
     columns:
       - name: date_day
-        description: "Date of activity"
+        description: "Date of activity (UTC)"
         tests:
           - not_null
       - name: event_category
-        description: "Activity category (code, star, fork, issue, release, repo_activity, community, wiki)"
+        description: "Activity category (code, star, fork, issue, release, repo_activity, community, wiki, other)"
         tests:
           - not_null
       - name: event_count
         description: "Total events in this category on date_day"
       - name: wow_growth_rate
-        description: "Week-over-week growth rate vs same category 7 days prior. Null for first 7 days."
+        description: "7행 전(같은 분류) 대비 증가율 (실수). 처음 7행은 null."
 
   - name: mart_label_usage
-    description: "Daily top-20 most-applied PR labels, ranked by usage count. Surfaces labeling conventions and trending workflow tags across repos."
+    description: >
+      날짜별 PR 라벨 Top 20 (동점 포함). 순위 기준은 라벨이 붙은 PR 수 (ADR-016).
+      의미: 그날 라벨 이벤트 시점에 그 라벨이 붙어 있던 PR 수. 떼어진 라벨은 반영하지 않는다.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [date_day, label_name]
     columns:
       - name: date_day
-        description: "Date the label was applied"
+        description: "Date of the labeled events (UTC)"
         tests:
           - not_null
       - name: label_name
-        description: "GitHub PR label name (e.g. 'bug', 'released', 'wontfix')"
+        description: "GitHub PR label name (e.g. 'bug', 'dependencies')"
         tests:
           - not_null
-      - name: label_applied_count
-        description: "Number of times this label was applied on date_day"
+      - name: labeled_pr_count
+        description: "그날 이 라벨이 붙어 있던 PR 수. v1의 label_applied_count(라벨 펼친 행 수)를 대체."
       - name: daily_rank
-        description: "Rank within date_day by label_applied_count. Top 20 only."
+        description: "date_day 안에서 labeled_pr_count 내림차순 순위. 20 이하."

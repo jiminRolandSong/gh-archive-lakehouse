@@ -11,6 +11,8 @@ exclude_rules = structure.column_order
 
 [sqlfluff:templater:jinja]
 apply_dbt_builtins = True
+# 일반 jinja로 펼쳐지는 매크로는 실제 파일을 읽는다.
+load_macros_from_path = macros/get_event_category.sql,macros/safe_divide.sql
 
 # macros/run_days.sql은 dbt 전용 객체(run_started_at, modules)를 써서 jinja만으로는 펼칠 수 없다.
 # 검사할 때는 같은 모양의 SQL을 돌려주는 대역으로 바꾼다. 실제 내용은 dbt run-operation으로 확인한다.

@@ -1,36 +1,15 @@
-{{ config(materialized='ephemeral') }}
-
-with labeled_events as (
-
-    select
-        event_id,
-        repo_id,
-        repo_name,
-        actor_id,
-        created_at,
-        payload
-    from {{ ref('stg_gh_events') }}
-    where event_type = 'PullRequestEvent'
-      and payload:action::string = 'labeled'
-
-),
-
-labels_flattened as (
-
-    select
-        e.event_id,
-        e.repo_id,
-        e.repo_name,
-        e.actor_id,
-        e.created_at,
-        e.payload:pull_request:number::number as pr_number,
-        f.value:name::string  as label_name,
-        f.value:color::string as label_color,
-        f.index                as label_position
-
-    from labeled_events e,
-        lateral flatten(input => e.payload:labels) f
-
-)
-
-select * from labels_flattened
+-- gold 계산 기간 안의 PR 라벨 (라벨 1개 = 1행).
+-- 펼치기는 silver_pr_labels가 이미 했다 (payload.labels, ADR-016).
+select
+    labels.event_id,
+    labels.repo_id,
+    labels.repo_name,
+    labels.actor_id,
+    labels.created_at,
+    cast(labels.created_at as date) as date_day,
+    labels.pr_number,
+    labels.label_name,
+    labels.label_color
+from {{ ref('silver_pr_labels') }} as labels
+cross join {{ ref('int_gold_window') }} as gold_window
+where labels.created_at >= gold_window.window_start

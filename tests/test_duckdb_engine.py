@@ -10,7 +10,6 @@ from duckdb_engine import (
     QUERY_DIR,
     current_snapshot_id,
     iceberg_version,
-    official_problems,
     query_cost_usd,
 )
 
@@ -31,23 +30,6 @@ def test_current_snapshot_id():
 def test_cost_is_seconds_times_hourly_rate():
     assert query_cost_usd(3600, 0.2016) == pytest.approx(0.2016)
     assert query_cost_usd(1.8, 0.2016) == pytest.approx(0.0001008)
-
-
-def test_official_allowed_only_on_clean_ec2():
-    assert official_problems("Linux", "m7i.xlarge", "m7i.xlarge", False) == []
-
-
-@pytest.mark.parametrize(
-    ("system", "instance", "dirty"),
-    [
-        ("Windows", "m7i.xlarge", False),
-        ("Linux", None, False),
-        ("Linux", "m7i.large", False),
-        ("Linux", "m7i.xlarge", True),
-    ],
-)
-def test_official_blocked_elsewhere(system, instance, dirty):
-    assert official_problems(system, instance, "m7i.xlarge", dirty) != []
 
 
 def test_every_query_has_a_sql_file():

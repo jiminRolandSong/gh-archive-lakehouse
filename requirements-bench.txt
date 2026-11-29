@@ -3,3 +3,5 @@
 duckdb==1.5.5
 # 고정 테이블 받기(bench/fetch_tables.py)와 Athena 실행기
 boto3>=1.34.0
+# PostgreSQL 적재(bench/pg_load.py)와 실행기. 바이너리 포함판이라 libpq를 따로 설치하지 않아도 된다
+psycopg[binary]==3.3.9

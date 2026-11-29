@@ -64,3 +64,14 @@ VPC와 NAT는 같은 계정·리전의 다른 워크플로·프로젝트가 함�
 - Step Functions: 자체적으로 dbt를 실행하지 못해 실행할 곳(ECS 또는 Lambda)이 하나 더 필요하다.
 - 인터페이스 엔드포인트만 쓰는 구성: 인사이트 단계에 인터넷이 없다.
 - NAT 게이트웨이: NAT 인스턴스보다 월 $25 이상 비싸다. 하루 1회 배치에 관리형 가용성까지는 필요 없다.
+
+## 구현 (2026-11-29, phase 3 PR 5)
+- 네트워크 `infra/terraform/main/pipeline_network.tf`: VPC `10.40.0.0/16`(측정용 EC2 VPC와 별개), 공개 서브넷 1개(NAT), 사설 서브넷 2개(`use1-az3` 제외), 사설 라우트 기본 경로 → NAT 인스턴스 네트워크 카드, S3 게이트웨이 엔드포인트. 인터페이스 엔드포인트 없음.
+- NAT 인스턴스: t4g.nano, Amazon Linux 2023 arm64, `source_dest_check = false`, 부팅 시 공인 IPv4(탄력적 IP는 첫 부팅에 늦게 붙어 쓰지 않음). `nat_user_data.sh`가 패킷 전달과 MASQUERADE를 켜고 저장한다. **t4g.nano(512MB)에서 dnf가 메모리 부족으로 죽어(첫 배포에서 확인) 스왑 1GB를 먼저 만든다** (t4g.micro로 키우는 대신, 월 약 $3 차이). SSH·인바운드 인터넷 포트 없음, IMDSv2만. AMI는 만들 때 고르고 이후 바뀌어도 교체하지 않는다(`ignore_changes`).
+- **NAT 복구 (결정):** CloudWatch 알람 2개. 시스템 상태 점검 실패 → 자동 복구(같은 인스턴스·IP·네트워크 카드로 다른 호스트), 인스턴스 상태 점검 실패 → 자동 재부팅. 둘 다 수집 실패 알림과 같은 SNS 주제로 메일. 탈락: Auto Scaling 그룹 1대(교체마다 라우트가 새 인스턴스를 가리키게 하는 장치가 필요해 복잡).
+- 실행 역할 `gh-archive-pipeline-mwaa` (`pipeline_mwaa.tf`): 로그, VPC 네트워크 카드, 코드 버킷 읽기, raw 읽기, lake 읽기·쓰기·지우기(VACUUM), Athena(`gh-archive` workgroup), Glue(`gh_archive_*` DB만).
+- 코드 버킷 `gh-archive-mwaa-<계정 ID>`: MWAA Serverless가 정의·코드 버킷에 버전 관리를 요구한다. lake 버킷은 버전 관리를 끄므로 따로 둔다. 옛 버전은 30일 뒤 삭제.
+- **확인 1번 통과 (2026-11-29):** `orchestration/mwaa/check_network.py` 워크플로를 사설 서브넷 2개 + NAT 인스턴스로 실행. STS 0.03초, S3(게이트웨이 엔드포인트) 0.04초, Glue `silver_events` 0.14초, Athena `select 1` 실행·결과 쓰기 1.16초, Claude API(`api.anthropic.com`, 404 = 닿음) 0.04초, PyPI 200. 작업 9초, 상태 SUCCESS. → **MWAA Serverless로 진행 (GitHub Actions 전환 없음).**
+  - 첫 시도는 NAT 인스턴스 설정이 메모리 부족으로 실패해 워커가 로그조차 못 보냈다 (CloudWatch Logs도 NAT로 나간다). 스왑을 넣고 NAT를 다시 만든 뒤 통과.
+  - 남은 확인: 2번 실패 알림, 3번 월 비용 실측 (PR 6 이후).
+- 매일 워크플로를 Terraform으로 만드는 방법(hashicorp/aws에 리소스가 있는지, CloudFormation `AWS::MWAAServerless::Workflow` 등)은 PR 6에서 정한다.

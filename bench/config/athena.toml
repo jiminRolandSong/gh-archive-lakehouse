@@ -1,0 +1,24 @@
+# Athena 실행 설정 (bench/engines/athena_engine.py, CLAUDE.md §5·§6, ADR-010·017·029)
+
+workgroup = "gh-archive"
+region = "us-east-1"
+
+# CLAUDE.md §5-5: 콜드 3회, 웜 5회 (웜업 1회 제외). Athena에는 사용자가 비울 수 있는 데이터 캐시가 없어
+# 콜드·웜을 같은 방법으로 실행하고 차이는 기록만 한다 (bench/CACHES.md). 결과 재사용은 항상 끈다.
+cold_repeats = 3
+warm_repeats = 5
+warm_warmup = 1
+
+# 쿼리가 끝났는지 묻는 간격(초). 클라이언트 시간에 이 간격만큼의 오차가 섞인다.
+# Athena가 보고하는 시간(engine/total)을 함께 기록한다.
+poll_seconds = 0.2
+
+# 정식 측정 환경 (ADR-017): 클라이언트를 측정용 EC2에서 실행한다 (같은 리전). --official은 이 인스턴스에서만.
+instance_type = "m7i.xlarge"
+
+# 비용 = 스캔 바이트를 MB 단위로 올림, 쿼리당 최소 10MB, TB당 5달러 (CLAUDE.md §5-11)
+# 출처: https://aws.amazon.com/athena/pricing/ (2026-11-29 조회, us-east-1 SQL 쿼리 온디맨드)
+# 단위는 1MB = 1024^2 바이트, 1TB = 1024^4 바이트로 계산한다.
+price_per_tb_usd = 5.0
+min_billed_mb = 10
+price_checked = "2026-11-29"

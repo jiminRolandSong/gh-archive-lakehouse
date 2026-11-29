@@ -1,12 +1,27 @@
+"""GH Archive 대시보드 (Streamlit). 매일 작업이 S3에 내보낸 파일만 읽는다 (ADR-026).
+
+v1은 Snowflake 마트를 직접 조회했다. 지금은 매일 작업(MWAA Serverless)이
+- s3://<lake>/exports/gold/{trending_repos,activity_trends,label_usage,manifest}.json
+- s3://<lake>/exports/insights/latest.json
+을 쓰고, 이 앱은 그 파일을 읽어 그린다. 쿼리 엔진·DB 연결이 없다.
+
+자격 증명 (읽기 전용 IAM 사용자 gh-archive-streamlit, exports/ 읽기만):
+- Streamlit Community Cloud: 앱 Settings → Secrets 에 [aws] access_key_id, secret_access_key, bucket
+- 노트북: AWS CLI 기본 자격 증명 + 환경 변수 LAKE_BUCKET
+"""
+
+import json
 import os
-import sys
-import streamlit as st
-import snowflake.connector
+
+import boto3
 import pandas as pd
 import plotly.express as px
-from dotenv import load_dotenv
+import streamlit as st
 
-load_dotenv()
+REGION = "us-east-1"
+GOLD_PREFIX = "exports/gold"
+INSIGHT_KEY = "exports/insights/latest.json"
+CACHE_SECONDS = 600  # 매일 한 번 바뀌는 파일이라 10분이면 충분하다
 
 st.set_page_config(
     page_title="GH Archive Analytics",
@@ -14,182 +29,151 @@ st.set_page_config(
     layout="wide",
 )
 
-# ── Snowflake connection ──────────────────────────────────────────
+# ── S3 ─────────────────────────────────────────────────────────────
 
-def get_connection():
-    return snowflake.connector.connect(
-        account=os.getenv("SNOWFLAKE_ACCOUNT"),
-        user=os.getenv("SNOWFLAKE_USER"),
-        password=os.getenv("SNOWFLAKE_PASSWORD"),
-        database=os.getenv("SNOWFLAKE_DATABASE", "GH_ARCHIVE"),
-        schema=os.getenv("SNOWFLAKE_SCHEMA", "dbt_jimin_dev"),
-        warehouse=os.getenv("SNOWFLAKE_WAREHOUSE", "COMPUTE_WH"),
-        role=os.getenv("SNOWFLAKE_ROLE", "TRANSFORMER"),
-    )
 
-@st.cache_data(ttl=300)
-def run_query(sql: str) -> pd.DataFrame:
+def aws_secrets() -> dict:
     try:
-        conn = get_connection()
-        df = pd.read_sql(sql, conn)
-        conn.close()
-        return df
-    except Exception as e:
-        st.error(f"Snowflake connection failed: {e}")
-        return pd.DataFrame()
+        return dict(st.secrets["aws"])
+    except Exception:  # noqa: BLE001 — secrets 파일이 없거나 [aws]가 없으면 노트북 모드
+        return {}
+
+
+@st.cache_resource
+def s3_client():
+    secrets = aws_secrets()
+    if secrets.get("access_key_id"):
+        return boto3.client(
+            "s3",
+            region_name=REGION,
+            aws_access_key_id=secrets["access_key_id"],
+            aws_secret_access_key=secrets["secret_access_key"],
+        )
+    return boto3.client("s3", region_name=REGION)
+
+
+def bucket() -> str | None:
+    return aws_secrets().get("bucket") or os.getenv("LAKE_BUCKET")
+
+
+@st.cache_data(ttl=CACHE_SECONDS)
+def load_json(key: str):
+    name = bucket()
+    if not name:
+        st.error(
+            "Bucket is not configured (Streamlit secret aws.bucket or LAKE_BUCKET)."
+        )
+        return None
+    try:
+        body = s3_client().get_object(Bucket=name, Key=key)["Body"].read()
+    except Exception as e:  # noqa: BLE001 — 화면에 원인을 보여 주고 나머지 탭은 계속 그린다
+        st.error(f"Could not read {key}: {type(e).__name__}")
+        return None
+    return json.loads(body)
+
+
+def load_table(name: str) -> pd.DataFrame:
+    rows = load_json(f"{GOLD_PREFIX}/{name}.json")
+    return pd.DataFrame(rows or [])
+
 
 # ── Sidebar ───────────────────────────────────────────────────────
+
+manifest = load_json(f"{GOLD_PREFIX}/manifest.json") or {}
 
 with st.sidebar:
     st.title("GH Archive Analytics")
     st.divider()
 
-    last_updated_df = run_query(
-        "SELECT MAX(created_at) AS last_updated FROM dbt_jimin_dev.stg_gh_events"
-    )
-    if not last_updated_df.empty and last_updated_df["LAST_UPDATED"].iloc[0]:
-        st.caption("Last updated")
-        st.write(str(last_updated_df["LAST_UPDATED"].iloc[0])[:19] + " UTC")
+    if manifest.get("data_date"):
+        st.caption("Data through")
+        st.write(f"{manifest['data_date']} (UTC)")
+        st.caption("Last refreshed")
+        st.write(manifest.get("exported_at", "—")[:19].replace("T", " ") + " UTC")
     else:
         st.caption("Last updated: —")
 
     st.divider()
-    st.caption("Snowflake · dbt · Streamlit")
+    st.caption("S3 · Iceberg · Athena · dbt · Streamlit")
 
 # ── Tabs ──────────────────────────────────────────────────────────
 
-tab_insights, tab_trending, tab_activity, tab_labels, tab_pipeline = st.tabs([
-    "Daily Insights",
-    "Trending Repos",
-    "Activity Trends",
-    "PR Label Usage",
-    "Pipeline",
-])
+tab_insights, tab_trending, tab_activity, tab_labels, tab_pipeline = st.tabs(
+    [
+        "Daily Insights",
+        "Trending Repos",
+        "Activity Trends",
+        "PR Label Usage",
+        "Pipeline",
+    ]
+)
 
 # ── Tab 1: Daily Insights ─────────────────────────────────────────
 
 with tab_insights:
     st.header("Daily Insights")
 
-    insight_df = run_query("""
-        SELECT insight_text, generated_at, model_used
-        FROM dbt_jimin_dev.mart_daily_insights
-        ORDER BY generated_at DESC
-        LIMIT 1
-    """)
+    insight = load_json(INSIGHT_KEY)
 
-    if not insight_df.empty:
-        row = insight_df.iloc[0]
+    if insight:
         col1, col2 = st.columns([3, 1])
         with col2:
-            st.metric("Model", row.get("MODEL_USED", "—"))
-            generated = str(row.get("GENERATED_AT", "—"))[:19]
-            st.metric("Generated at", generated)
+            st.metric("Data date", insight.get("insight_date", "—"))
+            st.metric("Model", insight.get("model", "—"))
+            generated = str(insight.get("generated_at", "—"))[:19].replace("T", " ")
+            st.metric("Generated at (UTC)", generated)
         with col1:
-            st.markdown(row.get("INSIGHT_TEXT", ""))
+            st.markdown(insight.get("insight_text", ""))
     else:
-        st.info("No insights generated yet. Click the button below to create the first one.")
-
-    st.divider()
-
-    if st.button("Generate New Insight", type="primary"):
-        progress = st.progress(0, text="Initializing...")
-        status = st.empty()
-
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "insights"))
-            import insights_generator as ig
-
-            progress.progress(10, text="Connecting to Snowflake...")
-            status.caption("Step 1 / 4 — Opening Snowflake connection")
-            conn = ig.get_snowflake_conn()
-
-            progress.progress(30, text="Fetching mart data...")
-            status.caption("Step 2 / 4 — Querying trending repos, language trends, label usage")
-            data = ig.fetch_mart_data(conn)
-
-            progress.progress(55, text="Calling Claude API...")
-            status.caption(
-                f"Step 3 / 4 — Sending prompt ({len(data['trending_repos'])} repos · "
-                f"{len(data['language_trends'])} trend rows · "
-                f"{len(data['label_usage'])} label rows)"
-            )
-            import anthropic
-            client = anthropic.Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
-            message = client.messages.create(
-                model="claude-sonnet-4-6",
-                max_tokens=1024,
-                messages=[{"role": "user", "content": ig.build_prompt(data)}],
-            )
-            insight_text = message.content[0].text
-
-            progress.progress(80, text="Saving to Snowflake...")
-            status.caption("Step 4 / 4 — Writing insight to mart_daily_insights")
-            ig.save_insight(conn, insight_text, data)
-            conn.close()
-
-            progress.progress(100, text="Done!")
-            status.empty()
-            st.cache_data.clear()
-            st.success("Insight generated and saved. Refreshing...")
-            st.rerun()
-
-        except Exception as e:
-            progress.empty()
-            status.empty()
-            st.error(f"Insight generation failed: {e}")
+        st.info(
+            "No insights generated yet. A new briefing is written every day at 03:30 UTC."
+        )
 
 # ── Tab 2: Trending Repos ─────────────────────────────────────────
 
 with tab_trending:
     st.header("Trending Repos")
+    st.caption("Ranked by 7-day rolling unique contributors")
 
-    dates_df = run_query("""
-        SELECT DISTINCT date_day
-        FROM dbt_jimin_dev.mart_trending_repos
-        ORDER BY date_day DESC
-        LIMIT 90
-    """)
+    trending_df = load_table("trending_repos")
 
-    if dates_df.empty:
+    if trending_df.empty:
         st.info("No data available in mart_trending_repos.")
     else:
-        date_col = "DATE_DAY"
-        date_options = dates_df[date_col].tolist()
-        selected_date = st.selectbox(
-            "Select date",
-            options=date_options,
-            format_func=lambda d: str(d)[:10],
+        date_options = sorted(trending_df["date_day"].unique(), reverse=True)
+        selected_date = st.selectbox("Select date", options=date_options)
+
+        repos_df = trending_df[trending_df["date_day"] == selected_date].sort_values(
+            ["trending_rank", "repo_name"]
         )
 
-        repos_df = run_query(f"""
-            SELECT repo_name, rolling_7d_stars, rolling_7d_forks,
-                   unique_contributors, trending_rank
-            FROM dbt_jimin_dev.mart_trending_repos
-            WHERE date_day = '{str(selected_date)[:10]}'
-              AND trending_rank <= 20
-            ORDER BY trending_rank
-        """)
-
         if not repos_df.empty:
-            col_map = {c: c.lower() for c in repos_df.columns}
-            repos_df = repos_df.rename(columns=col_map)
-
             st.dataframe(
-                repos_df[["trending_rank", "repo_name", "rolling_7d_stars",
-                           "rolling_7d_forks", "unique_contributors"]],
-                use_container_width=True,
+                repos_df[
+                    [
+                        "trending_rank",
+                        "repo_name",
+                        "rolling_7d_contributors",
+                        "unique_contributors",
+                        "rolling_7d_stars",
+                        "rolling_7d_forks",
+                    ]
+                ],
+                width="stretch",
                 hide_index=True,
             )
 
             fig = px.bar(
                 repos_df,
                 x="repo_name",
-                y="rolling_7d_stars",
-                color="rolling_7d_stars",
+                y="rolling_7d_contributors",
+                color="rolling_7d_contributors",
                 color_continuous_scale="Blues",
-                labels={"repo_name": "Repository", "rolling_7d_stars": "7-Day Rolling Stars"},
-                title=f"Top 20 Trending Repos — {str(selected_date)[:10]}",
+                labels={
+                    "repo_name": "Repository",
+                    "rolling_7d_contributors": "7-Day Rolling Contributors",
+                },
+                title=f"Top 20 Trending Repos — {selected_date}",
             )
             fig.update_layout(
                 coloraxis_showscale=False,
@@ -197,7 +181,7 @@ with tab_trending:
                 paper_bgcolor="rgba(0,0,0,0)",
             )
             fig.update_xaxes(showticklabels=False)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
         else:
             st.info("No data available for the selected date.")
 
@@ -206,20 +190,15 @@ with tab_trending:
 with tab_activity:
     st.header("Activity Trends")
 
-    trends_df = run_query("""
-        SELECT date_day, event_category, event_count, wow_growth_rate
-        FROM dbt_jimin_dev.mart_language_trends
-        WHERE date_day >= DATEADD('day', -30,
-              (SELECT MAX(date_day) FROM dbt_jimin_dev.mart_language_trends))
-        ORDER BY date_day, event_count DESC
-    """)
+    trends_df = load_table("activity_trends")
 
     if trends_df.empty:
         st.info("No data available in mart_language_trends.")
     else:
-        col_map = {c: c.lower() for c in trends_df.columns}
-        trends_df = trends_df.rename(columns=col_map)
         trends_df["date_day"] = pd.to_datetime(trends_df["date_day"]).dt.date
+        trends_df = trends_df.sort_values(
+            ["date_day", "event_count"], ascending=[True, False]
+        )
 
         fig_count = px.line(
             trends_df,
@@ -227,8 +206,11 @@ with tab_activity:
             y="event_count",
             color="event_category",
             markers=True,
-            labels={"date_day": "Date", "event_count": "Event Count",
-                    "event_category": "Category"},
+            labels={
+                "date_day": "Date",
+                "event_count": "Event Count",
+                "event_category": "Category",
+            },
             title="Daily Event Count by Category (Last 30 Days)",
             color_discrete_sequence=px.colors.qualitative.Set2,
         )
@@ -237,7 +219,7 @@ with tab_activity:
             paper_bgcolor="rgba(0,0,0,0)",
             legend=dict(orientation="h", yanchor="bottom", y=1.02),
         )
-        st.plotly_chart(fig_count, use_container_width=True)
+        st.plotly_chart(fig_count, width="stretch")
 
         st.subheader("Week-over-Week Growth Rate")
         wow_df = trends_df.dropna(subset=["wow_growth_rate"])
@@ -248,8 +230,11 @@ with tab_activity:
                 y="wow_growth_rate",
                 color="event_category",
                 markers=True,
-                labels={"date_day": "Date", "wow_growth_rate": "WoW Growth Rate (%)",
-                        "event_category": "Category"},
+                labels={
+                    "date_day": "Date",
+                    "wow_growth_rate": "WoW Growth Rate",
+                    "event_category": "Category",
+                },
                 title="Week-over-Week Growth Rate by Category",
                 color_discrete_sequence=px.colors.qualitative.Set2,
             )
@@ -259,40 +244,35 @@ with tab_activity:
                 paper_bgcolor="rgba(0,0,0,0)",
                 legend=dict(orientation="h", yanchor="bottom", y=1.02),
             )
-            st.plotly_chart(fig_wow, use_container_width=True)
+            st.plotly_chart(fig_wow, width="stretch")
         else:
-            st.info("No WoW growth rate data available.")
+            st.info("No WoW growth rate data available yet (needs 7 days of history).")
 
 # ── Tab 4: PR Label Usage ─────────────────────────────────────────
 
 with tab_labels:
     st.header("PR Label Usage")
 
-    labels_df = run_query("""
-        SELECT label_name, label_applied_count, unique_repos, daily_rank
-        FROM dbt_jimin_dev.mart_label_usage
-        WHERE date_day = (SELECT MAX(date_day) FROM dbt_jimin_dev.mart_label_usage)
-          AND daily_rank <= 20
-        ORDER BY daily_rank
-    """)
+    all_labels_df = load_table("label_usage")
 
-    if labels_df.empty:
+    if all_labels_df.empty:
         st.info("No data available in mart_label_usage.")
     else:
-        col_map = {c: c.lower() for c in labels_df.columns}
-        labels_df = labels_df.rename(columns=col_map)
-        labels_df = labels_df.sort_values("label_applied_count", ascending=True)
+        latest_day = all_labels_df["date_day"].max()
+        labels_df = all_labels_df[all_labels_df["date_day"] == latest_day].sort_values(
+            "labeled_pr_count", ascending=True
+        )
 
         fig = px.bar(
             labels_df,
-            x="label_applied_count",
+            x="labeled_pr_count",
             y="label_name",
             orientation="h",
-            color="label_applied_count",
+            color="labeled_pr_count",
             color_continuous_scale="Teal",
-            text="label_applied_count",
-            labels={"label_applied_count": "Applications", "label_name": "Label"},
-            title="Top 20 PR Labels (Most Recent Day)",
+            text="labeled_pr_count",
+            labels={"labeled_pr_count": "Labeled PRs", "label_name": "Label"},
+            title=f"Top 20 PR Labels — {latest_day}",
         )
         fig.update_traces(textposition="outside")
         fig.update_layout(
@@ -301,18 +281,21 @@ with tab_labels:
             paper_bgcolor="rgba(0,0,0,0)",
             yaxis=dict(automargin=True),
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
         st.dataframe(
-            labels_df[["daily_rank", "label_name", "label_applied_count", "unique_repos"]],
-            use_container_width=True,
+            labels_df.sort_values("daily_rank")[
+                ["daily_rank", "label_name", "labeled_pr_count", "unique_repos"]
+            ],
+            width="stretch",
             hide_index=True,
         )
 
 # ── Tab 5: Pipeline ───────────────────────────────────────────────
 
+
 def _node(label: str, sublabel: str, color: str):
-    """Render a single pipeline node using st.container + column styling."""
+    """Render a single pipeline node."""
     st.markdown(
         f"""<div style="border:2px solid {color};border-radius:8px;padding:8px 14px;
             text-align:center;background:transparent;margin:2px 0;">
@@ -322,87 +305,99 @@ def _node(label: str, sublabel: str, color: str):
         unsafe_allow_html=True,
     )
 
+
 def _arrow(text: str = ""):
+    caption = (
+        f"<span style='font-size:0.72rem;color:#777;'>{text}</span><br>" if text else ""
+    )
     st.markdown(
-        f'<div style="text-align:center;color:#555;line-height:1;">'
-        f'{"<span style=\\'font-size:0.72rem;color:#777;\\'>" + text + "</span><br>" if text else ""}'
-        f"↓</div>",
+        f'<div style="text-align:center;color:#555;line-height:1;">{caption}↓</div>',
         unsafe_allow_html=True,
     )
 
 
-C_ORCH    = "#2ca02c"
-C_INGEST  = "#1f77b4"
+def _section(title: str, color: str):
+    st.markdown(
+        f"<p style='color:{color};font-size:0.7rem;font-weight:700;letter-spacing:.08em;"
+        f"text-transform:uppercase;margin-bottom:4px;'>{title}</p>",
+        unsafe_allow_html=True,
+    )
+
+
+C_ORCH = "#2ca02c"
+C_INGEST = "#1f77b4"
 C_STORAGE = "#17becf"
-C_DBT     = "#ff7f0e"
-C_AI      = "#9467bd"
-C_SERVE   = "#d62728"
+C_DBT = "#ff7f0e"
+C_AI = "#9467bd"
+C_SERVE = "#d62728"
 
 with tab_pipeline:
     st.header("Pipeline Architecture")
-    st.caption("End-to-end data flow — GH Archive → Snowflake → dbt → Claude → Streamlit")
+    st.caption(
+        "End-to-end data flow — GH Archive → S3 → Iceberg (Athena + dbt) → Claude → Streamlit"
+    )
 
-    # ── Two-column layout: hourly pipeline (left) | daily insights (right) ──
     left, gap, right = st.columns([10, 1, 5])
 
     with left:
-        st.markdown(f"<p style='color:{C_ORCH};font-size:0.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;'>Orchestration — Hourly</p>", unsafe_allow_html=True)
-        _node("Airflow · gh_archive_pipeline DAG", "schedule: '5 * * * *'  (every hour at :05)", C_ORCH)
+        _section("Ingestion — Hourly", C_INGEST)
+        _node("EventBridge Scheduler", "every hour at :15 UTC", C_ORCH)
         _arrow()
-        _node("Task 1 · LambdaInvokeFunctionOperator", "invoke ingest_gh_archive (synchronous)", C_INGEST)
+        _node(
+            "AWS Lambda · gh-archive-raw-ingest",
+            "ingestion/lambda_function.py",
+            C_INGEST,
+        )
         _arrow()
-        st.markdown(f"<p style='color:{C_INGEST};font-size:0.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;'>Ingestion</p>", unsafe_allow_html=True)
-        _node("AWS Lambda", "ingestion/lambda_function.py", C_INGEST)
+        _node("GH Archive · gharchive.org", "previous hour .json.gz", C_INGEST)
         _arrow()
-        _node("GH Archive · gharchive.org", "fetch hourly .json.gz  (~50–500 MB)", C_INGEST)
+        _node("S3 · raw/", "year/month/day/hour partitions, never modified", C_INGEST)
+        _arrow("Athena external table (partition projection)")
+        _section("Transformation — Daily 03:30 UTC", C_DBT)
+        _node("MWAA Serverless · gh-archive-daily", "dbt build with dbt-athena", C_ORCH)
         _arrow()
-        _node("S3 · gh-archive-raw-140767157729/raw/", "multipart streaming upload — never fully in memory", C_INGEST)
-        _arrow("COPY INTO via Storage Integration (IAM Role)")
-        st.markdown(f"<p style='color:{C_STORAGE};font-size:0.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;'>Storage</p>", unsafe_allow_html=True)
-        _node("Snowflake · RAW.raw_events", "append-only, ~40K events/hr", C_STORAGE)
-        _arrow()
-        st.markdown(f"<p style='color:{C_DBT};font-size:0.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;'>Transformation</p>", unsafe_allow_html=True)
-        t2, t3 = st.columns(2)
-        with t2:
-            _node("Task 2 · dbt run", "stg_gh_events → int_* → mart_*", C_DBT)
-        with t3:
-            _node("Task 3 · dbt test", "schema tests on all mart tables", C_DBT)
+        b1, b2, b3 = st.columns(3)
+        with b1:
+            _node("bronze", "raw events as Iceberg", C_STORAGE)
+        with b2:
+            _node("silver", "parsed, deduplicated", C_STORAGE)
+        with b3:
+            _node("gold", "4 marts, last 90 days", C_DBT)
         _arrow()
         m1, m2, m3, m4 = st.columns(4)
         with m1:
-            _node("mart_trending_repos", "7d rolling stars", C_DBT)
+            _node("mart_trending_repos", "7d rolling contributors", C_DBT)
         with m2:
             _node("mart_contributor_retention", "cohort retention", C_DBT)
         with m3:
             _node("mart_language_trends", "category + WoW", C_DBT)
         with m4:
-            _node("mart_label_usage", "PR labels", C_DBT)
+            _node("mart_label_usage", "labeled PRs", C_DBT)
 
     with right:
-        st.markdown(f"<p style='color:{C_AI};font-size:0.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;'>Orchestration — Daily</p>", unsafe_allow_html=True)
-        _node("Airflow · gh_archive_daily_insights DAG", "schedule: '0 0 * * *'  (daily midnight UTC)", C_AI)
+        _section("After dbt — Daily", C_AI)
+        _node("VACUUM", "Iceberg snapshots kept 7 days", C_STORAGE)
         _arrow()
-        _node("Claude API · claude-sonnet-4-6", "fetch mart data → generate briefing", C_AI)
+        _node("Claude API", "gold marts → daily briefing", C_AI)
         _arrow()
-        _node("mart_daily_insights", "insight saved to Snowflake", C_STORAGE)
+        _node("S3 · exports/", "insight + gold marts as JSON", C_STORAGE)
 
-    # ── Streamlit at the bottom ──────────────────────────────────
     st.divider()
-    st.markdown(f"<p style='color:{C_SERVE};font-size:0.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;'>Serving</p>", unsafe_allow_html=True)
+    _section("Serving", C_SERVE)
     _node(
-        "Streamlit Live Demo ✅",
-        "reads from all mart tables + mart_daily_insights · TTL 5 min",
+        "Streamlit",
+        f"reads exports/ only · cache {CACHE_SECONDS // 60} min",
         C_SERVE,
     )
     st.markdown(
-        "**Live demo:** [gh-archive-dbt-jimin.streamlit.app](https://gh-archive-dbt-jimin.streamlit.app/)",
+        "**Source:** [github.com/jiminRolandSong/gh-archive-lakehouse]"
+        "(https://github.com/jiminRolandSong/gh-archive-lakehouse)"
     )
 
     st.divider()
 
-    # ── Metrics row ───────────────────────────────────────────────
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Events ingested", "~40K / hr", "GH Archive")
-    c2.metric("Mart tables", "4", "dbt")
-    c3.metric("Pipeline cadence", "Hourly", "Airflow")
+    c1.metric("Ingestion", "Hourly", "Lambda")
+    c2.metric("Gold marts", "4", "dbt-athena")
+    c3.metric("Daily build", "03:30 UTC", "MWAA Serverless")
     c4.metric("AI insights", "Daily", "Claude API")

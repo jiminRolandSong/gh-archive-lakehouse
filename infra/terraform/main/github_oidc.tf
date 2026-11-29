@@ -105,6 +105,12 @@ data "aws_iam_policy_document" "ci" {
       "iam:ListRolePolicies",
       "iam:ListAttachedRolePolicies",
       "iam:GetInstanceProfile",
+      # Streamlit 읽기 전용 사용자 (streamlit.tf)
+      "iam:GetUser",
+      "iam:GetUserPolicy",
+      "iam:ListUserPolicies",
+      "iam:ListAttachedUserPolicies",
+      "iam:ListUserTags",
     ]
     resources = ["*"]
   }

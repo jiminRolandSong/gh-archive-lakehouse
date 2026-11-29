@@ -4,6 +4,7 @@ daily.yaml의 PythonOperator가 부르는 함수 세 개.
 - dbt_build:         번들한 dbt-athena로 `dbt build` (raw → bronze → silver 하루 교체, gold 90일 재계산)
 - maintain_tables:   하루씩 쌓는 Iceberg 테이블에 VACUUM (7일보다 오래된 스냅샷과 안 쓰는 파일 정리)
 - generate_insights: gold 마트 → Claude API → S3 JSON (insights_generator.py, ADR-025)
+- export_gold:       Streamlit이 읽을 gold 마트 파일 → S3 JSON (ADR-026)
 
 처리 날짜: 실행이 예정된 날(UTC)의 전날 하루. 손으로 다른 날을 돌릴 때는
 실행 매개변수 START_DAY / END_DAY(YYYY-MM-DD)를 준다 (README.md).
@@ -253,3 +254,93 @@ def generate_insights(**context):
     import insights_generator
 
     return insights_generator.run(lake_bucket())
+
+
+# ---------- Streamlit용 gold 내보내기 (ADR-026) ----------
+
+GOLD_EXPORT_PREFIX = "exports/gold"
+# Streamlit 화면이 쓰는 것만, 화면과 같은 범위로 (트렌딩·라벨 Top 20, 활동 최근 30일)
+GOLD_EXPORTS = {
+    "trending_repos": """
+        select date_day, trending_rank, repo_name, rolling_7d_contributors,
+               unique_contributors, rolling_7d_stars, rolling_7d_forks
+        from gh_archive_gold.mart_trending_repos
+        where trending_rank <= 20
+        order by date_day desc, trending_rank, repo_name
+    """,
+    "activity_trends": """
+        select date_day, event_category, event_count, wow_growth_rate
+        from gh_archive_gold.mart_language_trends
+        where date_day > (select max(date_day) from gh_archive_gold.mart_language_trends)
+                         - interval '30' day
+        order by date_day, event_count desc
+    """,
+    "label_usage": """
+        select date_day, daily_rank, label_name, labeled_pr_count, unique_repos
+        from gh_archive_gold.mart_label_usage
+        where daily_rank <= 20
+        order by date_day desc, daily_rank, label_name
+    """,
+}
+
+
+# 문자열로 남길 칸. 나머지는 숫자 칸이다 (라벨 이름 "2024"가 숫자로 바뀌지 않게 칸으로 정한다).
+TEXT_COLUMNS = {"date_day", "repo_name", "event_category", "label_name"}
+
+
+def typed(value):
+    """Athena 결과는 모두 문자열이다. 숫자 칸의 값을 int, 안 되면 float로 바꾼다."""
+    if value is None:
+        return None
+    try:
+        return int(value)
+    except ValueError:
+        return float(value)
+
+
+def typed_rows(rows: list[dict]) -> list[dict]:
+    return [
+        {
+            key: value if key in TEXT_COLUMNS else typed(value)
+            for key, value in row.items()
+        }
+        for row in rows
+    ]
+
+
+def gold_manifest(tables: dict, now: dt.datetime | None = None) -> dict:
+    now = now or dt.datetime.now(dt.UTC)
+    days = [
+        row["date_day"]
+        for row in tables.get("trending_repos", [])
+        if row.get("date_day")
+    ]
+    return {
+        "exported_at": now.isoformat(timespec="seconds"),
+        "data_date": max(days) if days else None,
+        "rows": {name: len(rows) for name, rows in tables.items()},
+    }
+
+
+def export_gold(**context):
+    import boto3
+    import insights_generator
+
+    athena = boto3.client("athena", region_name=REGION)
+    s3 = boto3.client("s3", region_name=REGION)
+    bucket = lake_bucket()
+    tables = {
+        name: typed_rows(insights_generator.query_rows(athena, sql))
+        for name, sql in GOLD_EXPORTS.items()
+    }
+    manifest = gold_manifest(tables)
+    # 데이터 파일을 먼저 쓰고 manifest를 마지막에 쓴다 (manifest가 있으면 데이터도 있다)
+    for name, rows in {**tables, "manifest": manifest}.items():
+        s3.put_object(
+            Bucket=bucket,
+            Key=f"{GOLD_EXPORT_PREFIX}/{name}.json",
+            Body=json.dumps(rows, ensure_ascii=False).encode(),
+            ContentType="application/json; charset=utf-8",
+        )
+    print("PIPELINE_EXPORT_RESULT " + json.dumps(manifest), flush=True)
+    return manifest

@@ -1,6 +1,6 @@
-streamlit>=1.35.0
-snowflake-connector-python>=3.10.0
-plotly>=5.22.0
-anthropic>=0.28.0
-python-dotenv>=1.0.0
+# Streamlit 앱(streamlit_app.py) 의존성. Streamlit Community Cloud가 이 파일로 설치한다.
+# 앱은 S3에 내보낸 JSON만 읽는다 (ADR-026). Snowflake·anthropic은 쓰지 않는다.
+streamlit>=1.50.0
 pandas>=2.0.0
+plotly>=5.22.0
+boto3>=1.34.0

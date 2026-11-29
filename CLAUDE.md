@@ -48,6 +48,7 @@ GH Archive ─(EventBridge 매시)→ Lambda ─→ S3 raw/year=/month=/day=/hou
 - 범위는 1차 / 2차 완성선으로 나뉜다. 2차 작업은 1차 완료 전에 시작하지 않는다 (ADR-015)
 - 고정 기간은 **2026년 7월**: XS = 07-22 14시, S = 07-22, M = 07-20~26, L = 07-01~30 (ADR-016)
 - PostgreSQL은 서버 크기 기준 설정 한 벌로 측정한다 (`shared_buffers` 4GB, `work_mem` 256MB 등, 쿼리별 조정 없음, 실제 값을 결과에 기록). 재현성 임계값은 로컬 엔진 5% / Athena 15%, 짧은 쿼리는 차이 0.05초 / 0.5초 이하면 통과 (ADR-028)
+- 벤치마크는 규모별 고정 테이블을 읽는다: Glue DB `gh_archive_bench_<레이아웃>_<규모>` 안의 `silver_events`·`silver_pr_labels` (silver에서 CTAS로 복사, 만든 뒤 변경 금지). SQL은 테이블 이름만 쓰고 실행기가 DB(Athena)·뷰(DuckDB)·스키마(PG)를 고른다. 실행기 파일은 `<엔진>_engine.py` (ADR-029)
 - Q4는 라벨별 "라벨이 붙은 PR 수"(`count(distinct repo_id, pr_number)`) 일별 Top 20 (ADR-016)
 - Q1 순위는 7일 이동 고유 기여자 합(`rolling_7d_contributors`). Q2는 첫 활동 날 코호트, Q3는 전날 비교 (벤치마크 쿼리만, gold 마트는 월 코호트·7일 전 비교 그대로). 벤치마크 쿼리 결과는 정수·날짜·문자열 칸만, ORDER BY 없음 (ADR-021)
 - 개발·기능 확인은 노트북(XS·S), `bench/results/`에 남기는 정식 측정은 EC2 m7i.xlarge On-Demand(us-east-1)에서만 한다 (ADR-017)
@@ -67,9 +68,9 @@ streamlit_app.py   대시보드. S3 exports/ JSON만 읽음 (ADR-026, 기능 추
 insights/          Claude 인사이트 생성 (기존 유지)
 bench/
   queries/v1/      동결된 벤치마크 SQL 7개. 엔진별 방언은 queries/v1/<engine>/
-  engines/         엔진별 실행기. 파일 하나 = 엔진 하나 (duckdb.py, athena.py, postgres.py, snowflake_native.py)
+  engines/         엔진별 실행기. 파일 하나 = 엔진 하나 (duckdb_engine.py, athena_engine.py, postgres_engine.py, snowflake_native.py)
                    예외: common.py = 엔진과 상관없는 공용 함수 (결과 해시, 순서 섞기, 중앙값 요약, git 정보, 결과 추가)
-  layouts/         실험용 변형 테이블 생성 스크립트
+  layouts/         벤치마크 테이블 생성 SQL. 레이아웃마다 폴더 하나 (silver_day = 규모별 고정 테이블, 5단계 변형 테이블)
   config/          실행 설정 (규모, 반복, 콜드/웜, 비용 환산 기준)
   results/         측정 결과 JSONL (추가만, 수정·삭제 금지)
   report/          결과 → 표/그래프

@@ -67,12 +67,13 @@ orchestration/     MWAA Serverless 매일 작업: YAML 정의, pipeline.py, 코�
 streamlit_app.py   대시보드. S3 exports/ JSON만 읽음 (ADR-026, 기능 추가 금지)
 insights/          Claude 인사이트 생성 (기존 유지)
 bench/
-  queries/v1/      동결된 벤치마크 SQL 7개. 엔진별 방언은 queries/v1/<engine>/
+  queries/v1/      동결된 벤치마크 SQL 7개(Q7은 q7a·q7b). 엔진별 방언은 queries/v1/<engine>/. 파일 해시는 FROZEN.json (tests/test_queries_frozen.py)
   engines/         엔진별 실행기. 파일 하나 = 엔진 하나 (duckdb_engine.py, athena_engine.py, postgres_engine.py, snowflake_native.py)
                    예외: common.py = 엔진과 상관없는 공용 함수 (결과 해시, 순서 섞기, 중앙값 요약, git 정보, 결과 추가)
   layouts/         벤치마크 테이블 생성 SQL. 레이아웃마다 폴더 하나 (silver_day = 규모별 고정 테이블, 5단계 변형 테이블)
   config/          실행 설정 (규모, 반복, 콜드/웜, 비용 환산 기준)
   fetch_tables.py  규모별 고정 테이블을 S3에서 data/bench/로 받는다 (DuckDB 로컬 사본·PG 적재용)
+  check_consistency.py  결과 파일에서 같은 규모·쿼리의 엔진 간 결과 해시 비교, 판정을 consistency_<시각>.jsonl로 기록 (불일치면 종료 코드 1)
   pg_load.py       로컬 사본을 PostgreSQL 스키마 <레이아웃>_<규모>_<heap|index>에 적재, 적재·인덱스 시간과 크기 기록
   results/         측정 결과 JSONL (추가만, 수정·삭제 금지)
   report/          결과 → 표/그래프
@@ -108,7 +109,7 @@ bench/spike/       1단계 스파이크용 측정 스크립트 (크기표 등)
 
 ## 5. 벤치마크 규칙 (가장 엄격하게 지킨다)
 
-1. `bench/queries/v1/`은 **동결**이다. 수정이 필요하면 `v2/`를 만들고 ADR을 쓴다.
+1. `bench/queries/v1/`은 **동결**이다 (2026-11-29, `FROZEN.json`과 테스트가 지킨다). 수정이 필요하면 `v2/`를 만들고 ADR을 쓴다.
 2. `bench/results/`는 추가만 한다. 기존 결과를 수정·삭제하지 않는다.
 3. 결과 행마다 자동 기록: 엔진·버전, 하드웨어, 데이터 위치, Iceberg 스냅샷 ID, 레이아웃 ID, 규모, 콜드/웜, 반복 번호, git SHA, 타임스탬프.
 4. **결과 캐시는 어떤 측정에서도 쓰지 않는다.**
@@ -147,6 +148,7 @@ make dbt-build SCALE=XS
 make fetch LAYOUT=silver_day SCALE=s   # 고정 테이블 로컬 사본 받기 (노트북은 XS·S만, M은 EC2에서)
 make bench ENGINE=duckdb LAYOUT=silver_day SCALE=M   # EC2 정식 측정은 ARGS=--official. 노트북 결과는 data/bench_dev_results/
 make bench ENGINE=athena LAYOUT=silver_day SCALE=s ARGS=--allow-cloud   # Athena는 비용 발생, --allow-cloud 필수
+python bench/check_consistency.py data/bench_dev_results   # 엔진 간 결과 해시 비교 (정식: bench/results --write bench/results)
 python bench/pg_load.py --layout silver_day --scale s --pg-layout heap   # PG 적재 (index도 따로). 접속은 PGHOST·PGUSER·PGPASSWORD·PGDATABASE 환경 변수
 make bench ENGINE=postgres LAYOUT=silver_day SCALE=s ARGS="--pg-layout heap"   # 1차 정식은 M × Q1~Q3: --queries q1_trending_repos q2_contributor_retention q3_language_trends
 make report

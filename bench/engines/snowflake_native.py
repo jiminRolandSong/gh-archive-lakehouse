@@ -1,5 +1,9 @@
 """Snowflake 네이티브 기준값 측정 (3단계 1번, ADR-015 §4, CLAUDE.md §5).
 
+**보관용 (2026-11-29, ADR-027): Snowflake 객체를 모두 지워서 다시 실행할 수 없다.**
+결과는 bench/results/snowflake_native_M_20261128T063423Z.jsonl. 결과 해시 정규화
+(result_fingerprint)는 4단계 다른 엔진 결과와 맞춰 볼 때 그대로 쓴다.
+
 Snowflake를 지우기 전에 같은 데이터(7월 M)와 같은 쿼리(Q1~Q4)로 한 번만 잰다.
 결과는 엔진 비교 표와 분리해 "이전 구조"로 표시한다.
 

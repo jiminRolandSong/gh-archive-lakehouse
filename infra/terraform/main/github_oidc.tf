@@ -115,8 +115,8 @@ data "aws_iam_policy_document" "ci" {
     resources = ["*"]
   }
 
-  # 수집 Lambda (ingest_lambda.tf). 새 함수만 읽는다: 함수 정보에는 환경 변수가 들어 있어서,
-  # v1 Lambda(Snowflake 비밀번호가 든 환경 변수)까지 읽게 하지 않으려고 ARN을 좁힌다.
+  # 수집 Lambda (ingest_lambda.tf). 이 함수만 읽는다: 함수 정보에는 환경 변수가 들어 있어서,
+  # 같은 계정의 다른 함수까지 읽게 하지 않으려고 ARN을 좁힌다.
   statement {
     sid = "ReadIngestLambda"
     actions = [

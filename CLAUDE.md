@@ -44,6 +44,7 @@ GH Archive ─(EventBridge 매시)→ Lambda ─→ S3 raw/year=/month=/day=/hou
 - Streamlit = 매일 작업 `export_gold`가 쓴 `exports/gold/*.json`과 인사이트 `latest.json`만 읽음. 읽기 전용 IAM 사용자 `gh-archive-streamlit`(exports/* GetObject만, 키는 CLI로 만들어 Streamlit Secrets에). 생성 버튼 없음, Community Cloud 새 앱 (ADR-026)
 - dbt는 하루 1회 실행한다 (ADR-015)
 - Trino는 사용하지 않는다. Snowflake는 **제거 전 기준값 측정(Q1~Q4) 용도로만** 쓰고, 그 뒤 파이프라인에서 완전히 제거한다 (ADR-008, 015)
+- Snowflake는 2026-11-29에 제거했다 (DB·웨어하우스·역할·S3 연동, v1 Lambda·ECR·역할, `airflow/`). 기준값 측정 코드·결과(`bench/*snowflake*`)만 보관용으로 남는다. 다시 실행할 수 없다 (ADR-027)
 - 범위는 1차 / 2차 완성선으로 나뉜다. 2차 작업은 1차 완료 전에 시작하지 않는다 (ADR-015)
 - 고정 기간은 **2026년 7월**: XS = 07-22 14시, S = 07-22, M = 07-20~26, L = 07-01~30 (ADR-016)
 - Q4는 라벨별 "라벨이 붙은 PR 수"(`count(distinct repo_id, pr_number)`) 일별 Top 20 (ADR-016)
@@ -61,7 +62,6 @@ ingestion/         Lambda 수집 코드 (S3 업로드만), backfill.py, check_ho
 models/            dbt 모델 (bronze, silver, gold)
 macros/            dbt 매크로
 orchestration/     MWAA Serverless 매일 작업: YAML 정의, pipeline.py, 코드 zip 빌드 (ADR-003, 024)
-airflow/           로컬 개발·백필용 Airflow
 streamlit_app.py   대시보드. S3 exports/ JSON만 읽음 (ADR-026, 기능 추가 금지)
 insights/          Claude 인사이트 생성 (기존 유지)
 bench/

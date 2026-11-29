@@ -68,6 +68,7 @@ insights/          Claude 인사이트 생성 (기존 유지)
 bench/
   queries/v1/      동결된 벤치마크 SQL 7개. 엔진별 방언은 queries/v1/<engine>/
   engines/         엔진별 실행기. 파일 하나 = 엔진 하나 (duckdb.py, athena.py, postgres.py, snowflake_native.py)
+                   예외: common.py = 엔진과 상관없는 공용 함수 (결과 해시, 순서 섞기, 중앙값 요약, git 정보, 결과 추가)
   layouts/         실험용 변형 테이블 생성 스크립트
   config/          실행 설정 (규모, 반복, 콜드/웜, 비용 환산 기준)
   results/         측정 결과 JSONL (추가만, 수정·삭제 금지)

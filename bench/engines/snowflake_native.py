@@ -2,7 +2,7 @@
 
 **보관용 (2026-11-29, ADR-027): Snowflake 객체를 모두 지워서 다시 실행할 수 없다.**
 결과는 bench/results/snowflake_native_M_20261128T063423Z.jsonl. 결과 해시 정규화
-(result_fingerprint)는 4단계 다른 엔진 결과와 맞춰 볼 때 그대로 쓴다.
+(result_fingerprint)와 기록 함수는 4단계에서 common.py로 옮겼다. 다른 엔진도 같은 함수를 쓴다.
 
 Snowflake를 지우기 전에 같은 데이터(7월 M)와 같은 쿼리(Q1~Q4)로 한 번만 잰다.
 결과는 엔진 비교 표와 분리해 "이전 구조"로 표시한다.
@@ -29,19 +29,24 @@ Snowflake를 지우기 전에 같은 데이터(7월 M)와 같은 쿼리(Q1~Q4)�
 """
 
 import argparse
-import hashlib
 import json
 import os
 import platform
 import random
-import statistics
-import subprocess
 import time
 import tomllib
 from datetime import UTC, datetime
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+from common import (
+    REPO_ROOT,
+    append_result,
+    git_info,
+    result_fingerprint,
+    round_orders,
+    summarize,
+)
+
 QUERY_DIR = REPO_ROOT / "bench" / "queries" / "v1" / "snowflake"
 CONFIG_PATH = REPO_ROOT / "bench" / "config" / "snowflake_native.toml"
 RESULTS_DIR = REPO_ROOT / "bench" / "results"
@@ -56,22 +61,6 @@ QUERIES = [
 # ---------- 계산 (Snowflake 없이 테스트한다) ----------
 
 
-def normalize_value(value) -> str:
-    """결과 값 하나를 엔진과 상관없는 문자열로 바꾼다. null은 NULL, 날짜는 YYYY-MM-DD."""
-    if value is None:
-        return "NULL"
-    if hasattr(value, "isoformat"):
-        return value.isoformat()
-    return str(value)
-
-
-def result_fingerprint(rows: list[tuple]) -> tuple[int, str]:
-    """행 수와 '정렬 후 해시'를 낸다 (CLAUDE.md §5-7). 행 순서와 상관없이 같은 값이 나온다."""
-    lines = sorted("|".join(normalize_value(v) for v in row) for row in rows)
-    digest = hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
-    return len(rows), digest
-
-
 def billed_credits(
     elapsed_seconds: float,
     cold: bool,
@@ -81,24 +70,6 @@ def billed_credits(
     """쿼리 하나의 크레딧. 콜드는 웨어하우스를 새로 켜므로 최소 과금 시간을 적용한다."""
     seconds = max(elapsed_seconds, min_billed_seconds) if cold else elapsed_seconds
     return seconds / 3600 * credits_per_hour
-
-
-def round_orders(names: list[str], rounds: int, rng: random.Random) -> list[list[str]]:
-    """라운드마다 쿼리 순서를 섞는다 (CLAUDE.md §5-6)."""
-    orders = []
-    for _ in range(rounds):
-        order = list(names)
-        rng.shuffle(order)
-        orders.append(order)
-    return orders
-
-
-def summarize(values: list[float]) -> dict:
-    return {
-        "median": statistics.median(values),
-        "min": min(values),
-        "max": max(values),
-    }
 
 
 # ---------- Snowflake ----------
@@ -258,16 +229,6 @@ def query_metrics(cur, query_id: str) -> dict:
 # ---------- 기록 ----------
 
 
-def git_info() -> dict:
-    sha = subprocess.run(
-        ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True
-    ).stdout.strip()
-    dirty = subprocess.run(
-        ["git", "status", "--porcelain"], cwd=REPO_ROOT, capture_output=True, text=True
-    ).stdout.strip()
-    return {"git_sha": sha, "git_dirty": bool(dirty)}
-
-
 def base_metadata(cur, config: dict, run_id: str, seed: int) -> dict:
     """결과 행마다 붙는 공통 칸 (CLAUDE.md §5-3)."""
     cur.execute("select current_version()")
@@ -287,12 +248,6 @@ def base_metadata(cur, config: dict, run_id: str, seed: int) -> dict:
         "credit_price_usd": config["credit_price_usd"],
         **git_info(),
     }
-
-
-def append_result(path: Path, row: dict) -> None:
-    # 추가만 한다 (CLAUDE.md §5-2). 중간에 멈춰도 그때까지의 결과가 남는다.
-    with path.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
 
 
 # ---------- 측정 ----------

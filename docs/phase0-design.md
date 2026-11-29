@@ -245,7 +245,7 @@ Streamlit + Claude 인사이트 (기능 추가 없음, 데이터 소스 연결�
 
 ### 4단계: 벤치마크 하네스
 - [ ] 규모별 고정 테이블 XS·S·M (`gh_archive_bench_silver_day_<규모>`, ADR-029)
-- [ ] 쿼리 v1 SQL 7개 작성·동결 (`bench/queries/v1/`, 엔진별 방언 분리)
+- [x] 쿼리 v1 SQL 7개 작성·동결 (`bench/queries/v1/`, 엔진별 방언 분리) (2026-11-29, `FROZEN.json`, ADR-014. M Q1~Q4가 Snowflake 기준값과 같은 해시)
 - [ ] `make bench ENGINE=duckdb LAYOUT=silver_day SCALE=M` 형태로 실행
 - [ ] 콜드/웜, 반복, 순서 섞기를 설정 파일로 제어
 - [ ] 결과 메타데이터 자동 기록, 엔진 간 정합성 검사 자동화

@@ -3,6 +3,7 @@
 - 상태: 승인 (2026-11-16). SQL 작성과 동결은 4단계에서 한다.
 - **2026-11-22: Q4 정의를 ADR-016에 따라 변경** (라벨별 "라벨이 붙은 PR 수" 일별 Top 20).
 - **2026-11-28: Q1·Q2·Q3를 ADR-021에 따라 변경** (Q1 순위 = 7일 이동 고유 기여자 합, Q2 = 첫 활동 날 코호트, Q3 = 전날 비교. Q2·Q3는 벤치마크 쿼리만 바꾸고 gold 마트는 그대로). 결과 칸 규칙(정수 칸만, ORDER BY 없음)도 ADR-021.
+- **2026-11-29: v1 동결.** 엔진별 SQL(DuckDB·Athena·PostgreSQL 각 8파일 = Q1~Q6 + Q7a·Q7b, ADR-029)과 Snowflake 기준값 SQL 4파일의 내용 해시를 `bench/queries/v1/FROZEN.json`에 남기고 `tests/test_queries_frozen.py`로 확인한다. 동결 전 확인: XS·S에서 세 엔진(PG 힙·인덱스 포함) 결과 해시 일치, M에서 Athena Q1~Q4 결과 해시가 Snowflake 기준값(2026-11-28)과 일치.
 - ADR-005(쿼리 출처)를 구체화한다.
 
 ## 결정

@@ -29,30 +29,22 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from common import (
+    QUERIES,
     REPO_ROOT,
     append_result,
     git_info,
+    instance_type,
+    official_problems,
+    print_summary,
     result_fingerprint,
     round_orders,
-    summarize,
 )
 
 QUERY_DIR = REPO_ROOT / "bench" / "queries" / "v1" / "athena"
 CONFIG_PATH = REPO_ROOT / "bench" / "config" / "athena.toml"
 RESULTS_DIR = REPO_ROOT / "bench" / "results"
 DEV_RESULTS_DIR = REPO_ROOT / "data" / "bench_dev_results"
-QUERIES = [
-    "q1_trending_repos",
-    "q2_contributor_retention",
-    "q3_language_trends",
-    "q4_label_usage",
-    "q5_one_day",
-    "q6_one_repo",
-    "q7a_all_columns",
-    "q7b_two_columns",
-]
 TABLES = ["silver_events", "silver_pr_labels"]
-DMI_PRODUCT_NAME = Path("/sys/devices/virtual/dmi/id/product_name")
 
 
 # ---------- 계산 (AWS 없이 테스트한다) ----------
@@ -97,20 +89,6 @@ def execution_metrics(execution: dict) -> dict:
         "ReusedPreviousResult", False
     )
     return metrics
-
-
-def official_problems(
-    system: str, instance_type: str | None, expected: str, git_dirty: bool
-) -> list[str]:
-    """정식 측정을 막는 이유 목록. 비어 있으면 정식 측정 가능."""
-    problems = []
-    if system != "Linux":
-        problems.append(f"Linux가 아님 ({system})")
-    if instance_type != expected:
-        problems.append(f"인스턴스가 {expected}가 아님 ({instance_type})")
-    if git_dirty:
-        problems.append("커밋하지 않은 변경이 있음 (결과의 git SHA와 코드가 달라진다)")
-    return problems
 
 
 # ---------- Athena ----------
@@ -171,12 +149,6 @@ def snapshot_ids(glue, s3, database: str) -> dict:
 def engine_version(athena, workgroup: str) -> str:
     config = athena.get_work_group(WorkGroup=workgroup)["WorkGroup"]["Configuration"]
     return config["EngineVersion"]["EffectiveEngineVersion"]
-
-
-def instance_type() -> str | None:
-    if DMI_PRODUCT_NAME.exists():
-        return DMI_PRODUCT_NAME.read_text(encoding="utf-8").strip()
-    return None
 
 
 def base_metadata(
@@ -247,19 +219,6 @@ def measure(athena, config, sqls, database, meta, out: Path, seed: int) -> list[
     return rows
 
 
-def print_summary(rows: list[dict]) -> None:
-    print("\n쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 스캔 MB, 결과 해시 개수")
-    for name in QUERIES:
-        for mode in ["cold", "warm"]:
-            picked = [r for r in rows if r["query"] == name and r["mode"] == mode]
-            s = summarize([r["client_seconds"] for r in picked])
-            hashes = {r["result_hash"] for r in picked}
-            print(
-                f"{name:26} {mode:4} {s['median']:.3f}s ({s['min']:.3f}~{s['max']:.3f}), "
-                f"scan {picked[0]['bytes_scanned'] / 1e6:.1f}MB, 해시 {len(hashes)}개"
-            )
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--layout", default="silver_day")
@@ -319,7 +278,7 @@ def main() -> None:
         seed,
     )
     rows = measure(athena, config, sqls, database, meta, out, seed)
-    print_summary(rows)
+    print_summary(rows, QUERIES)
     print(f"\n결과: {out}")
 
 

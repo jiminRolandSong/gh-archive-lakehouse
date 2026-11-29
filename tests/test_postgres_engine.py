@@ -9,7 +9,6 @@ from pg_load import index_name, schema_name
 from postgres_engine import (
     QUERIES,
     QUERY_DIR,
-    official_problems,
     query_cost_usd,
     settings_problems,
 )
@@ -59,11 +58,6 @@ def test_index_name_from_sql():
 
 def test_cost_is_seconds_times_hourly_rate():
     assert query_cost_usd(3600, 0.2016) == pytest.approx(0.2016)
-
-
-def test_official_allowed_only_on_clean_ec2():
-    assert official_problems("Linux", "m7i.xlarge", "m7i.xlarge", False) == []
-    assert official_problems("Windows", None, "m7i.xlarge", False) != []
 
 
 def test_postgres_queries_match_duckdb_query_names():

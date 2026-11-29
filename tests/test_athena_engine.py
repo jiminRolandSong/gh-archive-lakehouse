@@ -12,7 +12,6 @@ from athena_engine import (
     QUERIES,
     QUERY_DIR,
     execution_metrics,
-    official_problems,
     query_cost_usd,
     rows_from_pages,
 )
@@ -76,11 +75,6 @@ def test_execution_metrics_converts_millis():
     assert metrics["total_seconds"] == 1.8
     assert metrics["bytes_scanned"] == 123
     assert metrics["result_reused"] is False
-
-
-def test_official_allowed_only_on_clean_ec2():
-    assert official_problems("Linux", "m7i.xlarge", "m7i.xlarge", False) == []
-    assert official_problems("Windows", None, "m7i.xlarge", False) != []
 
 
 def test_every_query_has_a_sql_file():

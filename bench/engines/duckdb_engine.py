@@ -28,12 +28,15 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from common import (
+    QUERIES,
     REPO_ROOT,
     append_result,
     git_info,
+    instance_type,
+    official_problems,
+    print_summary,
     result_fingerprint,
     round_orders,
-    summarize,
 )
 
 QUERY_DIR = REPO_ROOT / "bench" / "queries" / "v1" / "duckdb"
@@ -41,19 +44,7 @@ CONFIG_PATH = REPO_ROOT / "bench" / "config" / "duckdb.toml"
 DATA_DIR = REPO_ROOT / "data" / "bench"
 RESULTS_DIR = REPO_ROOT / "bench" / "results"
 DEV_RESULTS_DIR = REPO_ROOT / "data" / "bench_dev_results"
-QUERIES = [
-    "q1_trending_repos",
-    "q2_contributor_retention",
-    "q3_language_trends",
-    "q4_label_usage",
-    "q5_one_day",
-    "q6_one_repo",
-    "q7a_all_columns",
-    "q7b_two_columns",
-]
 TABLES = ["silver_events", "silver_pr_labels"]
-# EC2(Nitro)는 이 파일에 인스턴스 종류를 적어 둔다 (예: m7i.xlarge).
-DMI_PRODUCT_NAME = Path("/sys/devices/virtual/dmi/id/product_name")
 
 
 # ---------- 계산 (DuckDB·디스크 없이 테스트한다) ----------
@@ -75,20 +66,6 @@ def current_snapshot_id(metadata: dict) -> int:
 def query_cost_usd(seconds: float, hourly_usd: float) -> float:
     """EC2 시간당 요금 × 실행 시간 (CLAUDE.md §5-11)."""
     return seconds * hourly_usd / 3600
-
-
-def official_problems(
-    system: str, instance_type: str | None, expected: str, git_dirty: bool
-) -> list[str]:
-    """정식 측정을 막는 이유 목록. 비어 있으면 정식 측정 가능."""
-    problems = []
-    if system != "Linux":
-        problems.append(f"Linux가 아님 ({system})")
-    if instance_type != expected:
-        problems.append(f"인스턴스가 {expected}가 아님 ({instance_type})")
-    if git_dirty:
-        problems.append("커밋하지 않은 변경이 있음 (결과의 git SHA와 코드가 달라진다)")
-    return problems
 
 
 # ---------- 측정 한 번 (새 프로세스에서 실행) ----------
@@ -182,12 +159,6 @@ def load_tables(layout: str, scale: str) -> dict:
     return tables
 
 
-def instance_type() -> str | None:
-    if DMI_PRODUCT_NAME.exists():
-        return DMI_PRODUCT_NAME.read_text(encoding="utf-8").strip()
-    return None
-
-
 def base_metadata(config, layout, scale, tables, official, run_id, seed) -> dict:
     """결과 행마다 붙는 공통 칸 (CLAUDE.md §5-3). 버킷 이름(계정 ID)은 남기지 않는다."""
     if official:
@@ -263,19 +234,6 @@ def measure(config, tables, meta, out: Path, seed: int) -> list[dict]:
     return rows
 
 
-def print_summary(rows: list[dict]) -> None:
-    print("\n쿼리 / 모드: 중앙값(최소~최대), 결과 해시 개수")
-    for name in QUERIES:
-        for mode in ["cold", "warm"]:
-            picked = [r for r in rows if r["query"] == name and r["mode"] == mode]
-            s = summarize([r["client_seconds"] for r in picked])
-            hashes = {r["result_hash"] for r in picked}
-            print(
-                f"{name:26} {mode:4} {s['median']:.3f}s "
-                f"({s['min']:.3f}~{s['max']:.3f}), 해시 {len(hashes)}개"
-            )
-
-
 def main() -> None:
     if len(sys.argv) == 4 and sys.argv[1] == "--worker":
         print(json.dumps(worker(Path(sys.argv[2]), json.loads(sys.argv[3]))))
@@ -318,7 +276,7 @@ def main() -> None:
         config, args.layout, scale, tables, args.official, run_id, seed
     )
     rows = measure(config, tables, meta, out, seed)
-    print_summary(rows)
+    print_summary(rows, QUERIES)
     print(f"\n결과: {out}")
 
 

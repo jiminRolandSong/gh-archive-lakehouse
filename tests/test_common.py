@@ -2,6 +2,7 @@
 
 결과 해시는 엔진 간 정합성 검사(CLAUDE.md §5-7)의 기준이라, 틀리면 다른 결과를 같다고 보거나
 같은 결과를 무효로 표시한다. 결과 파일은 추가만 해야 한다(§5-2).
+정식 측정 조건 검사가 틀리면 노트북 시간이 bench/results/에 섞인다(§5-14).
 """
 
 import json
@@ -9,9 +10,13 @@ import random
 from datetime import date
 from decimal import Decimal
 
+import pytest
 from common import (
+    QUERIES,
+    REPO_ROOT,
     append_result,
     normalize_value,
+    official_problems,
     result_fingerprint,
     round_orders,
     summarize,
@@ -58,3 +63,26 @@ def test_append_result_keeps_existing_rows(tmp_path):
     append_result(out, {"query": "q1", "repeat": 2})
     rows = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()]
     assert [r["repeat"] for r in rows] == [1, 2]
+
+
+def test_official_allowed_only_on_clean_ec2():
+    assert official_problems("Linux", "m7i.xlarge", "m7i.xlarge", False) == []
+
+
+@pytest.mark.parametrize(
+    ("system", "instance", "dirty"),
+    [
+        ("Windows", "m7i.xlarge", False),
+        ("Linux", None, False),
+        ("Linux", "m7i.large", False),
+        ("Linux", "m7i.xlarge", True),
+    ],
+)
+def test_official_blocked_elsewhere(system, instance, dirty):
+    assert official_problems(system, instance, "m7i.xlarge", dirty) != []
+
+
+@pytest.mark.parametrize("engine", ["duckdb", "athena", "postgres"])
+def test_every_engine_has_every_query(engine):
+    query_dir = REPO_ROOT / "bench" / "queries" / "v1" / engine
+    assert sorted(p.stem for p in query_dir.glob("*.sql")) == sorted(QUERIES)

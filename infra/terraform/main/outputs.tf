@@ -10,6 +10,10 @@ output "glue_databases" {
   value = [for db in aws_glue_catalog_database.layer : db.name]
 }
 
+output "bench_glue_databases" {
+  value = [for db in aws_glue_catalog_database.bench : db.name]
+}
+
 output "athena_workgroup" {
   value = aws_athena_workgroup.main.name
 }

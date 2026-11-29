@@ -47,6 +47,7 @@ GH Archive ─(EventBridge 매시)→ Lambda ─→ S3 raw/year=/month=/day=/hou
 - Snowflake는 2026-11-29에 제거했다 (DB·웨어하우스·역할·S3 연동, v1 Lambda·ECR·역할, `airflow/`). 기준값 측정 코드·결과(`bench/*snowflake*`)만 보관용으로 남는다. 다시 실행할 수 없다 (ADR-027)
 - 범위는 1차 / 2차 완성선으로 나뉜다. 2차 작업은 1차 완료 전에 시작하지 않는다 (ADR-015)
 - 고정 기간은 **2026년 7월**: XS = 07-22 14시, S = 07-22, M = 07-20~26, L = 07-01~30 (ADR-016)
+- PostgreSQL은 서버 크기 기준 설정 한 벌로 측정한다 (`shared_buffers` 4GB, `work_mem` 256MB 등, 쿼리별 조정 없음, 실제 값을 결과에 기록). 재현성 임계값은 로컬 엔진 5% / Athena 15%, 짧은 쿼리는 차이 0.05초 / 0.5초 이하면 통과 (ADR-028)
 - Q4는 라벨별 "라벨이 붙은 PR 수"(`count(distinct repo_id, pr_number)`) 일별 Top 20 (ADR-016)
 - Q1 순위는 7일 이동 고유 기여자 합(`rolling_7d_contributors`). Q2는 첫 활동 날 코호트, Q3는 전날 비교 (벤치마크 쿼리만, gold 마트는 월 코호트·7일 전 비교 그대로). 벤치마크 쿼리 결과는 정수·날짜·문자열 칸만, ORDER BY 없음 (ADR-021)
 - 개발·기능 확인은 노트북(XS·S), `bench/results/`에 남기는 정식 측정은 EC2 m7i.xlarge On-Demand(us-east-1)에서만 한다 (ADR-017)
@@ -148,7 +149,7 @@ python ingestion/check_hour_sizes.py 2026-07   # 한 달치 시간별 파일 크
 
 ## 9. 단계별 완료 기준
 
-현재 단계: **3단계 (파이프라인 마이그레이션)**. 1단계 결과: `docs/spike/phase1-results.md`
+현재 단계: **4단계 (벤치마크 하네스)**. 1단계 결과: `docs/spike/phase1-results.md`
 
 | 단계 | 핵심 완료 기준 |
 |---|---|
@@ -157,7 +158,7 @@ python ingestion/check_hour_sizes.py 2026-07   # 한 달치 시간별 파일 크
 | 2 클라우드 + CI | Terraform(S3 state, 스캔 상한·Budgets 포함, 측정용 EC2 모듈), 기존 EventBridge 가져오기(Lambda는 3단계에 새로, ADR-020), CI(lint·pytest·plan, OIDC) |
 | 3 파이프라인 마이그레이션 | **Snowflake 기준값 먼저 측정**, bronze→silver→gold, dbt tests·멱등성, 노트북 없이 매일 작업 동작, Streamlit 동일 동작, Snowflake 완전 제거 |
 | 4 벤치마크 하네스 | 쿼리 v1 동결, 설정 기반 실행, 메타데이터·정합성 자동화, 재현성 검증(EC2) |
-| 5 레이아웃 실험 | 1차: E1·E2·E4·E5 × DuckDB·Athena × S·M / 2차: E3, L |
+| 5 레이아웃 실험 | 1차: E1·E2·E4·E5 × DuckDB, E1·E4 × Athena (S·M) / 2차: E3, L |
 | 6 엔진 비교 | 1차: DuckDB·Athena × Q1~Q7 × S·M + PG(힙·인덱스) × Q1~Q3 × M / 2차: 전체 |
 | 7 마무리 | README, 깨끗한 EC2에서 재현, 리소스 정리 |
 

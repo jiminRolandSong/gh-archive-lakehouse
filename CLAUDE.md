@@ -145,6 +145,7 @@ bench/spike/       1단계 스파이크용 측정 스크립트 (크기표 등)
 make dbt-build SCALE=XS
 make fetch LAYOUT=silver_day SCALE=s   # 고정 테이블 로컬 사본 받기 (노트북은 XS·S만, M은 EC2에서)
 make bench ENGINE=duckdb LAYOUT=silver_day SCALE=M   # EC2 정식 측정은 ARGS=--official. 노트북 결과는 data/bench_dev_results/
+make bench ENGINE=athena LAYOUT=silver_day SCALE=s ARGS=--allow-cloud   # Athena는 비용 발생, --allow-cloud 필수
 make report
 make lint test
 pip install -r requirements-dev.txt && ruff check . && ruff format --check . && pytest   # CI의 python 작업과 같음 (v1 파일 6개는 pyproject.toml에서 제외)

@@ -1,0 +1,10 @@
+# 매일 작업 네트워크 확인 워크플로 (MWAA Serverless YAML, dag-factory 형식, ADR-003).
+# 코드는 check_network.py 하나를 zip으로 넘긴다. 손으로 한 번 실행하고 지운다 (README.md).
+gh_archive_network_check:
+  start_date: "2026-11-01"
+  schedule: null
+  catchup: false
+  tasks:
+    check_network:
+      operator: airflow.providers.standard.operators.python.PythonOperator
+      python_callable: check_network.run

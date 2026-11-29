@@ -77,7 +77,7 @@ data "aws_iam_policy_document" "ci" {
       "s3:GetLifecycleConfiguration",
       "s3:GetReplicationConfiguration",
     ]
-    resources = [aws_s3_bucket.raw.arn, aws_s3_bucket.lake.arn]
+    resources = [aws_s3_bucket.raw.arn, aws_s3_bucket.lake.arn, aws_s3_bucket.mwaa.arn]
   }
 
   statement {

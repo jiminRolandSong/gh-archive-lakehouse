@@ -9,12 +9,16 @@ state는 `bootstrap/`이 만든 S3 버킷에 두고 S3 네이티브 잠금(`use_
 | raw 버킷 `gh-archive-raw-<계정 ID>` + 공개 차단 + 암호화 | **import** (현재 설정 그대로. 버전 관리·수명 주기 없음) | 기존과 같음 |
 | lake 버킷 `gh-archive-lake-<계정 ID>` | 새로 만듦. `warehouse/`(Iceberg), `athena-results/`(7일 뒤 삭제) | 저장량 GB × $0.023/월 |
 | Glue DB `gh_archive_raw`, `_bronze`, `_silver`, `_gold` | 새로 만듦 | 0 |
+| Athena 외부 테이블 `gh_archive_raw.raw_events` (파티션 프로젝션) | 새로 만듦 (ADR-022) | 0 |
 | Athena workgroup `gh-archive` | 새로 만듦. 쿼리당 스캔 상한 10GB, 설정 강제 | 쿼리당 스캔 TB × $5 |
 | Budgets `gh-archive-monthly` (월 20달러) | 새로 만듦 | 0 |
 | GitHub OIDC 발급처 + CI 역할 `gh-archive-ci` | 새로 만듦. main·PR에서만 빌림, plan 읽기 권한만 | 0 |
 | 매시 수집 일정 `gh-archive-hourly` (EventBridge Scheduler) | **import**. 매시 15분(UTC), 대상은 아래 새 Lambda와 Terraform 역할 `gh-archive-ingest-scheduler` | 0 |
 | 수집 Lambda `gh-archive-raw-ingest` (zip, arm64, 512MB) + 실행 역할 + 로그 그룹(30일) | 새로 만듦. raw 버킷 `raw/`에 쓰기만, 실패 시 2회 재시도 | 월 1달러 미만 (하루 24회) |
 | 실패 알림: 알람 `gh-archive-ingest-failed` → SNS `gh-archive-ingest-alerts` → 이메일 | 새로 만듦. 한 시간에 오류 3번(재시도까지 실패)이면 메일. apply 뒤 확인 메일의 링크를 눌러야 함 | 0 |
+| 매일 작업 네트워크: VPC `10.40.0.0/16`, 사설 서브넷 2개, S3 게이트웨이 엔드포인트 | 새로 만듦 (ADR-003) | 0 |
+| NAT 인스턴스 t4g.nano + 공인 IPv4 + gp3 8GB, 자동 복구·재부팅 알람 | 새로 만듦. 인바운드는 VPC 안에서만 | 월 약 $7 (항상 켜짐) |
+| MWAA 실행 역할 `gh-archive-pipeline-mwaa`, 코드 버킷 `gh-archive-mwaa-<계정 ID>`(버전 관리, 옛 버전 30일) | 새로 만듦. 워크플로는 PR 6 | 0 |
 | 측정용 EC2 m7i.xlarge + gp3 50GB, 전용 VPC (`create_bench_ec2 = true`일 때만) | 새로 만듦. SSM 접속, 인바운드 없음, 3시간 뒤 자동 중지 | 켜 둔 시간 × $0.2016 + 디스크 |
 
 v1 Lambda `gh-archive-ingestion`은 가져오지 않는다 (비밀값이 state에 남음, ADR-020 §2). 새 Lambda로 대체했고, 3단계 7번에서 지운다.

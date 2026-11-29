@@ -71,7 +71,7 @@ bench/
   CACHES.md        엔진별 캐시와 콜드 상태 만드는 방법 (실제 확인한 내용만)
 infra/terraform/   AWS 리소스 (측정용 EC2 모듈 포함)
   bootstrap/       Terraform state 버킷 (로컬 state, 한 번만 apply, ADR-020)
-  main/            운영 리소스 (S3 backend): raw 버킷(import), lake 버킷, Glue DB, Athena workgroup, Budgets, 수집 일정(import, 꺼짐), 측정용 EC2(create_bench_ec2)
+  main/            운영 리소스 (S3 backend): raw 버킷(import), lake 버킷, Glue DB·raw 외부 테이블, Athena workgroup, Budgets, 수집 Lambda·일정, 매일 작업 네트워크(VPC·NAT 인스턴스)·MWAA 역할·코드 버킷, 측정용 EC2(create_bench_ec2)
 docs/
   phase0-design.md
   adr/

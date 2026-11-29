@@ -32,3 +32,20 @@ output "ingest_function_name" {
   description = "매시 수집 Lambda. 손으로 실행: aws lambda invoke --function-name <이름> ..."
   value       = aws_lambda_function.ingest.function_name
 }
+
+# 매일 작업(MWAA Serverless) 워크플로를 만들 때 넘기는 값 (orchestration/mwaa/README.md)
+output "mwaa_bucket" {
+  value = aws_s3_bucket.mwaa.bucket
+}
+
+output "mwaa_role_arn" {
+  value = aws_iam_role.mwaa.arn
+}
+
+output "pipeline_subnet_ids" {
+  value = aws_subnet.pipeline_private[*].id
+}
+
+output "pipeline_security_group_id" {
+  value = aws_security_group.pipeline_workers.id
+}

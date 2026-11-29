@@ -1,0 +1,5 @@
+# 벤치마크 실행용 (pip install -r requirements-bench.txt). 노트북과 측정용 EC2에서 같은 버전을 쓴다.
+# DuckDB는 1단계 스파이크·크기표와 같은 버전으로 고정한다. iceberg 확장은 실행기가 처음 실행할 때 내려받는다.
+duckdb==1.5.5
+# 고정 테이블 받기(bench/fetch_tables.py)와 Athena 실행기
+boto3>=1.34.0

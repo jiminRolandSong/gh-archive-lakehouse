@@ -72,6 +72,7 @@ bench/
                    예외: common.py = 엔진과 상관없는 공용 함수 (결과 해시, 순서 섞기, 중앙값 요약, git 정보, 결과 추가)
   layouts/         벤치마크 테이블 생성 SQL. 레이아웃마다 폴더 하나 (silver_day = 규모별 고정 테이블, 5단계 변형 테이블)
   config/          실행 설정 (규모, 반복, 콜드/웜, 비용 환산 기준)
+  fetch_tables.py  규모별 고정 테이블을 S3에서 data/bench/로 받는다 (DuckDB 로컬 사본·PG 적재용)
   results/         측정 결과 JSONL (추가만, 수정·삭제 금지)
   report/          결과 → 표/그래프
   CACHES.md        엔진별 캐시와 콜드 상태 만드는 방법 (실제 확인한 내용만)
@@ -142,7 +143,8 @@ bench/spike/       1단계 스파이크용 측정 스크립트 (크기표 등)
 
 ```bash
 make dbt-build SCALE=XS
-make bench ENGINE=duckdb LAYOUT=silver_day SCALE=M
+make fetch LAYOUT=silver_day SCALE=s   # 고정 테이블 로컬 사본 받기 (노트북은 XS·S만, M은 EC2에서)
+make bench ENGINE=duckdb LAYOUT=silver_day SCALE=M   # EC2 정식 측정은 ARGS=--official. 노트북 결과는 data/bench_dev_results/
 make report
 make lint test
 pip install -r requirements-dev.txt && ruff check . && ruff format --check . && pytest   # CI의 python 작업과 같음 (v1 파일 6개는 pyproject.toml에서 제외)

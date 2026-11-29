@@ -111,7 +111,7 @@ DuckDB 1.5.5 + PyPI 확장 패키지(`duckdb-extension-iceberg`, `-httpfs`, `-av
 | C3. `version-hint.text`를 직접 써 넣고 테이블 디렉터리 | 됨. C1의 대안 |
 
 - `iceberg_metadata(dir, allow_moved_paths=true)`로 파일별 행 수·상태를 볼 수 있다 (E1·E2 근거 자료로 사용 가능). `iceberg_snapshots`는 `allow_moved_paths`를 받지 않으므로 스냅샷 ID는 메타데이터 JSON에서 직접 읽는다.
-- 남은 확인: Athena가 쓴 테이블(3단계 이후)로 C1을 다시 확인. 노트북 실제 OS(§3 결정 필요)에서 확장 설치 확인.
+- ~~남은 확인: Athena가 쓴 테이블(3단계 이후)로 C1을 다시 확인.~~ 2026-11-29 확인: Athena CTAS로 만든 고정 테이블(ADR-029) XS·S를 `bench/fetch_tables.py`로 받아 C1으로 읽음 (행 수 165,773 / 3,927,554 일치). 노트북 실제 OS(§3 결정 필요)에서 확장 설치 확인.
 
 ### #6·#7 상세 (Athena, 2026-11-22, workgroup `gh-archive-spike`)
 

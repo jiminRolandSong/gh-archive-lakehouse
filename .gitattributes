@@ -3,3 +3,5 @@
 ingestion/*.py text eol=lf
 # 매일 작업 정의 YAML은 Terraform이 올린다 (etag = 파일 md5). 줄바꿈이 달라지면 매번 바뀐 것으로 나온다.
 orchestration/mwaa/*.yaml text eol=lf
+# make는 줄 끝 \r이 있으면 명령이 깨진다 (EC2에서 make bench).
+Makefile text eol=lf

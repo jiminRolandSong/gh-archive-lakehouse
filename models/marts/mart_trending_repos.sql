@@ -33,7 +33,14 @@ rolling as (
             partition by repo_id
             order by date_day
             rows between 6 preceding and current row
-        ) as rolling_7d_code_events
+        ) as rolling_7d_code_events,
+
+        -- 순위 기준 (ADR-021): 일별 고유 기여자의 7행 이동합 (사람-일)
+        sum(unique_contributors) over (
+            partition by repo_id
+            order by date_day
+            rows between 6 preceding and current row
+        ) as rolling_7d_contributors
 
     from daily_stats
 
@@ -41,12 +48,12 @@ rolling as (
 
 ranked as (
 
-    -- rank on the already-computed rolling_7d_stars, not a nested window
+    -- rank on the already-computed rolling total, not a nested window
     select
         *,
         rank() over (
             partition by date_day
-            order by rolling_7d_stars desc
+            order by rolling_7d_contributors desc
         ) as trending_rank
     from rolling
 
@@ -60,6 +67,7 @@ select
     rolling_7d_stars,
     rolling_7d_forks,
     rolling_7d_code_events,
+    rolling_7d_contributors,
     unique_contributors,
     trending_rank
 from ranked

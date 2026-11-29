@@ -1,20 +1,17 @@
 version: 2
 
+# 모두 ephemeral(마트 쿼리 안에 CTE로 들어감)이라 dbt 테스트를 걸 수 없다.
+# 유일성은 마트에서 확인한다 (models/marts/schema.yml).
 models:
+  - name: int_gold_window
+    description: "gold 계산 기간의 시작 시각 한 행. 가장 최근 데이터 날짜를 포함해 gold_window_days일 (ADR-023)."
+
+  - name: int_gold_events
+    description: "gold 기간 안의 silver_events + date_day. 마트가 silver 대신 읽는다 (v1 stg_gh_events 자리)."
+
   - name: int_repo_daily_stats
-    description: "Daily aggregated stats per repository. Ephemeral - never materialized directly, inlined as CTE into mart models."
+    description: "저장소 × 날짜 일 집계. repo_name은 그날 가장 최근 이벤트의 이름."
     columns:
-      - name: surrogate_key
-        description: "Hash of repo_id + date_day. Unique per repo per day."
-        tests:
-          - unique
-          - not_null
-      - name: repo_id
-        description: "GitHub repository ID"
-        tests:
-          - not_null:
-              config:
-                severity: warn 
       - name: star_count
         description: "WatchEvents received on date_day"
       - name: fork_count
@@ -23,32 +20,10 @@ models:
         description: "Distinct actors who triggered any event on date_day"
 
   - name: int_developer_activity
-    description: "Daily aggregated activity per developer. Ephemeral - inlined as CTE into mart models."
+    description: "개발자 × 날짜 일 집계."
     columns:
-      - name: surrogate_key
-        description: "Hash of actor_id + date_day. Unique per developer per day."
-        tests:
-          - unique
-          - not_null
-      - name: actor_id
-        description: "GitHub user ID"
-        tests:
-          - not_null
       - name: code_contribution_ratio
-        description: "code_contributions / total_events. Null if total_events = 0."
+        description: "code_contributions / total_events (실수). total_events = 0이면 null."
 
   - name: int_pr_labels
-    description: "PR label events flattened from the labels array in PullRequestEvent payloads. Ephemeral - inlined as CTE into mart_label_usage. Filtered to action = 'labeled' only."
-    columns:
-      - name: event_id
-        description: "GitHub event ID for the labeling action"
-        tests:
-          - not_null
-      - name: pr_number
-        description: "Pull request number within the repository"
-      - name: label_name
-        description: "Name of the label applied (e.g. 'bug', 'dependencies')"
-        tests:
-          - not_null
-      - name: label_position
-        description: "Index of this label within the labels array on the event (0-based)"
+    description: "gold 기간 안의 PR 라벨 (라벨 1개 = 1행). 펼치기는 silver_pr_labels가 했다."

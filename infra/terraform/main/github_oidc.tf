@@ -142,6 +142,33 @@ data "aws_iam_policy_document" "ci" {
     resources = ["*"]
   }
 
+  # 매일 작업 워크플로 (pipeline_workflow.tf): 코드 버킷의 정의 YAML·코드 zip 정보,
+  # 워크플로 CloudFormation 스택, 실행 결과 이벤트 규칙, 대시보드
+  statement {
+    sid = "ReadDailyWorkflow"
+    actions = [
+      "s3:GetObject",
+      "s3:GetObjectVersion",
+      "s3:GetObjectTagging",
+      "s3:GetObjectAcl",
+    ]
+    resources = ["${aws_s3_bucket.mwaa.arn}/*"]
+  }
+
+  statement {
+    sid = "ReadDailyMonitoring"
+    actions = [
+      "cloudformation:DescribeStacks",
+      "cloudformation:GetTemplate",
+      "events:DescribeRule",
+      "events:ListTargetsByRule",
+      "events:ListTagsForResource",
+      "cloudwatch:GetDashboard",
+      "logs:DescribeResourcePolicies",
+    ]
+    resources = ["*"]
+  }
+
   # 측정용 EC2가 켜져 있을 때 plan이 읽는 것
   statement {
     sid = "ReadBenchEc2"

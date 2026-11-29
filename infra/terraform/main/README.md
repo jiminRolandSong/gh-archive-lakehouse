@@ -18,7 +18,10 @@ state는 `bootstrap/`이 만든 S3 버킷에 두고 S3 네이티브 잠금(`use_
 | 실패 알림: 알람 `gh-archive-ingest-failed` → SNS `gh-archive-ingest-alerts` → 이메일 | 새로 만듦. 한 시간에 오류 3번(재시도까지 실패)이면 메일. apply 뒤 확인 메일의 링크를 눌러야 함 | 0 |
 | 매일 작업 네트워크: VPC `10.40.0.0/16`, 사설 서브넷 2개, S3 게이트웨이 엔드포인트 | 새로 만듦 (ADR-003) | 0 |
 | NAT 인스턴스 t4g.nano + 공인 IPv4 + gp3 8GB, 자동 복구·재부팅 알람 | 새로 만듦. 인바운드는 VPC 안에서만 | 월 약 $7 (항상 켜짐) |
-| MWAA 실행 역할 `gh-archive-pipeline-mwaa`, 코드 버킷 `gh-archive-mwaa-<계정 ID>`(버전 관리, 옛 버전 30일) | 새로 만듦. 워크플로는 PR 6 | 0 |
+| MWAA 실행 역할 `gh-archive-pipeline-mwaa`, 코드 버킷 `gh-archive-mwaa-<계정 ID>`(버전 관리, 옛 버전 30일) | 새로 만듦 | 0 |
+| 매일 작업 워크플로 `gh-archive-daily` (CloudFormation 스택, 매일 03:30 UTC) + 로그 그룹(30일) | 새로 만듦. **코드 zip을 먼저 버킷에 올려야 plan이 된다** (`orchestration/mwaa/README.md`) | 하루 몇 분, 월 $1 미만 |
+| 매일 작업 알림: 실패·시간 초과 이벤트 → SNS 메일, 26시간 성공 없음 알람 `gh-archive-daily-missed` | 새로 만듦 (ADR-024). SNS 주제 정책에 EventBridge 발행 추가 | 0 |
+| CloudWatch 대시보드 `gh-archive` | 새로 만듦. 알람·매일 작업·수집 Lambda·Athena 스캔·NAT·작업 결과 로그 | 0 (대시보드 3개까지 무료) |
 | 측정용 EC2 m7i.xlarge + gp3 50GB, 전용 VPC (`create_bench_ec2 = true`일 때만) | 새로 만듦. SSM 접속, 인바운드 없음, 3시간 뒤 자동 중지 | 켜 둔 시간 × $0.2016 + 디스크 |
 
 v1 Lambda `gh-archive-ingestion`은 가져오지 않는다 (비밀값이 state에 남음, ADR-020 §2). 새 Lambda로 대체했고, 3단계 7번에서 지운다.

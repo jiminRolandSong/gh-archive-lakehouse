@@ -49,3 +49,8 @@ output "pipeline_subnet_ids" {
 output "pipeline_security_group_id" {
   value = aws_security_group.pipeline_workers.id
 }
+
+output "daily_workflow_arn" {
+  description = "매일 작업 워크플로. 손으로 실행: aws mwaa-serverless start-workflow-run --workflow-arn <ARN>"
+  value       = aws_cloudformation_stack.daily_workflow.outputs["WorkflowArn"]
+}

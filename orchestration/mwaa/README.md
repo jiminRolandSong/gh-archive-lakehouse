@@ -1,14 +1,58 @@
-# MWAA Serverless 매일 작업 (ADR-003)
+# MWAA Serverless 매일 작업 (ADR-003, ADR-024)
 
-매일 작업(dbt build → OPTIMIZE → VACUUM → 인사이트)을 MWAA Serverless로 돌린다.
+매일 03:30 UTC에 `dbt build`(어제 하루 교체 + gold 90일) → `VACUUM`(7일)을 돌린다. 인사이트는 PR 7에서 붙인다.
 워커는 사설 VPC(`infra/terraform/main/pipeline_network.tf`)에 뜨고, 인터넷과 AWS API는 NAT 인스턴스로 나간다.
+워크플로·알림·대시보드는 Terraform(`infra/terraform/main/pipeline_workflow.tf`)이 만든다.
 
 | 파일 | 역할 |
 |---|---|
-| `check_network.py`, `check_network.yaml` | 네트워크 확인 (phase 3 PR 5). 손으로 한 번 실행하고 지운다 |
-| (PR 6) 매일 워크플로, 코드 zip 빌드 | dbt 프로젝트 + dbt 라이브러리 묶음 (스파이크 `bench/spike/mwaa/build.sh` 방식) |
+| `daily.yaml` | 워크플로 정의 (dag-factory 형식). Terraform이 코드 버킷 `dags/gh_archive_daily.yaml`로 올린다 |
+| `pipeline.py` | PythonOperator 함수 `dbt_build`, `maintain_tables` |
+| `build_bundle.py` | 코드 zip 빌드 → `dist/mwaa_code.zip` (pipeline.py + dbt 프로젝트 + dbt 라이브러리) |
+| `check_network.py`, `check_network.yaml` | 네트워크 확인 (PR 5, 통과). 다시 확인할 때만 쓴다 |
 
-## 네트워크 확인 (사람이 실행, 비용: 몇 센트)
+## 배포 (사람이 실행, PowerShell, 저장소 루트)
+
+dbt 모델·`pipeline.py`를 바꿨을 때는 1~3, `daily.yaml`만 바꿨을 때는 3만 한다.
+
+```powershell
+# 1. 코드 zip 빌드 (Python 3.10 이상, pip가 Linux용 휠을 받는다. dbt_utils는 dbt_packages/에 있으면 그걸 쓴다)
+python orchestration/mwaa/build_bundle.py
+
+# 2. 업로드 (버전 관리 버킷이라 새 버전이 생긴다)
+$TF = "infra/terraform/main"
+$B = terraform "-chdir=$TF" output -raw mwaa_bucket
+aws s3 cp orchestration/mwaa/dist/mwaa_code.zip "s3://$B/code/mwaa_code.zip"
+
+# 3. apply: 워크플로가 최신 zip 버전과 YAML로 바뀐다
+terraform "-chdir=$TF" plan    # 스택 gh-archive-daily의 Code VersionId가 바뀌는지 본다
+terraform "-chdir=$TF" apply
+```
+
+처음 만들 때는 zip이 버킷에 있어야 plan이 된다 (2를 먼저).
+
+## 손으로 실행
+
+```powershell
+$ARN = terraform "-chdir=infra/terraform/main" output -raw daily_workflow_arn
+
+# 어제 하루 (예약 실행과 같음)
+aws mwaa-serverless start-workflow-run --region us-east-1 --workflow-arn $ARN
+
+# 다른 날짜 (둘 다 포함, 최대 31일). daily.yaml의 params를 덮어쓴다 (로그의 PIPELINE_RUN_DAYS_FROM에 어디서 읽었는지 나온다)
+@{ START_DAY = "2026-11-28"; END_DAY = "2026-11-28" } | ConvertTo-Json -Compress | Set-Content -Encoding ascii "$env:TEMP\params.json"
+aws mwaa-serverless start-workflow-run --region us-east-1 --workflow-arn $ARN --override-parameters "file://$env:TEMP\params.json"
+
+# 상태 (RunId는 위 출력)
+aws mwaa-serverless get-workflow-run --region us-east-1 --workflow-arn $ARN --run-id "<RunId>"
+```
+
+- 로그: CloudWatch Logs `/aws/mwaa-serverless/gh-archive-daily`. `PIPELINE_DBT_START`, `PIPELINE_DBT_RESULT`, `PIPELINE_MAINTAIN_RESULT` 줄과 dbt 출력 전체.
+- 한눈에 보기: CloudWatch → 대시보드 → `gh-archive`.
+- 실패·시간 초과는 메일이 온다. 26시간 동안 성공이 없어도 메일이 온다 (`gh-archive-daily-missed`). **apply 직후에는 이 알람이 울린 상태이므로 한 번 실행해 둔다.**
+- 31일보다 긴 백필은 노트북에서: `.venv\Scripts\dbt build --vars "{start_day: ..., end_day: ...}"`
+
+## 네트워크 확인 (PR 5에서 통과, 다시 확인할 때만. 비용: 몇 센트)
 
 ADR-003의 관문이다. 다음이 모두 되어야 한다. 안 되면 ADR-003대로 GitHub Actions로 바꾼다.
 

@@ -1,7 +1,7 @@
 # 매시 수집 Lambda (ADR-002): GH Archive 시간 파일을 받아 S3 raw에 올리기만 한다.
-# v1 Lambda `gh-archive-ingestion`(컨테이너 이미지, Snowflake 비밀값 포함)은 Terraform 밖에 그대로 두고,
-# 이름이 다른 새 함수를 만든다 (ADR-020 §2). v1 Lambda·ECR 저장소·콘솔이 만든 일정 역할은
-# 3단계 7번(Snowflake 제거) 때 지운다.
+# v1 Lambda `gh-archive-ingestion`(컨테이너 이미지, Snowflake 비밀값 포함)은 가져오지 않고
+# 이름이 다른 새 함수를 만들었다 (ADR-020 §2). v1 Lambda·ECR 저장소·콘솔이 만든 역할은
+# 3단계 7번(Snowflake 제거, ADR-027)에서 CLI로 지웠다.
 #
 # 패키징: ingestion/lambda_function.py 하나를 zip으로 묶는다. 외부 패키지가 없어서
 # docker 빌드나 ECR이 필요 없다 (urllib + 런타임에 있는 boto3).

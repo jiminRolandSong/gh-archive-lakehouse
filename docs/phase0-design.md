@@ -235,11 +235,11 @@ Streamlit + Claude 인사이트 (기능 추가 없음, 데이터 소스 연결�
   - Snowflake에는 7월이 없다(6월 15~30일만). 7월 M을 v1 스테이지에서 별도 테이블에 1회 적재한 뒤 잰다 (1단계 스파이크 #4 결정)
 - [x] Lambda에서 Snowflake 코드 제거, EventBridge로 매시간 S3 적재 (2026-11-28, 새 Lambda `gh-archive-raw-ingest`, ADR-002 개정)
 - [x] Athena 외부 테이블 → bronze → silver_events / silver_pr_labels → gold 마트 4개 (2026-11-28, ADR-022·023. 7월 전체 백필, gold는 최근 90일)
-- [ ] dbt tests 통과 (unique·not_null·accepted_values, raw 대비 행 수 조정)
+- [x] dbt tests 통과 (unique·not_null·accepted_values, raw 대비 행 수 조정) (2026-11-28, 30개. repo_id null은 원본 문제라 warn)
 - [x] 같은 시간대를 두 번 처리해도 중복 없음 (멱등성 테스트) (2026-11-28: 07-22 재실행 행 수 동일, 삭제 파일 0, ADR-022)
-- [ ] 오케스트레이션: 매일 dbt build → OPTIMIZE → VACUUM → 인사이트가 노트북 없이 동작
-- [ ] Streamlit 기존 화면이 새 소스로 동일하게 동작 (기능 추가 없음. 라벨 화면 숫자는 Q4 정의 수정으로 바뀜)
-- [ ] Snowflake 관련 코드와 의존성 전부 제거 (새 저장소 기준)
+- [x] 오케스트레이션: 매일 dbt build → VACUUM → 인사이트가 노트북 없이 동작 (2026-11-29, MWAA Serverless `gh-archive-daily`, OPTIMIZE는 뺌, ADR-024·025)
+- [x] Streamlit 기존 화면이 새 소스로 동일하게 동작 (기능 추가 없음. 라벨 화면 숫자는 Q4 정의 수정으로 바뀜) (2026-11-29, S3 내보내기 파일, 생성 버튼 제거, ADR-026)
+- [x] Snowflake 관련 코드와 의존성 전부 제거 (새 저장소 기준) (2026-11-29, ADR-027. 기준값 측정 코드·결과는 보관용으로 남김)
 - [ ] 새 Lambda 배포 후 v1 저장소 README에 보관 날짜 표기 (ADR-019)
 - [x] 2026년 7월 raw 데이터가 S3에 빠짐없이 있음 확인 (필요 시 backfill) (2026-11-28: 7월 전체 bronze 적재, M 행 수가 스파이크와 같음)
 

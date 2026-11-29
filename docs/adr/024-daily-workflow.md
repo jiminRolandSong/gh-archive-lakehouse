@@ -11,7 +11,7 @@
 | `dbt_build` | `dbt build --vars {start_day, end_day}`. raw → bronze → silver는 그날만 지우고 다시 넣고(ADR-022), gold 마트 4개는 90일로 다시 만들고(ADR-023), 테스트 23개 |
 | `maintain_tables` | bronze_events, silver_events, silver_pr_labels에 `vacuum_max_snapshot_age_seconds = 604800`(7일)을 걸고 `VACUUM` |
 
-인사이트(Claude API)는 PR 7에서 세 번째 작업으로 붙인다.
+인사이트(Claude API)는 PR 7에서 세 번째 작업 `generate_insights`로 붙였다 (ADR-025).
 
 ### OPTIMIZE를 뺀 근거 (ADR-007 §3의 "실제 파일 수를 본 뒤 필요 없으면 뺀다")
 2026-11-29 Athena `$partitions`로 센 파일 수:

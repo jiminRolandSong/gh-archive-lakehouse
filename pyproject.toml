@@ -10,7 +10,6 @@ extend-exclude = [
     "streamlit_app.py",
     "airflow/dags/gh_archive_daily_insights.py",
     "airflow/dags/gh_archive_pipeline.py",
-    "insights/insights_generator.py",
 ]
 
 [tool.ruff.lint]
@@ -21,5 +20,5 @@ ignore = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# ingestion/, bench/engines/, orchestration/mwaa/의 스크립트를 패키지 없이 import한다.
-pythonpath = ["ingestion", "bench/engines", "orchestration/mwaa"]
+# ingestion/, bench/engines/, orchestration/mwaa/, insights/의 스크립트를 패키지 없이 import한다.
+pythonpath = ["ingestion", "bench/engines", "orchestration/mwaa", "insights"]

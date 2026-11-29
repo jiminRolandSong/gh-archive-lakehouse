@@ -1,153 +1,263 @@
-import os
+"""매일 인사이트: gold 마트 → Claude API → S3 JSON (ADR-025).
+
+매일 작업(orchestration/mwaa/pipeline.py의 generate_insights)이 부른다. 노트북에서 직접 돌릴 수도 있다:
+    $env:LAKE_BUCKET = terraform "-chdir=infra/terraform/main" output -raw lake_bucket
+    .venv\\Scripts\\python insights/insights_generator.py
+
+v1은 Snowflake 마트를 읽고 Snowflake 테이블에 저장했다. 바뀐 것:
+- 읽기: Athena gh_archive_gold (workgroup gh-archive). 트렌딩 순위 기준은 rolling_7d_contributors (ADR-021),
+  라벨은 labeled_pr_count (ADR-016).
+- 저장: s3://<lake>/exports/insights/date=YYYY-MM-DD/insight.json 과 exports/insights/latest.json.
+  날짜는 실행 날짜가 아니라 마트의 최신 데이터 날짜다. 같은 날을 다시 돌리면 덮어쓴다 (멱등).
+- API 키: 환경 변수 ANTHROPIC_API_KEY가 있으면 그것(노트북), 없으면 SSM SecureString.
+- Claude API는 anthropic 패키지 없이 HTTPS로 부른다 (워커에 사전 설치되어 있지 않아 zip이 커지지 않게).
+"""
+
+import datetime as dt
 import json
-from datetime import date
-import snowflake.connector
-import anthropic
-from dotenv import load_dotenv
+import os
+import time
+import urllib.error
+import urllib.request
 
-load_dotenv()
+REGION = os.environ.get("AWS_REGION", "us-east-1")
+WORKGROUP = "gh-archive"
+GOLD = "gh_archive_gold"
+DEFAULT_MODEL = "claude-sonnet-5-5"
+API_KEY_PARAMETER = "/gh-archive/anthropic-api-key"
+API_URL = "https://api.anthropic.com/v1/messages"
+API_VERSION = "2023-06-01"
+MAX_TOKENS = 1024
+EXPORT_PREFIX = "exports/insights"
 
-# ── Snowflake connection ──────────────────────────────────────────
-def get_snowflake_conn():
-    return snowflake.connector.connect(
-        account=os.getenv("SNOWFLAKE_ACCOUNT"),
-        user=os.getenv("SNOWFLAKE_USER"),
-        password=os.getenv("SNOWFLAKE_PASSWORD"),
-        database=os.getenv("SNOWFLAKE_DATABASE"),
-        schema=os.getenv("SNOWFLAKE_SCHEMA"),
-        warehouse=os.getenv("SNOWFLAKE_WAREHOUSE"),
-        role=os.getenv("SNOWFLAKE_ROLE"),
-    )
+QUERIES = {
+    # 최신 날짜 Top 10 (순위 = 7행 이동 고유 기여자 합)
+    "trending_repos": f"""
+        select repo_name, date_day, trending_rank, rolling_7d_contributors,
+               unique_contributors, rolling_7d_stars, rolling_7d_forks
+        from {GOLD}.mart_trending_repos
+        where date_day = (select max(date_day) from {GOLD}.mart_trending_repos)
+          and trending_rank <= 10
+        order by trending_rank, repo_name
+    """,
+    # 최신 날짜 포함 7일
+    "activity_trends": f"""
+        select date_day, event_category, event_count, wow_growth_rate
+        from {GOLD}.mart_language_trends
+        where date_day > (select max(date_day) from {GOLD}.mart_language_trends) - interval '7' day
+        order by date_day desc, event_count desc
+    """,
+    # 최신 날짜 Top 10
+    "label_usage": f"""
+        select label_name, labeled_pr_count, unique_repos, daily_rank
+        from {GOLD}.mart_label_usage
+        where date_day = (select max(date_day) from {GOLD}.mart_label_usage)
+          and daily_rank <= 10
+        order by daily_rank, label_name
+    """,
+}
 
-# ── Fetch mart data ───────────────────────────────────────────────
-def fetch_mart_data(conn):
-    cursor = conn.cursor()
 
-    # 1. Trending repos (top 10 latest day)
-    cursor.execute("""
-        SELECT repo_name, rolling_7d_stars, rolling_7d_forks,
-               unique_contributors, trending_rank, date_day
-        FROM dbt_jimin_dev.mart_trending_repos
-        WHERE date_day = (SELECT MAX(date_day) FROM dbt_jimin_dev.mart_trending_repos)
-          AND trending_rank <= 10
-        ORDER BY trending_rank
-    """)
-    trending = cursor.fetchall()
-    trending_cols = [d[0] for d in cursor.description]
+# ---------- Athena ----------
 
-    # 2. Language trends (last 7 days)
-    cursor.execute("""
-        SELECT date_day, event_category, event_count, wow_growth_rate
-        FROM dbt_jimin_dev.mart_language_trends
-        WHERE date_day >= DATEADD('day', -7, (SELECT MAX(date_day) FROM dbt_jimin_dev.mart_language_trends))
-        ORDER BY date_day DESC, event_count DESC
-    """)
-    trends = cursor.fetchall()
-    trends_cols = [d[0] for d in cursor.description]
 
-    # 3. Label usage (top 10 latest day)
-    cursor.execute("""
-        SELECT label_name, label_applied_count, unique_repos, daily_rank
-        FROM dbt_jimin_dev.mart_label_usage
-        WHERE date_day = (SELECT MAX(date_day) FROM dbt_jimin_dev.mart_label_usage)
-          AND daily_rank <= 10
-        ORDER BY daily_rank
-    """)
-    labels = cursor.fetchall()
-    labels_cols = [d[0] for d in cursor.description]
+def query_rows(
+    athena, sql: str, poll_seconds: float = 1.0, timeout: int = 300
+) -> list[dict]:
+    """쿼리 결과를 dict 목록으로. 값은 문자열(Athena 결과 그대로), null은 None."""
+    query_id = athena.start_query_execution(QueryString=sql, WorkGroup=WORKGROUP)[
+        "QueryExecutionId"
+    ]
+    deadline = time.time() + timeout
+    while True:
+        status = athena.get_query_execution(QueryExecutionId=query_id)[
+            "QueryExecution"
+        ]["Status"]
+        if status["State"] in ("SUCCEEDED", "FAILED", "CANCELLED"):
+            break
+        if time.time() > deadline:
+            athena.stop_query_execution(QueryExecutionId=query_id)
+            raise TimeoutError(f"athena query timed out: {sql}")
+        time.sleep(poll_seconds)
+    if status["State"] != "SUCCEEDED":
+        raise RuntimeError(
+            f"athena {status['State']}: {status.get('StateChangeReason')}"
+        )
 
-    cursor.close()
+    rows: list[list] = []
+    paginator = athena.get_paginator("get_query_results")
+    for page in paginator.paginate(QueryExecutionId=query_id):
+        for row in page["ResultSet"]["Rows"]:
+            rows.append([cell.get("VarCharValue") for cell in row["Data"]])
+    if not rows:
+        return []
+    header, body = rows[0], rows[1:]
+    return [dict(zip(header, values, strict=True)) for values in body]
 
-    return {
-        "trending_repos": [dict(zip(trending_cols, row)) for row in trending],
-        "language_trends": [dict(zip(trends_cols, row)) for row in trends],
-        "label_usage":     [dict(zip(labels_cols, row)) for row in labels],
-    }
 
-# ── Build prompt ──────────────────────────────────────────────────
+def fetch_mart_data(athena) -> dict:
+    return {name: query_rows(athena, sql) for name, sql in QUERIES.items()}
+
+
+def data_date(data: dict) -> str:
+    """인사이트가 다루는 날짜 = 트렌딩 마트의 최신 날짜 (없으면 활동 추이의 최신 날짜)."""
+    for name in ("trending_repos", "activity_trends"):
+        days = [row["date_day"] for row in data.get(name, []) if row.get("date_day")]
+        if days:
+            return max(days)
+    raise RuntimeError("gold marts are empty: nothing to summarize")
+
+
+# ---------- 프롬프트 ----------
+
+
 def build_prompt(data: dict) -> str:
-    return f"""You are a developer trends analyst. Below is GitHub activity data 
-from the last 24 hours, pulled from a real-time dbt pipeline on GH Archive data.
+    def block(rows):
+        return json.dumps(rows, indent=2, ensure_ascii=False)
 
-## Trending Repositories (Top 10 by 7-day rolling stars)
-{json.dumps(data['trending_repos'], indent=2, default=str)}
+    return f"""You are a developer trends analyst. Below is GitHub activity data for {data_date(data)} (UTC)
+from a daily dbt pipeline on GH Archive data (S3 + Iceberg, queried with Athena).
 
-## Activity Category Trends (Last 7 days)
-{json.dumps(data['language_trends'], indent=2, default=str)}
+## Trending Repositories (Top 10, ranked by 7-day rolling unique contributors)
+{block(data["trending_repos"])}
 
-## Most Applied PR Labels (Today's Top 10)
-{json.dumps(data['label_usage'], indent=2, default=str)}
+## Activity by Event Category (last 7 days; wow_growth_rate compares with 7 rows earlier, null if not enough history)
+{block(data["activity_trends"])}
+
+## Most Used PR Labels (Top 10 by number of labeled pull requests)
+{block(data["label_usage"])}
 
 Write a concise developer trends briefing (max 300 words) covering:
 1. Which repositories are gaining the most momentum and why they might be trending
-2. Notable shifts in developer activity patterns (code vs issues vs stars)
+2. Notable shifts in developer activity patterns across event categories
 3. What the PR label patterns reveal about developer workflows
 
-Be specific — reference actual repo names and numbers from the data.
+Be specific and reference actual repo names and numbers from the data.
+Use only the numbers above. If a category is missing or a growth rate is null, say so briefly instead of guessing.
 Write in a confident, analyst tone suitable for a daily engineering newsletter.
 """
 
-# ── Save insight to Snowflake ─────────────────────────────────────
-def save_insight(conn, insight_text: str, data: dict):
-    cursor = conn.cursor()
 
-    # Create table if not exists
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS dbt_jimin_dev.mart_daily_insights (
-            insight_date    DATE,
-            generated_at    TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP(),
-            insight_text    VARCHAR,
-            trending_repos  VARIANT,
-            model_used      VARCHAR
-        )
-    """)
+# ---------- Claude API ----------
 
-    cursor.execute("""
-        INSERT INTO dbt_jimin_dev.mart_daily_insights 
-            (insight_date, insight_text, trending_repos, model_used)
-        SELECT
-            CURRENT_DATE(),
-            %s,
-            PARSE_JSON(%s),
-            %s
-    """, (
-        insight_text,
-        json.dumps(data['trending_repos'], default=str),
-        'claude-sonnet-4-6'
-    ))
 
-    conn.commit()
-    cursor.close()
-    print("✅ Insight saved to mart_daily_insights")
+def api_key(ssm=None, environ: dict | None = None) -> str:
+    environ = os.environ if environ is None else environ
+    if environ.get("ANTHROPIC_API_KEY"):
+        return environ["ANTHROPIC_API_KEY"]
+    if ssm is None:
+        import boto3
 
-# ── Main ──────────────────────────────────────────────────────────
-def main():
-    print("🔌 Connecting to Snowflake...")
-    conn = get_snowflake_conn()
+        ssm = boto3.client("ssm", region_name=REGION)
+    name = environ.get("ANTHROPIC_API_KEY_PARAMETER", API_KEY_PARAMETER)
+    return ssm.get_parameter(Name=name, WithDecryption=True)["Parameter"]["Value"]
 
-    print("📊 Fetching mart data...")
-    data = fetch_mart_data(conn)
-    print(f"  → {len(data['trending_repos'])} trending repos")
-    print(f"  → {len(data['language_trends'])} trend rows")
-    print(f"  → {len(data['label_usage'])} label rows")
 
-    print("🤖 Calling Claude API...")
-    client = anthropic.Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
-    message = client.messages.create(
-        model="claude-sonnet-4-6",
-        max_tokens=1024,
-        messages=[{"role": "user", "content": build_prompt(data)}]
+def call_claude(key: str, model: str, prompt: str, timeout: int = 120) -> dict:
+    """Messages API 한 번. 반환: text, model, usage."""
+    body = json.dumps(
+        {
+            "model": model,
+            "max_tokens": MAX_TOKENS,
+            "messages": [{"role": "user", "content": prompt}],
+        }
+    ).encode()
+    request = urllib.request.Request(
+        API_URL,
+        data=body,
+        method="POST",
+        headers={
+            "x-api-key": key,
+            "anthropic-version": API_VERSION,
+            "content-type": "application/json",
+        },
     )
-    insight_text = message.content[0].text
-    print("\n── Generated Insight ──────────────────────────────")
-    print(insight_text)
-    print("───────────────────────────────────────────────────\n")
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            payload = json.loads(response.read())
+    except urllib.error.HTTPError as error:
+        # 응답 본문에는 키가 들어 있지 않다. 원인(모델 이름, 한도 등)을 보려고 앞부분만 남긴다.
+        detail = error.read()[:500].decode(errors="replace")
+        raise RuntimeError(f"Claude API HTTP {error.code}: {detail}") from None
+    text = "".join(
+        block.get("text", "")
+        for block in payload.get("content", [])
+        if block.get("type") == "text"
+    ).strip()
+    if not text:
+        raise RuntimeError(
+            f"Claude API returned no text: stop_reason={payload.get('stop_reason')}"
+        )
+    return {
+        "text": text,
+        "model": payload.get("model", model),
+        "usage": payload.get("usage", {}),
+    }
 
-    print("💾 Saving to Snowflake...")
-    save_insight(conn, insight_text, data)
 
-    conn.close()
-    print("✅ Done")
+# ---------- 저장 ----------
+
+
+def export_keys(day: str) -> list[str]:
+    return [f"{EXPORT_PREFIX}/date={day}/insight.json", f"{EXPORT_PREFIX}/latest.json"]
+
+
+def build_record(
+    day: str, data: dict, result: dict, now: dt.datetime | None = None
+) -> dict:
+    now = now or dt.datetime.now(dt.UTC)
+    return {
+        "insight_date": day,
+        "generated_at": now.isoformat(timespec="seconds"),
+        "model": result["model"],
+        "usage": result["usage"],
+        "insight_text": result["text"],
+        "data": data,
+    }
+
+
+def save_insight(s3, bucket: str, record: dict) -> list[str]:
+    body = json.dumps(record, ensure_ascii=False, indent=2).encode()
+    keys = export_keys(record["insight_date"])
+    for key in keys:
+        s3.put_object(
+            Bucket=bucket,
+            Key=key,
+            Body=body,
+            ContentType="application/json; charset=utf-8",
+        )
+    return keys
+
+
+# ---------- 실행 ----------
+
+
+def run(bucket: str, model: str | None = None) -> dict:
+    import boto3
+
+    model = model or os.environ.get("CLAUDE_MODEL") or DEFAULT_MODEL
+    athena = boto3.client("athena", region_name=REGION)
+    data = fetch_mart_data(athena)
+    day = data_date(data)
+    print(
+        f"INSIGHT_DATA date={day} trending={len(data['trending_repos'])} "
+        f"activity={len(data['activity_trends'])} labels={len(data['label_usage'])}",
+        flush=True,
+    )
+    result = call_claude(api_key(), model, build_prompt(data))
+    print("INSIGHT_TEXT\n" + result["text"], flush=True)
+    record = build_record(day, data, result)
+    keys = save_insight(boto3.client("s3", region_name=REGION), bucket, record)
+    summary = {
+        "insight_date": day,
+        "model": result["model"],
+        "usage": result["usage"],
+        "chars": len(result["text"]),
+        "keys": keys,
+    }
+    print("INSIGHT_RESULT " + json.dumps(summary), flush=True)
+    return summary
+
 
 if __name__ == "__main__":
-    main()
+    run(os.environ["LAKE_BUCKET"])

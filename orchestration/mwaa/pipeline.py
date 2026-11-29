@@ -1,8 +1,9 @@
 """매일 작업 (MWAA Serverless, ADR-003, ADR-024).
 
-daily.yaml의 PythonOperator가 부르는 함수 두 개.
-- dbt_build:       번들한 dbt-athena로 `dbt build` (raw → bronze → silver 하루 교체, gold 90일 재계산)
-- maintain_tables: 하루씩 쌓는 Iceberg 테이블에 VACUUM (7일보다 오래된 스냅샷과 안 쓰는 파일 정리)
+daily.yaml의 PythonOperator가 부르는 함수 세 개.
+- dbt_build:         번들한 dbt-athena로 `dbt build` (raw → bronze → silver 하루 교체, gold 90일 재계산)
+- maintain_tables:   하루씩 쌓는 Iceberg 테이블에 VACUUM (7일보다 오래된 스냅샷과 안 쓰는 파일 정리)
+- generate_insights: gold 마트 → Claude API → S3 JSON (insights_generator.py, ADR-025)
 
 처리 날짜: 실행이 예정된 날(UTC)의 전날 하루. 손으로 다른 날을 돌릴 때는
 실행 매개변수 START_DAY / END_DAY(YYYY-MM-DD)를 준다 (README.md).
@@ -242,3 +243,13 @@ def maintain_tables(**context):
             print(f"PIPELINE_MAINTAIN {table} {step} ok", flush=True)
     print("PIPELINE_MAINTAIN_RESULT " + json.dumps(results), flush=True)
     return results
+
+
+# ---------- 인사이트 ----------
+
+
+def generate_insights(**context):
+    """build_bundle.py가 insights/insights_generator.py를 zip 루트에 넣는다."""
+    import insights_generator
+
+    return insights_generator.run(lake_bucket())

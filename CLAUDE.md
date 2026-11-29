@@ -40,6 +40,7 @@ GH Archive ─(EventBridge 매시)→ Lambda ─→ S3 raw/year=/month=/day=/hou
 - dbt 증분 = 날짜 범위(`start_day`·`end_day`, 기본 어제)를 pre_hook DELETE 후 append. 다음 날 0~2시 파일까지 읽고 created_at으로 거른다. bronze·silver는 `full_refresh=false`. silver_pr_labels도 day 파티션 (ADR-022)
 - gold 마트는 가장 최근 데이터 날짜를 포함한 90일(`gold_window_days`)만 매일 다시 계산한다. v1 마트 로직을 Athena 문법으로 옮겼다 (ADR-023)
 - 매일 작업 = MWAA Serverless `gh-archive-daily` 03:30 UTC: `dbt_build`(실행 예정일의 전날, 날짜를 dbt에 직접 넘김) → `maintain_tables`(VACUUM 7일). OPTIMIZE 없음(파티션당 파일 1개). 워크플로는 Terraform이 CloudFormation 스택으로, 코드 zip은 사람이 `build_bundle.py`로 빌드·업로드. 실패 이벤트·26시간 성공 없음 → SNS 메일, 대시보드 `gh-archive` (ADR-024)
+- 매일 인사이트 = `generate_insights`(dbt_build 뒤, maintain_tables와 나란히): gold 마트 3개 → Claude API(`claude-sonnet-5-5`, urllib) → `s3://<lake>/exports/insights/latest.json`·날짜별 파일. API 키는 SSM SecureString `/gh-archive/anthropic-api-key` (사람이 CLI로, Terraform 밖) (ADR-025)
 - dbt는 하루 1회 실행한다 (ADR-015)
 - Trino는 사용하지 않는다. Snowflake는 **제거 전 기준값 측정(Q1~Q4) 용도로만** 쓰고, 그 뒤 파이프라인에서 완전히 제거한다 (ADR-008, 015)
 - 범위는 1차 / 2차 완성선으로 나뉜다. 2차 작업은 1차 완료 전에 시작하지 않는다 (ADR-015)

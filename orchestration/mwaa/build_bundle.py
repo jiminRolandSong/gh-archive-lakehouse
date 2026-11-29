@@ -5,6 +5,7 @@
 결과: orchestration/mwaa/dist/mwaa_code.zip
 zip 루트:
     pipeline.py      PythonOperator가 부르는 함수 (daily.yaml)
+    insights_generator.py  인사이트 (저장소 insights/insights_generator.py)
     .airflowignore   Airflow가 dbt_lib·dbt_project 안의 .py를 DAG로 읽지 않게 한다
     dbt_lib/         dbt-core + dbt-athena (Python 3.12, Linux x86_64 휠)
     dbt_project/     저장소의 dbt 프로젝트 + profiles.yml + dbt_utils
@@ -180,6 +181,9 @@ def main() -> None:
     print(f"3/4 dbt_utils {DBT_UTILS_VERSION} (dbt_packages/ 또는 GitHub)")
     add_dbt_utils(project_dir)
     shutil.copy2(HERE / "pipeline.py", STAGE / "pipeline.py")
+    shutil.copy2(
+        REPO / "insights" / "insights_generator.py", STAGE / "insights_generator.py"
+    )
     (STAGE / ".airflowignore").write_text(AIRFLOWIGNORE, encoding="utf-8")
 
     print("4/4 zip")

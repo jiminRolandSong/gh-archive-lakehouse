@@ -93,6 +93,8 @@ resource "aws_iam_role" "mwaa" {
 
 locals {
   glue_db_names = [for db in aws_glue_catalog_database.layer : db.name]
+  # 값은 Terraform 밖에서 넣는다 (state에 키가 남지 않게): orchestration/mwaa/README.md
+  anthropic_key_parameter = "/gh-archive/anthropic-api-key"
 }
 
 # 매일 작업에 필요한 것만 준다 (스파이크 역할을 운영 리소스에 맞춘 것).
@@ -161,6 +163,26 @@ data "aws_iam_policy_document" "mwaa" {
       aws_athena_workgroup.main.arn,
       "arn:aws:athena:${var.region}:${local.account_id}:datacatalog/AwsDataCatalog",
     ]
+  }
+
+  # 인사이트의 Claude API 키 (SSM SecureString, 사람이 CLI로 넣는다, ADR-025)
+  statement {
+    sid       = "ReadApiKey"
+    actions   = ["ssm:GetParameter"]
+    resources = ["arn:aws:ssm:${var.region}:${local.account_id}:parameter${local.anthropic_key_parameter}"]
+  }
+
+  # SecureString은 AWS 관리 키(aws/ssm)로 암호화된다. SSM을 거친 복호화만 허용한다.
+  statement {
+    sid       = "DecryptApiKey"
+    actions   = ["kms:Decrypt"]
+    resources = ["arn:aws:kms:${var.region}:${local.account_id}:key/*"]
+
+    condition {
+      test     = "StringEquals"
+      variable = "kms:ViaService"
+      values   = ["ssm.${var.region}.amazonaws.com"]
+    }
   }
 
   # dbt-athena가 Iceberg 테이블을 만들고 바꾼다. gh_archive_* DB로만 한정한다.

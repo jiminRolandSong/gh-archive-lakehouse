@@ -1,13 +1,14 @@
 # MWAA Serverless 매일 작업 (ADR-003, ADR-024)
 
-매일 03:30 UTC에 `dbt build`(어제 하루 교체 + gold 90일) → `VACUUM`(7일)을 돌린다. 인사이트는 PR 7에서 붙인다.
+매일 03:30 UTC에 `dbt build`(어제 하루 교체 + gold 90일) → `VACUUM`(7일)과 인사이트(Claude API → S3 JSON, ADR-025)를 돌린다.
 워커는 사설 VPC(`infra/terraform/main/pipeline_network.tf`)에 뜨고, 인터넷과 AWS API는 NAT 인스턴스로 나간다.
 워크플로·알림·대시보드는 Terraform(`infra/terraform/main/pipeline_workflow.tf`)이 만든다.
 
 | 파일 | 역할 |
 |---|---|
 | `daily.yaml` | 워크플로 정의 (dag-factory 형식). Terraform이 코드 버킷 `dags/gh_archive_daily.yaml`로 올린다 |
-| `pipeline.py` | PythonOperator 함수 `dbt_build`, `maintain_tables` |
+| `pipeline.py` | PythonOperator 함수 `dbt_build`, `maintain_tables`, `generate_insights` |
+| `../../insights/insights_generator.py` | 인사이트 본체. zip 루트에 함께 들어간다 |
 | `build_bundle.py` | 코드 zip 빌드 → `dist/mwaa_code.zip` (pipeline.py + dbt 프로젝트 + dbt 라이브러리) |
 | `check_network.py`, `check_network.yaml` | 네트워크 확인 (PR 5, 통과). 다시 확인할 때만 쓴다 |
 
@@ -31,6 +32,23 @@ terraform "-chdir=$TF" apply
 
 처음 만들 때는 zip이 버킷에 있어야 plan이 된다 (2를 먼저).
 
+## Claude API 키 넣기 (처음 한 번, 키를 바꿀 때)
+
+인사이트가 SSM SecureString `/gh-archive/anthropic-api-key`에서 키를 읽는다 (ADR-025). Terraform에는 넣지 않는다.
+Anthropic 콘솔에서 이 용도 전용 키를 만들고(이름 예: `gh-archive-daily`) 사용 한도를 걸어 두는 것을 권한다.
+
+```powershell
+$k = Read-Host "Anthropic API key" -AsSecureString
+$plain = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($k))
+aws ssm put-parameter --region us-east-1 --name /gh-archive/anthropic-api-key --type SecureString --value $plain --overwrite
+Remove-Variable plain, k
+# 확인 (값은 보이지 않고 버전만)
+aws ssm get-parameter --region us-east-1 --name /gh-archive/anthropic-api-key --query "Parameter.[Name,Type,Version]"
+```
+
+결과: `s3://<lake 버킷>/exports/insights/latest.json`, 날짜별 `exports/insights/date=YYYY-MM-DD/insight.json`. 로그의 `INSIGHT_RESULT`, `INSIGHT_TEXT`.
+노트북에서 한 번 돌려 보기: `$env:ANTHROPIC_API_KEY`(또는 SSM)와 `$env:LAKE_BUCKET`을 두고 `.venv\Scripts\python insights/insights_generator.py`.
+
 ## 손으로 실행
 
 ```powershell
@@ -47,7 +65,7 @@ aws mwaa-serverless start-workflow-run --region us-east-1 --workflow-arn $ARN --
 aws mwaa-serverless get-workflow-run --region us-east-1 --workflow-arn $ARN --run-id "<RunId>"
 ```
 
-- 로그: CloudWatch Logs `/aws/mwaa-serverless/gh-archive-daily`. `PIPELINE_DBT_START`, `PIPELINE_DBT_RESULT`, `PIPELINE_MAINTAIN_RESULT` 줄과 dbt 출력 전체.
+- 로그: CloudWatch Logs `/aws/mwaa-serverless/gh-archive-daily`. `PIPELINE_DBT_START`, `PIPELINE_DBT_RESULT`, `PIPELINE_MAINTAIN_RESULT`, `INSIGHT_RESULT` 줄과 dbt 출력 전체.
 - 한눈에 보기: CloudWatch → 대시보드 → `gh-archive`.
 - 실패·시간 초과는 메일이 온다. 26시간 동안 성공이 없어도 메일이 온다 (`gh-archive-daily-missed`). **apply 직후에는 이 알람이 울린 상태이므로 한 번 실행해 둔다.**
 - 31일보다 긴 백필은 노트북에서: `.venv\Scripts\dbt build --vars "{start_day: ..., end_day: ...}"`

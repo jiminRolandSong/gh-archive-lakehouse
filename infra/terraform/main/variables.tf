@@ -53,3 +53,10 @@ variable "github_oidc_repo" {
   type        = string
   default     = "jiminRolandSong@124591008/gh-archive-lakehouse@1467174701"
 }
+
+# 매일 인사이트 모델 (ADR-025). 바꾸면 apply만 하면 된다 (워크플로 환경 변수).
+variable "claude_model" {
+  description = "Anthropic model ID for the daily insight"
+  type        = string
+  default     = "claude-sonnet-5-5"
+}

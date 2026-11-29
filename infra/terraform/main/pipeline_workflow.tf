@@ -54,7 +54,7 @@ resource "aws_cloudformation_stack" "daily_workflow" {
         Type = "AWS::MWAAServerless::Workflow"
         Properties = {
           Name        = local.daily_workflow_name
-          Description = "dbt build (raw -> bronze -> silver -> gold) and Iceberg VACUUM, daily 03:30 UTC"
+          Description = "dbt build (raw -> bronze -> silver -> gold), Iceberg VACUUM, Claude insight, daily 03:30 UTC"
           RoleArn     = aws_iam_role.mwaa.arn
           DefinitionS3Location = {
             Bucket    = aws_s3_bucket.mwaa.id
@@ -75,10 +75,13 @@ resource "aws_cloudformation_stack" "daily_workflow" {
           LoggingConfiguration = {
             LogGroupName = aws_cloudwatch_log_group.daily.name
           }
-          # pipeline.py가 dbt profile에 넘긴다 (profiles.yml.template의 env_var('LAKE_BUCKET'))
+          # LAKE_BUCKET: dbt profile(env_var('LAKE_BUCKET'))과 인사이트 저장 위치.
+          # CLAUDE_MODEL, ANTHROPIC_API_KEY_PARAMETER: 인사이트 (ADR-025)
           Environment = {
             Variables = {
-              LAKE_BUCKET = aws_s3_bucket.lake.bucket
+              LAKE_BUCKET                 = aws_s3_bucket.lake.bucket
+              CLAUDE_MODEL                = var.claude_model
+              ANTHROPIC_API_KEY_PARAMETER = local.anthropic_key_parameter
             }
           }
         }
@@ -234,7 +237,7 @@ resource "aws_cloudwatch_dashboard" "main" {
         width  = 24
         height = 2
         properties = {
-          markdown = "## gh-archive 파이프라인\n매시 15분 수집 Lambda → raw (S3) · 매일 03:30 UTC MWAA Serverless `gh-archive-daily` (dbt build → VACUUM) · 실패하면 SNS `gh-archive-ingest-alerts` 메일"
+          markdown = "## gh-archive 파이프라인\n매시 15분 수집 Lambda → raw (S3) · 매일 03:30 UTC MWAA Serverless `gh-archive-daily` (dbt build → VACUUM, 인사이트) · 실패하면 SNS `gh-archive-ingest-alerts` 메일"
         }
       },
       {
@@ -332,7 +335,7 @@ resource "aws_cloudwatch_dashboard" "main" {
           title  = "매일 작업 결과 (최근 20줄)"
           region = var.region
           view   = "table"
-          query  = "SOURCE '${aws_cloudwatch_log_group.daily.name}' | fields @timestamp, @message | filter @message like /PIPELINE_[A-Z_]*RESULT/ | sort @timestamp desc | limit 20"
+          query  = "SOURCE '${aws_cloudwatch_log_group.daily.name}' | fields @timestamp, @message | filter @message like /PIPELINE_[A-Z_]*RESULT|INSIGHT_RESULT/ | sort @timestamp desc | limit 20"
         }
       },
     ]

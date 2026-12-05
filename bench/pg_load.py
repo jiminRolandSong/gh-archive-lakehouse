@@ -20,11 +20,13 @@ import argparse
 import json
 import platform
 import re
-import subprocess
 import time
 import tomllib
 from datetime import UTC, datetime
 from pathlib import Path
+
+# bench/engines/common.py (python bench/pg_load.py로 실행하면 bench/가 import 경로에 들어간다)
+from engines.common import append_result, git_info, instance_type
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = REPO_ROOT / "data" / "bench"
@@ -36,7 +38,6 @@ DEV_RESULTS_DIR = REPO_ROOT / "data" / "bench_dev_results"
 TABLES = ["silver_events", "silver_pr_labels"]
 INDEX_FILES = ["index_brin_created_at.sql", "index_btree_repo_id.sql"]
 PG_LAYOUTS = ["heap", "index"]
-DMI_PRODUCT_NAME = Path("/sys/devices/virtual/dmi/id/product_name")
 
 
 # ---------- 계산 (DB 없이 테스트한다) ----------
@@ -100,25 +101,6 @@ def timed(conn, statement) -> float:
     started = time.perf_counter()
     conn.execute(statement)
     return time.perf_counter() - started
-
-
-def instance_type() -> str | None:
-    if DMI_PRODUCT_NAME.exists():
-        return DMI_PRODUCT_NAME.read_text(encoding="utf-8").strip()
-    return None
-
-
-def git_info() -> dict:
-    def git(*args: str) -> str:
-        done = subprocess.run(
-            ["git", *args], cwd=REPO_ROOT, capture_output=True, text=True
-        )
-        return done.stdout.strip()
-
-    return {
-        "git_sha": git("rev-parse", "HEAD"),
-        "git_dirty": bool(git("status", "--porcelain")),
-    }
 
 
 def main() -> None:
@@ -218,7 +200,7 @@ def main() -> None:
                 "table_bytes": heap_bytes,
                 "measured_at": datetime.now(UTC).isoformat(),
             }
-            _append(out, record)
+            append_result(out, record)
             print(
                 f"{schema}.{table}: {rows}행, COPY {copy_seconds:.1f}초, {heap_bytes / 1e6:.1f}MB"
             )
@@ -229,7 +211,7 @@ def main() -> None:
                 seconds = timed(conn, index_sql)
                 name = index_name(index_sql)
                 size = conn.execute("select pg_relation_size(%s)", [name]).fetchone()[0]
-                _append(
+                append_result(
                     out,
                     {
                         **base,
@@ -244,12 +226,6 @@ def main() -> None:
                 print(f"{schema}.{name}: {seconds:.1f}초, {size / 1e6:.1f}MB")
             conn.execute("analyze silver_events")
     print(f"\n기록: {out}")
-
-
-def _append(path: Path, row: dict) -> None:
-    # 추가만 한다 (CLAUDE.md §5-2).
-    with path.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
 
 
 if __name__ == "__main__":

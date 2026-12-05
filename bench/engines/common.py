@@ -9,9 +9,11 @@
 
 import hashlib
 import json
+import platform
 import random
 import statistics
 import subprocess
+import urllib.request
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -66,12 +68,19 @@ def summarize(values: list[float]) -> dict:
 
 
 def git_info() -> dict:
-    """결과 행에 남길 git SHA와, 커밋하지 않은 변경이 있었는지 (CLAUDE.md §5-3)."""
+    """결과 행에 남길 git SHA와, 커밋하지 않은 변경이 있었는지 (CLAUDE.md §5-3).
+
+    bench/results/는 빼고 본다. 한 회차 안에서 앞 실행기가 쓴 결과 파일 때문에
+    다음 실행기의 정식 측정이 막히지 않게 하기 위해서다 (결과 파일은 코드가 아니다).
+    """
     sha = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True
     ).stdout.strip()
     dirty = subprocess.run(
-        ["git", "status", "--porcelain"], cwd=REPO_ROOT, capture_output=True, text=True
+        ["git", "status", "--porcelain", "--", ".", ":(exclude)bench/results"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
     ).stdout.strip()
     return {"git_sha": sha, "git_dirty": bool(dirty)}
 
@@ -82,8 +91,30 @@ def append_result(path: Path, row: dict) -> None:
         f.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
 
 
+IMDS = "http://169.254.169.254/latest"
+
+
 def instance_type() -> str | None:
-    """EC2 인스턴스 종류. EC2가 아니면 None."""
+    """EC2 인스턴스 종류. EC2가 아니면 None.
+
+    인스턴스 메타데이터(IMDSv2)를 먼저 묻고, 안 되면 DMI 파일을 읽는다. Linux에서만 묻는다.
+    """
+    if platform.system() != "Linux":
+        return None
+    try:
+        token_request = urllib.request.Request(
+            f"{IMDS}/api/token",
+            method="PUT",
+            headers={"X-aws-ec2-metadata-token-ttl-seconds": "60"},
+        )
+        token = urllib.request.urlopen(token_request, timeout=1).read().decode()
+        type_request = urllib.request.Request(
+            f"{IMDS}/meta-data/instance-type",
+            headers={"X-aws-ec2-metadata-token": token},
+        )
+        return urllib.request.urlopen(type_request, timeout=1).read().decode().strip()
+    except OSError:
+        pass
     if DMI_PRODUCT_NAME.exists():
         return DMI_PRODUCT_NAME.read_text(encoding="utf-8").strip()
     return None

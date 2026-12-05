@@ -191,6 +191,12 @@ def main() -> None:
         help="실행할 쿼리 (1차 정식 측정은 Q1~Q3, ADR-015)",
     )
     parser.add_argument(
+        "--settings-id",
+        choices=["tuned", "default"],
+        default="tuned",
+        help="tuned = ADR-028 설정(정식 비교용). default = PG 기본값, Q1 기록용 1회 (ADR-028 결정 1)",
+    )
+    parser.add_argument(
         "--official",
         action="store_true",
         help="정식 측정. 측정용 EC2에서만 되고 결과를 bench/results/에 쓴다",
@@ -212,7 +218,9 @@ def main() -> None:
             instance_type(),
             config["instance_type"],
             git_info()["git_dirty"],
-        ) + settings_problems(settings, config["settings"])
+        )
+        if args.settings_id == "tuned":
+            problems += settings_problems(settings, config["settings"])
         if problems:
             parser.error("정식 측정을 할 수 없습니다: " + "; ".join(problems))
 
@@ -224,7 +232,7 @@ def main() -> None:
     seed = random.SystemRandom().randrange(2**31)
     out_dir = RESULTS_DIR if args.official else DEV_RESULTS_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
-    out = out_dir / f"postgres_{schema}_{run_id}.jsonl"
+    out = out_dir / f"postgres_{schema}_{args.settings_id}_{run_id}.jsonl"
 
     meta = {
         "run_id": run_id,
@@ -237,6 +245,7 @@ def main() -> None:
         "client": f"{platform.system()} {platform.release()}, Python {platform.python_version()}",
         "data_location": f"local postgres schema {schema} (loaded by bench/pg_load.py)",
         "pg_settings": settings,
+        "pg_settings_id": args.settings_id,
         "iceberg_snapshot_id": snapshots,
         "layout_id": args.layout,
         "pg_layout": args.pg_layout,

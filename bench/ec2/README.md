@@ -17,7 +17,8 @@ terraform -chdir=infra/terraform/main plan -var create_bench_ec2=true    # 측�
 terraform -chdir=infra/terraform/main apply -var create_bench_ec2=true
 aws ssm start-session --target (terraform -chdir=infra/terraform/main output -raw bench_instance_id)
 ```
-- 부팅 3시간 뒤 자동으로 **중지**된다 (디스크는 남는다). 연장: `sudo shutdown -c; sudo shutdown -h +120`
+- 부팅 3시간 뒤 자동으로 **중지**된다 (디스크는 남는다). 연장은 한 줄로: `sudo shutdown -h +120` (새 예약이 이전 예약을 바꾼다).
+  `shutdown -c`만 하면 예약이 사라진다. 확인: `sudo cat /run/systemd/shutdown/scheduled`
 - 측정용 EC2가 켜진 동안 다른 `terraform apply`를 하지 않는다.
 
 ## 2. 준비 (EC2 안, 15~20분)
@@ -29,10 +30,15 @@ bash bench/ec2/setup.sh 2>&1 | tee ~/setup.log
 ```
 첫 줄의 인스턴스가 `m7i.xlarge`인지 본다. 끝에 PG 설정 7개가 ADR-028 값과 같고("← 기대와 다름" 없음) 힙·인덱스 적재 기록이 나오면 된다.
 
-## 3. 측정 1회차·2회차 (EC2 안, 회차당 30분~1시간)
+## 3. 측정 1회차·2회차 (EC2 안, 회차당 약 45분)
+SSM 접속은 입력이 없으면 약 20분 뒤 끊기고, 그 창에서 돌던 측정도 함께 멈춘다 (2026-12-05 1회차에서 겪음).
+측정은 접속 창에서 떼어 내 백그라운드로 돌리고, 로그 파일로 진행을 본다.
 ```bash
-bash bench/ec2/run_round.sh r1 2>&1 | tee ~/r1.log
-bash bench/ec2/run_round.sh r2 2>&1 | tee ~/r2.log
+export PYTHONUNBUFFERED=1
+setsid nohup bash bench/ec2/run_round.sh r1 > ~/r1.log 2>&1 < /dev/null &
+tail -f ~/r1.log                         # Ctrl+C로 보기만 멈춘다. 측정은 계속된다
+ps aux | grep -c "[r]un_round"           # 0이면 끝
+# 1회차가 끝난 뒤 같은 방법으로 r2
 ```
 - 회차 끝의 정합성 검사가 "무효 0개"여야 한다. 불일치면 멈춘다 → 로그를 노트북으로 옮겨 원인을 본다.
 - 두 회차 사이에 아무것도 바꾸지 않는다.
@@ -44,9 +50,9 @@ python bench/check_repro.py data/rounds/r1.txt data/rounds/r2.txt --write bench/
 ```
 실패한 칸이 있어도 다시 돌려서 덮지 않는다. 판정 파일과 함께 원인을 조사한다 (ADR-028 결정 2).
 
-## 5. PG 기본값 Q1 기록 (EC2 안, 10~30분)
+## 5. PG 기본값 Q1 기록 (EC2 안, 약 10분)
 ```bash
-bash bench/ec2/pg_default_q1.sh 2>&1 | tee ~/pg_default.log
+setsid nohup bash bench/ec2/pg_default_q1.sh > ~/pg_default.log 2>&1 < /dev/null &
 ```
 
 ## 6. 결과 올리기와 EC2 지우기

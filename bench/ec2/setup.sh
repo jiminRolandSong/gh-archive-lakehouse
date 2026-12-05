@@ -3,6 +3,8 @@
 # 1) Python 환경 2) M 고정 테이블 사본 3) PostgreSQL 역할·DB 4) ADR-028 설정 5) PG 힙·인덱스 적재(정식 기록)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+# SSM Session Manager 셸에는 USER가 없다 (2026-12-05 측정에서 확인). PG 역할 이름에 쓴다.
+USER="${USER:-$(whoami)}"
 
 echo "인스턴스: $(curl -s -X PUT -H 'X-aws-ec2-metadata-token-ttl-seconds: 60' http://169.254.169.254/latest/api/token \
   | xargs -I{} curl -s -H 'X-aws-ec2-metadata-token: {}' http://169.254.169.254/latest/meta-data/instance-type)"

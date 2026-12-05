@@ -47,7 +47,7 @@ GH Archive ─(EventBridge 매시)→ Lambda ─→ S3 raw/year=/month=/day=/hou
 - Snowflake는 2026-11-29에 제거했다 (DB·웨어하우스·역할·S3 연동, v1 Lambda·ECR·역할, `airflow/`). 기준값 측정 코드·결과(`bench/*snowflake*`)만 보관용으로 남는다. 다시 실행할 수 없다 (ADR-027)
 - 범위는 1차 / 2차 완성선으로 나뉜다. 2차 작업은 1차 완료 전에 시작하지 않는다 (ADR-015)
 - 고정 기간은 **2026년 7월**: XS = 07-22 14시, S = 07-22, M = 07-20~26, L = 07-01~30 (ADR-016)
-- PostgreSQL은 서버 크기 기준 설정 한 벌로 측정한다 (`shared_buffers` 4GB, `work_mem` 256MB 등, 쿼리별 조정 없음, 실제 값을 결과에 기록). 재현성 임계값은 로컬 엔진 5% / Athena 15%, 짧은 쿼리는 차이 0.05초 / 0.5초 이하면 통과 (ADR-028)
+- PostgreSQL은 서버 크기 기준 설정 한 벌로 측정한다 (`shared_buffers` 4GB, `work_mem` 256MB 등, 쿼리별 조정 없음, 실제 값을 결과에 기록). 재현성 임계값은 로컬 엔진 5% / Athena 15%, 짧은 쿼리는 차이 0.05초 / 0.5초 이하면 통과 (ADR-028). PG 주 결과는 ADR-028 설정, 6단계에서 기본값도 Q1~Q3 × 힙·인덱스로 함께 잰다 (ADR-030)
 - 벤치마크는 규모별 고정 테이블을 읽는다: Glue DB `gh_archive_bench_<레이아웃>_<규모>` 안의 `silver_events`·`silver_pr_labels` (silver에서 CTAS로 복사, 만든 뒤 변경 금지). SQL은 테이블 이름만 쓰고 실행기가 DB(Athena)·뷰(DuckDB)·스키마(PG)를 고른다. 실행기 파일은 `<엔진>_engine.py` (ADR-029)
 - Q4는 라벨별 "라벨이 붙은 PR 수"(`count(distinct repo_id, pr_number)`) 일별 Top 20 (ADR-016)
 - Q1 순위는 7일 이동 고유 기여자 합(`rolling_7d_contributors`). Q2는 첫 활동 날 코호트, Q3는 전날 비교 (벤치마크 쿼리만, gold 마트는 월 코호트·7일 전 비교 그대로). 벤치마크 쿼리 결과는 정수·날짜·문자열 칸만, ORDER BY 없음 (ADR-021)
@@ -115,7 +115,7 @@ bench/spike/       1단계 스파이크용 측정 스크립트 (크기표 등)
 2. `bench/results/`는 추가만 한다. 기존 결과를 수정·삭제하지 않는다.
 3. 결과 행마다 자동 기록: 엔진·버전, 하드웨어, 데이터 위치, Iceberg 스냅샷 ID, 레이아웃 ID, 규모, 콜드/웜, 반복 번호, git SHA, 타임스탬프.
 4. **결과 캐시는 어떤 측정에서도 쓰지 않는다.**
-5. 콜드 3회, 웜 5회(웜업 1회 제외). 대표값은 중앙값, 최소·최대도 기록한다.
+5. 콜드 5회, 웜 5회(웜업 1회 제외). 대표값은 중앙값, 최소·최대도 기록한다 (ADR-030. 2026-12-05 결과까지는 콜드 3회). 두 설정의 차이가 재현성 임계값 안이면 "차이 없음"으로 쓴다.
 6. 쿼리 순서는 라운드마다 섞는다. 엔진을 동시에 실행하지 않는다.
 7. 엔진 간 결과(행 수 + 정렬 후 해시)가 다르면 그 측정은 무효로 표시하고 원인을 조사한다.
 8. 수치를 손으로 옮기지 않는다. 표와 그래프는 `bench/report/`가 결과 파일에서 생성한다.
@@ -161,7 +161,7 @@ python ingestion/check_hour_sizes.py 2026-07   # 한 달치 시간별 파일 크
 
 ## 9. 단계별 완료 기준
 
-현재 단계: **4단계 (벤치마크 하네스)**. 1단계 결과: `docs/spike/phase1-results.md`
+현재 단계: **5단계 (레이아웃 실험)**. 4단계 측정 해석: `docs/phase4-repro-results.md`. 1단계 결과: `docs/spike/phase1-results.md`
 
 | 단계 | 핵심 완료 기준 |
 |---|---|
@@ -169,7 +169,7 @@ python ingestion/check_hour_sizes.py 2026-07   # 한 달치 시간별 파일 크
 | 1 스파이크 ✅ | 설계 문서 §7 체크리스트 12개 전부 결과 기록, 7월 데이터 크기표, silver 크기 판단, CACHES.md. AWS·EC2 항목은 `infra/terraform/spike/`로 |
 | 2 클라우드 + CI | Terraform(S3 state, 스캔 상한·Budgets 포함, 측정용 EC2 모듈), 기존 EventBridge 가져오기(Lambda는 3단계에 새로, ADR-020), CI(lint·pytest·plan, OIDC) |
 | 3 파이프라인 마이그레이션 | **Snowflake 기준값 먼저 측정**, bronze→silver→gold, dbt tests·멱등성, 노트북 없이 매일 작업 동작, Streamlit 동일 동작, Snowflake 완전 제거 |
-| 4 벤치마크 하네스 | 쿼리 v1 동결, 설정 기반 실행, 메타데이터·정합성 자동화, 재현성 검증(EC2) |
+| 4 벤치마크 하네스 ✅ | 쿼리 v1 동결, 설정 기반 실행, 메타데이터·정합성 자동화, 재현성 검증(EC2: 38/44, 6단계 첫 측정에서 재확인, ADR-030) |
 | 5 레이아웃 실험 | 1차: E1·E2·E4·E5 × DuckDB, E1·E4 × Athena (S·M) / 2차: E3, L |
 | 6 엔진 비교 | 1차: DuckDB·Athena × Q1~Q7 × S·M + PG(힙·인덱스) × Q1~Q3 × M / 2차: 전체 |
 | 7 마무리 | README, 깨끗한 EC2에서 재현, 리소스 정리 |

@@ -4,7 +4,7 @@
 
 > This is a translation of the Korean original; if the two differ, the Korean version is the source.
 >
-> Status: **Phase 0 decisions done (2026-11-16), external review applied (ADR-015), phase 1 spike done (2026-11-28: ADR-016 fixed period July and Q4 definition, ADR-017 official measurements on EC2, ADR-018 spike Terraform, ADR-019 new repository, ADR-003 MWAA + NAT instance approved, ADR-007 partition replacement, ADR-013 E3 method, ADR-015 silver size verdict).** Phase 2 done (ADR-020 Terraform baseline). Phase 3 done (ADR-021–027). Phase 4 done (ADR-028 PG settings and reproducibility thresholds, ADR-029 per-scale frozen tables, ADR-030 handling of reproducibility results and 5 cold runs). Currently phase 5 (layout experiments, ADR-031 variant tables and E5 query location). The only open decisions are the "small open decisions" in §8.
+> Status: **Phase 0 decisions done (2026-11-16), external review applied (ADR-015), phase 1 spike done (2026-11-28: ADR-016 fixed period July and Q4 definition, ADR-017 official measurements on EC2, ADR-018 spike Terraform, ADR-019 new repository, ADR-003 MWAA + NAT instance approved, ADR-007 partition replacement, ADR-013 E3 method, ADR-015 silver size verdict).** Phase 2 done (ADR-020 Terraform baseline). Phase 3 done (ADR-021–027). Phase 4 done (ADR-028 PG settings and reproducibility thresholds, ADR-029 per-scale frozen tables, ADR-030 handling of reproducibility results and 5 cold runs). First-round phase 5 and 6 measurements done (2026-12-06 EC2 session, ADR-031 variant tables and E5 query location, ADR-032 direction-confirmed rule). Currently phase 7 (wrap-up): README done; clean-EC2 reproduction and resource cleanup remain. The only open decisions are the "small open decisions" in §8.
 > Detailed reasons for each decision are in `docs/adr/`. This document is the overall picture and a summary of "why it was done this way". Spike progress: `docs/spike/phase1-results.md` (Korean).
 
 ---
@@ -225,9 +225,9 @@ By the second round, all 3 engines are measured at all 4 scales (first-round sco
 - [x] New repository `gh-archive-lakehouse` started: copy v1 files → design document, ADRs, CLAUDE.md → spike tools and results (ADR-019)
 - [x] Write `infra/terraform/spike/` → person runs apply → check AWS items (#1–3, 6, 7, 12) and EC2 items (#10, #11) → destroy
 
-### Phase 2: Cloud foundation + CI
+### Phase 2: Cloud foundation + CI ✅
 - [x] Terraform state: S3 bucket + native locking (`use_lockfile`), created once with `infra/terraform/bootstrap/` (ADR-020)
-- [ ] Terraform: S3 (import the raw bucket, new lake bucket), Glue DB, Athena workgroup (**per-query scan limit**), IAM (least privilege), AWS Budgets alert ($20/month)
+- [x] Terraform: S3 (import the raw bucket, new lake bucket), Glue DB, Athena workgroup (**per-query scan limit**), IAM (least privilege), AWS Budgets alert ($20/month)
 - [x] Benchmark EC2 module (m7i.xlarge, gp3 50 GB, auto-shutdown user data). Not created normally, applied only for measuring (ADR-017). The `create_bench_ec2` switch in `infra/terraform/main/`
 - [x] Move reusable parts (EC2, network, user data) out of `infra/terraform/spike/` and delete `spike/` (ADR-018)
 - [x] Import the existing EventBridge schedule into Terraform (kept off; turning it on is phase 3). The existing Lambda is not imported because its secrets would end up in state; phase 3 creates a new Lambda without Snowflake code in Terraform (ADR-020). Scheduler schedule `gh-archive-hourly`, `infra/terraform/main/ingest_schedule.tf`
@@ -244,37 +244,37 @@ By the second round, all 3 engines are measured at all 4 scales (first-round sco
 - [x] Orchestration: daily dbt build → VACUUM → insights runs without the laptop (2026-11-29, MWAA Serverless `gh-archive-daily`, OPTIMIZE dropped, ADR-024, 025)
 - [x] The existing Streamlit screens work the same on the new source (no new features. Label screen numbers changed because of the Q4 definition fix) (2026-11-29, S3 export files, generate button removed, ADR-026)
 - [x] All Snowflake code and dependencies removed (in the new repository) (2026-11-29, ADR-027. Baseline measurement code and results kept for the record)
-- [ ] After deploying the new Lambda, mark the archive date in the v1 repository README (ADR-019)
+- [ ] After deploying the new Lambda, mark the archive date in the v1 repository README (ADR-019) — remaining
 - [x] Confirm that July 2026 raw data is complete in S3 (backfill if needed) (2026-11-28: all of July loaded into bronze, M row count matches the spike)
 
-### Phase 4: Benchmark harness
-- [ ] Per-scale frozen tables XS, S, M (`gh_archive_bench_silver_day_<scale>`, ADR-029)
+### Phase 4: Benchmark harness ✅
+- [x] Per-scale frozen tables XS, S, M (`gh_archive_bench_silver_day_<scale>`, ADR-029)
 - [x] 7 query v1 SQL files written and frozen (`bench/queries/v1/`, per-engine dialects) (2026-11-29, `FROZEN.json`, ADR-014. M Q1–Q4 have the same hash as the Snowflake baseline)
-- [ ] Runs in the form `make bench ENGINE=duckdb LAYOUT=silver_day SCALE=M`
-- [ ] Cold/warm, repetitions and order shuffling controlled by a configuration file
-- [ ] Result metadata recorded automatically, cross-engine consistency check automated
+- [x] Runs in the form `make bench ENGINE=duckdb LAYOUT=silver_day SCALE=M`
+- [x] Cold/warm, repetitions and order shuffling controlled by a configuration file
+- [x] Result metadata recorded automatically, cross-engine consistency check automated
 - [x] Median difference between two runs with the same settings within the threshold (local 5%, Athena 15%, short-query exception, ADR-028). **Checked on EC2** — run of 2026-12-05: 38 of 44 cells passed (PG 12/12, DuckDB 14/16, Athena 12/16, `docs/phase4-repro-results.md`). Supplemented with 5 cold runs and re-checked in the first phase 6 measurement (ADR-030)
-- [ ] On the laptop, check only function and consistency at XS and S, and don't keep laptop results in `bench/results/`
+- [x] On the laptop, check only function and consistency at XS and S, and don't keep laptop results in `bench/results/`
 
-### Phase 5: Layout experiments (first round: E1, E2, E4, E5 / second round: E3)
-- [ ] Build variant tables (no partitions, written in small hourly pieces, second round: sorted by repo_id)
-- [ ] Result table and chart per experiment
-- [ ] One paragraph of root-cause analysis per experiment + evidence (execution plans, bytes scanned, file counts)
-- [ ] Results that differ from expectations are collected in their own section, not hidden
+### Phase 5: Layout experiments (first round: E1, E2, E4, E5 / second round: E3) — first round ✅
+- [x] Build variant tables (no partitions, written in small hourly pieces, second round: sorted by repo_id) — first round done (ADR-031), sorting is second round
+- [x] Result table and chart per experiment (`bench/report/output/phase5_layout.md`)
+- [x] One paragraph of root-cause analysis per experiment + evidence (execution plans, bytes scanned, file counts)
+- [x] Results that differ from expectations are collected in their own section, not hidden
 
-### Phase 6: Engine comparison
-- [ ] First round: DuckDB, Athena × Q1–Q7 × S, M, PG (heap, index) × Q1–Q3 × M / second round: all engines × all queries × XS–L
-- [ ] Consistency passes (including the Snowflake baseline)
-- [ ] Measure the first EC2 session in two rounds to re-check reproducibility (5 cold runs, ADR-030). Cells that fail again are marked "unstable"
-- [ ] PG defaults × Q1–Q3 × heap, index × M + EXPLAIN per query ("cases where settings changed the execution plan", ADR-030)
-- [ ] Show the network share with the DuckDB "local vs S3" comparison
-- [ ] Per-engine table of time, bytes scanned and cost per query (with condition columns: hardware, data location, cost basis, transfer cost)
-- [ ] Record PG load time and disk usage, index build time and size
-- [ ] PG heap vs index vs Iceberg: write up how BRIN and Iceberg min/max statistics share a principle
-- [ ] Summarize the trade-offs of "which engine for which situation"
+### Phase 6: Engine comparison — first round ✅
+- [x] First round: DuckDB, Athena × Q1–Q7 × S, M, PG (heap, index) × Q1–Q3 × M / second round: all engines × all queries × XS–L — first round done (2026-12-06), second round remaining
+- [x] Consistency passes (including the Snowflake baseline)
+- [x] Measure the first EC2 session in two rounds to re-check reproducibility (5 cold runs, ADR-030). Cells that fail again are marked "unstable"
+- [x] PG defaults × Q1–Q3 × heap, index × M + EXPLAIN per query ("cases where settings changed the execution plan", ADR-030)
+- [x] Show the network share with the DuckDB "local vs S3" comparison
+- [x] Per-engine table of time, bytes scanned and cost per query (with condition columns: hardware, data location, cost basis, transfer cost). Break-even table against an always-on EC2 added
+- [x] Record PG load time and disk usage, index build time and size
+- [x] PG heap vs index vs Iceberg: write up how BRIN and Iceberg min/max statistics share a principle
+- [x] Summarize the trade-offs of "which engine for which situation"
 
 ### Phase 7: Wrap-up
-- [ ] README: architecture diagram, key numbers table, trade-offs, monthly cost (operations / experiments)
+- [ ] README: architecture diagram, key numbers table, trade-offs, monthly cost (operations / experiments) — only the monthly operating cost remains (the rest in PRs #47–#52)
 - [ ] Reproduce the benchmark on a clean EC2 using only the README
 - [ ] Clean up experiment cloud resources, check for remaining charges
 

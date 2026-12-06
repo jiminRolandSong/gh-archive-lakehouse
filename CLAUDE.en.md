@@ -183,17 +183,17 @@ python ingestion/check_hour_sizes.py 2026-07   # check hourly file sizes and gap
 
 ## 9. Completion criteria per phase
 
-Current phase: **phase 5 (layout experiments)**. Phase 4 interpretation: `docs/phase4-repro-results.md`. Phase 1 results: `docs/spike/phase1-results.md`
+Current phase: **phase 7 (wrap-up)**. Phases 5 and 6 first round done (2026-12-06): `docs/phase5-layout-results.en.md`, `docs/phase6-engine-results.en.md`. Phase 4 interpretation: `docs/phase4-repro-results.md`. Phase 1 results: `docs/spike/phase1-results.md`
 
 | Phase | Key completion criteria |
 |---|---|
 | 0 Design fixed ✅ | ADR 001–015, query list fixed (ADR 016–019 added during phase 1) |
 | 1 Spike ✅ | Results recorded for all 12 items of the design document §7 checklist, July data size table, silver size verdict, CACHES.md. AWS and EC2 items in `infra/terraform/spike/` |
-| 2 Cloud + CI | Terraform (S3 state, scan limit and Budgets, benchmark EC2 module), import the existing EventBridge (new Lambda in phase 3, ADR-020), CI (lint, pytest, plan, OIDC) |
-| 3 Pipeline migration | **Measure the Snowflake baseline first**, bronze→silver→gold, dbt tests and idempotency, daily job runs without the laptop, Streamlit works the same, Snowflake fully removed |
+| 2 Cloud + CI ✅ | Terraform (S3 state, scan limit and Budgets, benchmark EC2 module), import the existing EventBridge (new Lambda in phase 3, ADR-020), CI (lint, pytest, plan, OIDC) |
+| 3 Pipeline migration ✅ | **Measure the Snowflake baseline first**, bronze→silver→gold, dbt tests and idempotency, daily job runs without the laptop, Streamlit works the same, Snowflake fully removed |
 | 4 Benchmark harness ✅ | Query v1 frozen, configuration-driven runs, automated metadata and consistency checks, reproducibility check (EC2: 38/44, re-checked in the first phase 6 measurement, ADR-030) |
-| 5 Layout experiments | First round: E1, E2, E4, E5 × DuckDB, E1, E4 × Athena (S, M) / second round: E3, L |
-| 6 Engine comparison | First round: DuckDB, Athena × Q1–Q7 × S, M + PG (heap, index) × Q1–Q3 × M / second round: everything |
+| 5 Layout experiments (first round ✅) | First round: E1, E2, E4, E5 × DuckDB, E1, E4 × Athena (S, M) / second round: E3, L |
+| 6 Engine comparison (first round ✅) | First round: DuckDB, Athena × Q1–Q7 × S, M + PG (heap, index) × Q1–Q3 × M / second round: everything |
 | 7 Wrap-up | README, reproduce on a clean EC2, clean up resources |
 
 When finishing work, list in the PR description, as a checklist, which completion criteria of the phase were met and which remain.

@@ -2,7 +2,7 @@
 
 한국어 · [English](phase0-design.en.md)
 
-> 상태: **0단계 결정 완료 (2026-11-16), 외부 리뷰 반영 (ADR-015), 1단계 스파이크 완료 (2026-11-28: ADR-016 고정 기간 7월·Q4 정의, ADR-017 정식 측정은 EC2, ADR-018 스파이크용 Terraform, ADR-019 새 저장소, ADR-003 MWAA + NAT 인스턴스 승인, ADR-007 파티션 교체, ADR-013 E3 방법, ADR-015 silver 판단).** 2단계 완료 (ADR-020 Terraform 기준). 3단계 완료 (ADR-021\~027). 4단계 완료 (ADR-028 PG 설정·재현성 임계값, ADR-029 규모별 고정 테이블, ADR-030 재현성 결과 처리·콜드 5회). 현재 5단계 (레이아웃 실험, ADR-031 변형 테이블·E5 쿼리 위치). 남은 결정은 §8 "작은 미결정"뿐이다.
+> 상태: **0단계 결정 완료 (2026-11-16), 외부 리뷰 반영 (ADR-015), 1단계 스파이크 완료 (2026-11-28: ADR-016 고정 기간 7월·Q4 정의, ADR-017 정식 측정은 EC2, ADR-018 스파이크용 Terraform, ADR-019 새 저장소, ADR-003 MWAA + NAT 인스턴스 승인, ADR-007 파티션 교체, ADR-013 E3 방법, ADR-015 silver 판단).** 2단계 완료 (ADR-020 Terraform 기준). 3단계 완료 (ADR-021\~027). 4단계 완료 (ADR-028 PG 설정·재현성 임계값, ADR-029 규모별 고정 테이블, ADR-030 재현성 결과 처리·콜드 5회). 5·6단계 1차 측정 완료 (2026-12-06 EC2 세션, ADR-031 변형 테이블·E5 쿼리 위치, ADR-032 방향 확정 규칙). 현재 7단계 (마무리): README 완료, 깨끗한 EC2 재현·리소스 정리 남음. 남은 결정은 §8 "작은 미결정"뿐이다.
 > 결정마다 상세 근거는 `docs/adr/`에 있다. 이 문서는 전체 그림과 "왜 이렇게 했는지"의 요약이다. 스파이크 진행 상황은 `docs/spike/phase1-results.md`.
 
 ---
@@ -223,9 +223,9 @@ Streamlit + Claude 인사이트 (기능 추가 없음, 데이터 소스 연결�
 - [x] 새 저장소 `gh-archive-lakehouse` 시작: v1 파일 가져오기 → 설계 문서·ADR·CLAUDE.md → 스파이크 도구와 결과 (ADR-019)
 - [x] `infra/terraform/spike/` 작성 → 사람이 apply → AWS 항목(#1\~3·6·7·12)과 EC2 항목(#10·#11) 확인 → destroy
 
-### 2단계: 클라우드 기반 + CI
+### 2단계: 클라우드 기반 + CI ✅
 - [x] Terraform state: S3 버킷 + 네이티브 잠금(`use_lockfile`), `infra/terraform/bootstrap/`으로 한 번 생성 (ADR-020)
-- [ ] Terraform: S3(raw 버킷 import, lake 버킷 신규), Glue DB, Athena workgroup(**쿼리당 스캔 상한**), IAM(최소 권한), AWS Budgets 알림(월 20달러)
+- [x] Terraform: S3(raw 버킷 import, lake 버킷 신규), Glue DB, Athena workgroup(**쿼리당 스캔 상한**), IAM(최소 권한), AWS Budgets 알림(월 20달러)
 - [x] 측정용 EC2 모듈 (m7i.xlarge, gp3 50GB, 자동 종료 user data). 평소엔 만들지 않고 측정 때만 apply (ADR-017). `infra/terraform/main/`의 `create_bench_ec2` 스위치
 - [x] `infra/terraform/spike/`에서 재사용할 부분(EC2·네트워크·user data)을 옮기고 `spike/` 삭제 (ADR-018)
 - [x] 기존 EventBridge 일정을 Terraform으로 가져오기 (꺼진 상태 유지, 켜는 건 3단계). 기존 Lambda는 비밀값이 state에 남아 가져오지 않고, 3단계에서 Snowflake 코드를 뺀 새 Lambda를 Terraform으로 만든다 (ADR-020). Scheduler 일정 `gh-archive-hourly`, `infra/terraform/main/ingest_schedule.tf`
@@ -242,37 +242,37 @@ Streamlit + Claude 인사이트 (기능 추가 없음, 데이터 소스 연결�
 - [x] 오케스트레이션: 매일 dbt build → VACUUM → 인사이트가 노트북 없이 동작 (2026-11-29, MWAA Serverless `gh-archive-daily`, OPTIMIZE는 뺌, ADR-024·025)
 - [x] Streamlit 기존 화면이 새 소스로 동일하게 동작 (기능 추가 없음. 라벨 화면 숫자는 Q4 정의 수정으로 바뀜) (2026-11-29, S3 내보내기 파일, 생성 버튼 제거, ADR-026)
 - [x] Snowflake 관련 코드와 의존성 전부 제거 (새 저장소 기준) (2026-11-29, ADR-027. 기준값 측정 코드·결과는 보관용으로 남김)
-- [ ] 새 Lambda 배포 후 v1 저장소 README에 보관 날짜 표기 (ADR-019)
+- [ ] 새 Lambda 배포 후 v1 저장소 README에 보관 날짜 표기 (ADR-019) — 남음
 - [x] 2026년 7월 raw 데이터가 S3에 빠짐없이 있음 확인 (필요 시 backfill) (2026-11-28: 7월 전체 bronze 적재, M 행 수가 스파이크와 같음)
 
-### 4단계: 벤치마크 하네스
-- [ ] 규모별 고정 테이블 XS·S·M (`gh_archive_bench_silver_day_<규모>`, ADR-029)
+### 4단계: 벤치마크 하네스 ✅
+- [x] 규모별 고정 테이블 XS·S·M (`gh_archive_bench_silver_day_<규모>`, ADR-029)
 - [x] 쿼리 v1 SQL 7개 작성·동결 (`bench/queries/v1/`, 엔진별 방언 분리) (2026-11-29, `FROZEN.json`, ADR-014. M Q1\~Q4가 Snowflake 기준값과 같은 해시)
-- [ ] `make bench ENGINE=duckdb LAYOUT=silver_day SCALE=M` 형태로 실행
-- [ ] 콜드/웜, 반복, 순서 섞기를 설정 파일로 제어
-- [ ] 결과 메타데이터 자동 기록, 엔진 간 정합성 검사 자동화
+- [x] `make bench ENGINE=duckdb LAYOUT=silver_day SCALE=M` 형태로 실행
+- [x] 콜드/웜, 반복, 순서 섞기를 설정 파일로 제어
+- [x] 결과 메타데이터 자동 기록, 엔진 간 정합성 검사 자동화
 - [x] 같은 설정으로 두 번 돌렸을 때 중앙값 편차가 임계값 안 (로컬 5%, Athena 15%, 짧은 쿼리 예외, ADR-028). **EC2에서 확인** — 2026-12-05 실행: 44칸 중 38칸 통과 (PG 12/12, DuckDB 14/16, Athena 12/16, `docs/phase4-repro-results.md`). 콜드 5회로 보완해 6단계 첫 측정에서 재확인 (ADR-030)
-- [ ] 노트북에서는 XS·S로 기능·정합성만 확인하고, 노트북 실행 결과는 `bench/results/`에 남기지 않는다
+- [x] 노트북에서는 XS·S로 기능·정합성만 확인하고, 노트북 실행 결과는 `bench/results/`에 남기지 않는다
 
-### 5단계: 레이아웃 실험 (1차: E1·E2·E4·E5 / 2차: E3)
-- [ ] 변형 테이블 생성 (파티션 없음, 시간 단위로 잘게 쓴 테이블, 2차: repo_id 정렬)
-- [ ] 실험별 결과 표와 그래프
-- [ ] 실험별 원인 분석 1단락 + 근거 (실행 계획, 스캔 바이트, 파일 수)
-- [ ] 예상과 다른 결과는 별도 섹션에 숨기지 않고 정리
+### 5단계: 레이아웃 실험 (1차: E1·E2·E4·E5 / 2차: E3) — 1차 ✅
+- [x] 변형 테이블 생성 (파티션 없음, 시간 단위로 잘게 쓴 테이블, 2차: repo_id 정렬) — 1차 완료 (ADR-031), 정렬은 2차
+- [x] 실험별 결과 표와 그래프 (`bench/report/output/phase5_layout.md`)
+- [x] 실험별 원인 분석 1단락 + 근거 (실행 계획, 스캔 바이트, 파일 수)
+- [x] 예상과 다른 결과는 별도 섹션에 숨기지 않고 정리
 
-### 6단계: 엔진 비교
-- [ ] 1차: DuckDB·Athena × Q1\~Q7 × S·M, PG(힙·인덱스) × Q1\~Q3 × M / 2차: 전 엔진 × 전 쿼리 × XS\~L
-- [ ] 정합성 통과 (Snowflake 기준값 포함)
-- [ ] 첫 EC2 측정을 두 회차로 해서 재현성 재확인 (콜드 5회, ADR-030). 다시 실패한 칸은 "불안정" 표시
-- [ ] PG 기본값 × Q1\~Q3 × 힙·인덱스 × M + 쿼리별 EXPLAIN ("설정이 실행 계획을 바꾼 사례", ADR-030)
-- [ ] DuckDB "로컬 vs S3" 비교로 네트워크 비중 제시
-- [ ] 엔진별 시간·스캔량·쿼리당 비용 표 (조건 칸 포함: 하드웨어, 데이터 위치, 비용 환산 기준, 전송 비용)
-- [ ] PG 적재 시간·디스크 사용량, 인덱스 생성 시간·크기 기록
-- [ ] PG 힙 vs 인덱스 vs Iceberg 비교: BRIN과 Iceberg min/max 통계의 원리 비교 서술
-- [ ] "어떤 상황에 어떤 엔진" 트레이드오프 정리
+### 6단계: 엔진 비교 — 1차 ✅
+- [x] 1차: DuckDB·Athena × Q1\~Q7 × S·M, PG(힙·인덱스) × Q1\~Q3 × M / 2차: 전 엔진 × 전 쿼리 × XS\~L — 1차 완료 (2026-12-06), 2차 남음
+- [x] 정합성 통과 (Snowflake 기준값 포함)
+- [x] 첫 EC2 측정을 두 회차로 해서 재현성 재확인 (콜드 5회, ADR-030). 다시 실패한 칸은 "불안정" 표시
+- [x] PG 기본값 × Q1\~Q3 × 힙·인덱스 × M + 쿼리별 EXPLAIN ("설정이 실행 계획을 바꾼 사례", ADR-030)
+- [x] DuckDB "로컬 vs S3" 비교로 네트워크 비중 제시
+- [x] 엔진별 시간·스캔량·쿼리당 비용 표 (조건 칸 포함: 하드웨어, 데이터 위치, 비용 환산 기준, 전송 비용). 계속 켜 둔 EC2와의 손익분기 표 추가
+- [x] PG 적재 시간·디스크 사용량, 인덱스 생성 시간·크기 기록
+- [x] PG 힙 vs 인덱스 vs Iceberg 비교: BRIN과 Iceberg min/max 통계의 원리 비교 서술
+- [x] "어떤 상황에 어떤 엔진" 트레이드오프 정리
 
 ### 7단계: 마무리
-- [ ] README: 아키텍처 다이어그램, 핵심 숫자 표, 트레이드오프, 월 비용(운영 / 실험)
+- [ ] README: 아키텍처 다이어그램, 핵심 숫자 표, 트레이드오프, 월 비용(운영 / 실험) — 월 운영 비용 정리만 남음 (나머지는 PR #47\~#52)
 - [ ] 깨끗한 EC2에서 README만 보고 벤치마크 재현 성공
 - [ ] 실험용 클라우드 리소스 정리, 잔여 과금 확인
 

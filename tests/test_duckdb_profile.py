@@ -46,3 +46,24 @@ def test_scan_operators_walks_whole_tree():
 
 def test_query_level_metrics_drops_children():
     assert query_level_metrics(PROFILE) == {"latency": 0.5, "rows_returned": 16}
+
+
+def test_relative_paths_strips_repo_root_from_windows_paths():
+    from duckdb_profile import relative_paths
+
+    profile = {
+        "extra_info": {
+            "Filename(s)": "C:/Users/me/repo/data/bench/silver_day_s/silver_events\\data/x.parquet"
+        },
+        "children": [
+            {"extra_info": {"Filename(s)": ["C:/Users/me/repo/data/a.parquet"]}}
+        ],
+        "latency": 0.5,
+    }
+    cleaned = relative_paths(profile, "C:/Users/me/repo")
+    assert (
+        cleaned["extra_info"]["Filename(s)"]
+        == "data/bench/silver_day_s/silver_events/data/x.parquet"
+    )
+    assert cleaned["children"][0]["extra_info"]["Filename(s)"] == ["data/a.parquet"]
+    assert cleaned["latency"] == 0.5

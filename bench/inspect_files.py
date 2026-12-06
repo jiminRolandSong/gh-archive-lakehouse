@@ -71,13 +71,15 @@ def total_column_sizes(per_file: list[list[dict]]) -> list[dict]:
             )
             total["compressed_bytes"] += column["compressed_bytes"]
             total["uncompressed_bytes"] += column["uncompressed_bytes"]
-            total["encodings"].add(column["encodings"])
+            # 파일마다 순서만 다른 목록('RLE, PLAIN' / 'PLAIN, RLE')이 따로 세지 않게 낱개로 나눠 모은다
+            for encoding in column["encodings"].replace("/", ",").split(","):
+                total["encodings"].add(encoding.strip())
     rows = [
         {
             "column_name": name,
             "compressed_bytes": total["compressed_bytes"],
             "uncompressed_bytes": total["uncompressed_bytes"],
-            "encodings": " | ".join(sorted(total["encodings"])),
+            "encodings": ", ".join(sorted(total["encodings"])),
         }
         for name, total in totals.items()
     ]

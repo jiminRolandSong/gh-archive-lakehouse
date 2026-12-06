@@ -4,8 +4,12 @@
 DuckDB가 내는 프로파일(JSON)을 통째로 남기고, 스캔 연산자의 정보(읽은 파일, 건너뛴 파일, 읽은 행 등)를 뽑아 둔다.
 E1(파티션)·E2(작은 파일)의 "왜"를 설명하는 근거다. 시간 측정 회차에는 영향을 주지 않는다.
 - 프로파일링은 시간을 조금 늘리므로, 여기서 나온 latency는 측정값으로 쓰지 않는다 (참고용).
-- read_parquet의 프로파일 모양은 노트북에서 확인했다. iceberg_scan이 같은 모양인지는 첫 실행 출력으로 확인한다.
-  그래서 프로파일 전체도 함께 남긴다.
+- 확인한 모양 (2026-12-06 노트북, DuckDB 1.5.5): 스캔 연산자 operator_name ICEBERG_SCAN, operator_type TABLE_SCAN,
+  extra_info에 Total Files Read·Filename(s)·Filters(조건이 스캔으로 내려간 경우).
+- 주의: iceberg_scan의 operator_rows_scanned는 실제 행 수의 정확히 18배로 나왔다 (silver_events S 3,927,554행 → 70,695,972,
+  silver_pr_labels 4,542 → 81,756). read_parquet에서는 정확했다. 그래서 읽은 행은 근거로 쓰지 않고,
+  스캔이 내보낸 행(operator_cardinality)과 읽은 파일 수를 쓴다. 프로파일 전체는 함께 남긴다.
+- 파일 경로는 저장소 기준 상대 경로로 바꿔 남긴다 (사용자 폴더 이름이 남지 않게).
 - 뷰 만들기는 duckdb_engine.worker와 같다 (같은 iceberg_scan 인자).
 
 이 파일은 bench/engines/의 "파일 하나 = 엔진 하나" 규칙의 예외다 (common.py처럼). DuckDB 실행기의
@@ -30,6 +34,21 @@ RESULTS_DIR = REPO_ROOT / "bench" / "results"
 
 
 # ---------- 계산 (DuckDB 없이 테스트한다) ----------
+
+
+def relative_paths(value, root: str):
+    """프로파일 안의 로컬 경로를 저장소 기준 상대 경로로 바꾼다 (사용자 폴더 이름을 결과 파일에 남기지 않는다).
+
+    Windows에서는 'C:/Users/.../silver_events\\data/...'처럼 /와 \\가 섞여 나온다 (2026-12-06 노트북).
+    문자열 안의 \\를 /로 맞춘 뒤 저장소 경로(root, / 구분)를 지운다. dict·list는 안쪽까지 바꾼다.
+    """
+    if isinstance(value, str):
+        return value.replace("\\", "/").replace(root.rstrip("/") + "/", "")
+    if isinstance(value, dict):
+        return {key: relative_paths(item, root) for key, item in value.items()}
+    if isinstance(value, list):
+        return [relative_paths(item, root) for item in value]
+    return value
 
 
 def scan_operators(node: dict) -> list[dict]:
@@ -97,6 +116,7 @@ def profile_query(tables: dict, sql_path: Path) -> dict:
         con.execute("pragma disable_profiling")
         profile = json.loads(output.read_text(encoding="utf-8"))
     row_count, result_hash = result_fingerprint(rows)
+    profile = relative_paths(profile, REPO_ROOT.as_posix())
     return {
         "result_rows": row_count,
         "result_hash": result_hash,
@@ -113,7 +133,8 @@ def print_profile(name: str, run: dict) -> None:
         print(f"  {key}: {value}")
     for scan in run["scans"]:
         print(
-            f"  [{scan.get('operator_name')}] rows_scanned {scan.get('operator_rows_scanned')}"
+            f"  [{scan.get('operator_name')}] 내보낸 행 {scan.get('operator_cardinality')}, "
+            f"rows_scanned {scan.get('operator_rows_scanned')} (iceberg_scan은 18배로 나옴, 근거로 안 씀)"
         )
         print(
             f"    extra_info: {json.dumps(scan.get('extra_info'), ensure_ascii=False)}"

@@ -74,3 +74,38 @@ def test_run_label_marks_duckdb_s3_direct_read():
     s3 = {**local, "data_location_id": "s3"}
     assert run_label(local) == "duckdb/silver_day"
     assert run_label(s3) == "duckdb/silver_day/s3"
+
+
+def test_read_result_rows_skips_profile_and_structure_records(tmp_path):
+    # 2026-12-06 EC2: explain_duckdb_* 행(결과 해시·쿼리는 있고 엔진·시간이 없음) 때문에 KeyError로 멈췄다
+    import json
+
+    from check_consistency import read_result_rows
+
+    measured = {
+        "engine": "duckdb",
+        "layout_id": "silver_day",
+        "scale": "S",
+        "query": "q1",
+        "client_seconds": 1.0,
+        "result_rows": 1,
+        "result_hash": "h",
+        "run_id": "r",
+    }
+    profile = {
+        "kind": "duckdb_profile",
+        "layout_id": "silver_day",
+        "scale": "S",
+        "query": "q1",
+        "result_rows": 1,
+        "result_hash": "h",
+    }
+    structure = {"kind": "file_structure", "layout_id": "silver_day", "scale": "S"}
+    for name, row in [
+        ("duckdb_a.jsonl", measured),
+        ("explain_duckdb_a.jsonl", profile),
+        ("files_a.jsonl", structure),
+    ]:
+        (tmp_path / name).write_text(json.dumps(row) + "\n", encoding="utf-8")
+    rows = read_result_rows([tmp_path])
+    assert [r["_file"] for r in rows] == ["duckdb_a.jsonl"]

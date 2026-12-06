@@ -35,7 +35,9 @@ def engine_run_name(row: dict) -> str:
     return name
 
 
-def engine_rows(rows: list[dict], since: str | None) -> list[dict]:
+def engine_rows(
+    rows: list[dict], since: str | None, until: str | None = None
+) -> list[dict]:
     """시간 측정 행만: 정식 측정(EC2) + Snowflake 기준값(보관 결과, official 칸 없음). 레이아웃은 silver_day만."""
     picked = []
     for row in rows:
@@ -47,6 +49,8 @@ def engine_rows(rows: list[dict], since: str | None) -> list[dict]:
         if not is_snowflake and row.get("layout_id") != "silver_day":
             continue
         if since and not is_snowflake and row["run_id"] < since:
+            continue
+        if until and not is_snowflake and row["run_id"] >= until:
             continue
         picked.append(row)
     return picked

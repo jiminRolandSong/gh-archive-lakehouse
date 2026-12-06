@@ -166,7 +166,7 @@ python bench/insert_hourly.py --scale s --allow-cloud   # E2 silver_hourly 채�
 python bench/inspect_files.py --layout silver_hourly --scale s --write   # 파일·행 그룹 구조 기록 (사본을 먼저 fetch)
 python bench/engines/duckdb_profile.py --layout silver_nopart --scale s --write   # 쿼리가 실제로 읽은 파일·행 (프로파일 1회)
 python bench/engines/duckdb_engine.py --layout silver_day --scale xs --data-location s3 --allow-cloud   # S3 직접 읽기 (ADR-011 로컬 vs S3, 결과 duckdb_s3_*)
-make report   # = layout_report.py + engine_report.py [--since <run_id>]. 결과 파일에서 5·6단계 표·그래프를 다시 만든다
+make report   # = layout_report.py + engine_report.py [--since <run_id>] [--until <run_id>]. 결과 파일에서 5·6단계 표·그래프를 다시 만든다 (--until = 그 run_id부터 빼기, 진단용 회차 제외)
 make lint test
 pip install -r requirements-dev.txt && ruff check . && ruff format --check . && pytest   # CI의 python 작업과 같음 (v1 파일 6개는 pyproject.toml에서 제외)
 python ingestion/check_hour_sizes.py 2026-07   # 한 달치 시간별 파일 크기·누락 확인 (다운로드 없음)

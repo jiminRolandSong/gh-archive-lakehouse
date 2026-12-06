@@ -9,6 +9,7 @@ bench/results/의 결과 파일만 읽어 bench/report/output/에 쓴다. 손으
 사용법:
     python bench/report/engine_report.py                           # 칸마다 가장 최근 실행
     python bench/report/engine_report.py --since 20261210T000000Z   # 한 EC2 세션으로 좁히기 (Snowflake 기준값은 항상 포함)
+    python bench/report/engine_report.py --until 20261210T060000Z   # 이 run_id 전까지만 (진단용 추가 회차 빼기)
 """
 
 import argparse
@@ -241,6 +242,10 @@ def main() -> None:
     parser.add_argument(
         "--since", help="이 run_id 이후의 정식 측정만 (Snowflake 기준값은 항상 포함)"
     )
+    parser.add_argument(
+        "--until",
+        help="이 run_id 전까지의 정식 측정만 (그 run_id는 빠짐, 진단용 회차 제외)",
+    )
     parser.add_argument("--out", type=Path, default=OUTPUT_DIR)
     args = parser.parse_args()
 
@@ -249,7 +254,9 @@ def main() -> None:
 
     skip = ("consistency_", "repro_", "files_", "explain_", "postgres_load_")
     measurement_files = [p for p in files("") if not p.name.startswith(skip)]
-    runs = latest_engine_runs(engine_rows(read_jsonl(measurement_files), args.since))
+    runs = latest_engine_runs(
+        engine_rows(read_jsonl(measurement_files), args.since, args.until)
+    )
     invalid = invalid_marks(read_jsonl(files("consistency_")))
     unstable = unstable_marks(read_jsonl(files("repro_")))
     lines = main_table(runs, invalid, unstable)
@@ -261,7 +268,8 @@ def main() -> None:
         "# 6단계 엔진 비교 결과",
         "",
         f"> 자동 생성 (`bench/report/engine_report.py`, {datetime.now(UTC):%Y-%m-%d %H:%M} UTC, git `{git_sha[:7]}`"
-        f"{', since ' + args.since if args.since else ''}). 손으로 고치지 않는다.",
+        f"{', since ' + args.since if args.since else ''}"
+        f"{', until ' + args.until if args.until else ''}). 손으로 고치지 않는다.",
         "",
         "- 테이블 고정(silver_day), 엔진만 바꿈 (CLAUDE.md §5-9). 실행 이름·규모마다 가장 최근 실행, 대표값 = 중앙값.",
         "- 판정: 차이가 재현성 임계값(로컬 5% 또는 0.05초, Athena 15% 또는 0.5초) 안이면 **차이 없음** (ADR-030).",

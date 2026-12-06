@@ -74,6 +74,16 @@ def test_measurement_rows_keeps_official_timed_rows_since():
     assert [r["run_id"] for r in measurement_rows(rows, since="r2")] == ["r2"]
 
 
+def test_measurement_rows_until_drops_that_run_and_later():
+    rows = [
+        row("duckdb", "silver_day", "q5_one_day", "cold", 1.0, run_id="r1"),
+        row("duckdb", "silver_day", "q5_one_day", "cold", 1.0, run_id="r2"),
+        row("duckdb", "silver_day", "q5_one_day", "cold", 1.0, run_id="r3"),
+    ]
+    picked = measurement_rows(rows, since=None, until="r3")
+    assert [r["run_id"] for r in picked] == ["r1", "r2"]
+
+
 def test_latest_runs_picks_newest_run_per_engine_layout_scale():
     rows = [
         row("duckdb", "silver_day", "q5_one_day", "cold", 9.0, run_id="r1"),

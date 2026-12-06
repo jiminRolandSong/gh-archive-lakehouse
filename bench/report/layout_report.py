@@ -9,6 +9,7 @@ bench/results/의 결과 파일만 읽어 bench/report/output/에 쓴다. 손으
 사용법:
     python bench/report/layout_report.py                          # 모든 정식 결과, 칸마다 가장 최근 실행
     python bench/report/layout_report.py --since 20261210T000000Z  # 이 run_id 이후만 (한 EC2 세션으로 좁히기)
+    python bench/report/layout_report.py --until 20261210T060000Z  # 이 run_id 전까지만 (진단용 추가 회차 빼기)
 """
 
 import argparse
@@ -96,12 +97,12 @@ def evidence_tables(files: list[dict], profiles: list[dict]) -> list[str]:
     return out
 
 
-def markdown(lines, runs, files, profiles, since, git_sha) -> str:
+def markdown(lines, runs, files, profiles, since, until, git_sha) -> str:
     out = [
         "# 5단계 레이아웃 실험 결과",
         "",
         f"> 자동 생성 (`bench/report/layout_report.py`, {datetime.now(UTC):%Y-%m-%d %H:%M} UTC, "
-        f"git `{git_sha[:7]}`{', since ' + since if since else ''}). 손으로 고치지 않는다.",
+        f"git `{git_sha[:7]}`{', since ' + since if since else ''}{', until ' + until if until else ''}). 손으로 고치지 않는다.",
         "",
         "- 정식 측정(EC2)만, (엔진, 레이아웃, 규모)마다 가장 최근 실행. 대표값 = 중앙값.",
         "- 판정: 두 중앙값 차이가 재현성 임계값(DuckDB 5% 또는 0.05초, Athena 15% 또는 0.5초) 안이면 **차이 없음** (ADR-030).",
@@ -220,6 +221,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--results", type=Path, default=RESULTS_DIR)
     parser.add_argument("--since", help="이 run_id(예: 20261210T000000Z) 이후의 측정만")
+    parser.add_argument(
+        "--until", help="이 run_id 전까지의 측정만 (그 run_id는 빠짐, 진단용 회차 제외)"
+    )
     parser.add_argument("--out", type=Path, default=OUTPUT_DIR)
     args = parser.parse_args()
 
@@ -231,7 +235,7 @@ def main() -> None:
         for p in files("")
         if not p.name.startswith(("consistency_", "repro_", "files_", "explain_"))
     ]
-    rows = measurement_rows(read_jsonl(measurement_files), args.since)
+    rows = measurement_rows(read_jsonl(measurement_files), args.since, args.until)
     runs = latest_runs(rows)
     lines = experiment_rows(
         runs,
@@ -247,7 +251,7 @@ def main() -> None:
     ).stdout.strip()
     report = args.out / "phase5_layout.md"
     report.write_text(
-        markdown(lines, runs, structure, profiles, args.since, git_sha),
+        markdown(lines, runs, structure, profiles, args.since, args.until, git_sha),
         encoding="utf-8",
     )
     for experiment in EXPERIMENTS:

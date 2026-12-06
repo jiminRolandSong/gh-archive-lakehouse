@@ -73,6 +73,21 @@ def test_engine_rows_keeps_official_silver_day_and_snowflake():
     assert [r["engine"] for r in picked] == ["duckdb", "snowflake_native"]
 
 
+def test_engine_rows_until_drops_later_runs_but_keeps_snowflake():
+    snowflake = {**row("snowflake_native", "q1", "cold", 1.0), "run_id": "r9"}
+    del snowflake["official"]
+    rows = [
+        {**row("duckdb", "q1", "cold", 1.0), "run_id": "r2"},
+        {**row("duckdb", "q1", "cold", 1.0), "run_id": "r3"},
+        snowflake,
+    ]
+    picked = engine_rows(rows, since=None, until="r3")
+    assert [(r["engine"], r["run_id"]) for r in picked] == [
+        ("duckdb", "r2"),
+        ("snowflake_native", "r9"),
+    ]
+
+
 def test_main_table_picks_fastest_and_keeps_pg_layouts_apart():
     rows = [
         row("duckdb", "q1", "warm", 3.0),

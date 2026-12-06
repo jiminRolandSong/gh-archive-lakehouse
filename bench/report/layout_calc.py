@@ -3,7 +3,7 @@
 결과 파일(bench/results/*.jsonl)의 정식 측정 행에서 실험별 "기준 vs 변형" 칸을 만들고 판정한다.
 - 실험 정의(EXPERIMENTS)는 데이터 표다: 기준 (레이아웃, 쿼리)와 변형 (레이아웃, 쿼리)의 쌍.
   E1·E2·E5는 같은 쿼리·다른 레이아웃, E4는 같은 레이아웃·다른 쿼리(Q7a 모든 칸 vs Q7b 두 칸).
-- 같은 (엔진, 레이아웃, 규모)의 실행이 여러 개면 가장 최근 실행을 쓴다 (--since로 회차를 좁힌다).
+- 같은 (엔진, 레이아웃, 규모)의 실행이 여러 개면 가장 최근 실행을 쓴다 (--since·--until로 회차를 좁힌다).
 - 판정: 두 중앙값의 차이가 그 엔진의 재현성 임계값 안이면 "차이 없음" (ADR-030 결정 2, check_repro와 같은 식).
 - 표시: 정합성 판정(consistency_*)이 mismatch·unstable이면 "무효", 재현성 판정(repro_*)이 실패면 "불안정".
 파일을 읽는 일 말고는 모두 순수 함수라 결과 파일 없이 테스트한다.
@@ -72,8 +72,13 @@ def run_label(row: dict) -> str:
     return "/".join(parts)
 
 
-def measurement_rows(rows: list[dict], since: str | None) -> list[dict]:
-    """정식 측정 행만 (official, 시간 칸 있음, 로컬 사본). since가 있으면 그 run_id 이후만."""
+def measurement_rows(
+    rows: list[dict], since: str | None, until: str | None = None
+) -> list[dict]:
+    """정식 측정 행만 (official, 시간 칸 있음, 로컬 사본).
+
+    since가 있으면 그 run_id 이후만, until이 있으면 그 run_id 전까지만 (until은 빠진다).
+    """
     picked = []
     for row in rows:
         if not row.get("official") or "client_seconds" not in row or "mode" not in row:
@@ -83,6 +88,8 @@ def measurement_rows(rows: list[dict], since: str | None) -> list[dict]:
         ):  # 레이아웃 실험은 로컬 사본만 (S3 비교는 6단계)
             continue
         if since and row["run_id"] < since:
+            continue
+        if until and row["run_id"] >= until:
             continue
         picked.append(row)
     return picked

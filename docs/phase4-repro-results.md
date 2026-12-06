@@ -1,5 +1,7 @@
 # 4단계 EC2 재현성 검증 결과 (2026-12-05)
 
+한국어 · [English](phase4-repro-results.en.md)
+
 측정용 EC2(m7i.xlarge, gp3 50GB 기본 성능, us-east-1)에서 M 규모를 같은 설정으로 두 번 잰 기록과 해석이다.
 원본은 `bench/results/`의 2026-12-05 파일들이다. 이 문서의 숫자는 아래 판정 파일과 결과 파일에서 옮긴 것이고,
 6단계의 공식 표·그래프는 `bench/report/`가 결과 파일에서 다시 만든다 (CLAUDE.md §5-8).

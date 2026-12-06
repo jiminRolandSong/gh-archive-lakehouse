@@ -1,5 +1,7 @@
 # 6단계 엔진 비교 결과 (2026-12-06)
 
+한국어 · [English](phase6-engine-results.en.md)
+
 테이블(`silver_day`)을 고정하고 엔진만 바꿔 잰 결과다 (CLAUDE.md §5-9, ADR-008·011·028·030).
 엔진마다 실행 위치와 과금 방식이 달라서 이것은 통제 실험이 아니라 **조건을 함께 적은 맥락 비교**다 (설계 §0).
 공식 표·그래프는 `bench/report/output/phase6_engines.md`가 결과 파일에서 만든다 (CLAUDE.md §5-8).

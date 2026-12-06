@@ -1,5 +1,7 @@
 # Pipeline
 
+[한국어](pipeline.ko.md) · English
+
 The daily pipeline that produces the data the benchmark measures. It runs on AWS without a laptop.
 Why each part looks the way it does is in the ADRs linked below.
 
@@ -35,7 +37,7 @@ dbt_build ──┬─ maintain_tables    VACUUM, keep 7 days of snapshots
 
 - 03:30 is 15 minutes after the 02:00 file of the next day is ingested.
 - No OPTIMIZE step: each day is written in one append, so every partition already has exactly one file ([ADR-024](adr/024-daily-workflow.md)).
-  The benchmark later showed a side effect of this: that one file has a single row group (layout experiment E2, [results](phase5-layout-results.md)).
+  The benchmark later showed a side effect of this: that one file has a single row group (layout experiment E2, [results](phase5-layout-results.en.md)).
 - Workers run in a private VPC. One NAT instance gives access to Athena, Glue and the Claude API; S3 goes through a free gateway endpoint ([ADR-003](adr/003-transform-orchestration-mwaa-serverless.md)).
 - A failed run, or no successful run for 26 hours, sends an SNS email. CloudWatch dashboard: `gh-archive`.
 - Code bundle: built with `orchestration/mwaa/build_bundle.py` and uploaded by hand. Deployment steps: [`orchestration/mwaa/README.md`](../orchestration/mwaa/README.md).

@@ -17,6 +17,9 @@ The project has two parts:
 
 All numbers come from report files generated from raw results ([layout report](bench/report/output/phase5_layout.md), [engine report](bench/report/output/phase6_engines.md)).
 "S" = one day (3.9M rows, 117 MB), "M" = one week (27.9M rows, 795 MB).
+Both fit in the 16 GB of memory on the test machine, so these results describe data of this size, not data larger than memory.
+
+**Table layout (Iceberg on S3)**
 
 1. **Removing partitions did not make Athena slower, it made it 10× more expensive.**
    A one-day query on the week table took about the same time (2.16 s → 2.38 s), but scanned 26.6 MB → 262.6 MB.
@@ -26,17 +29,30 @@ All numbers come from report files generated from raw results ([layout report](b
    116.6 MB → 13.9 MB on S. `repo_id` (13.56 MB) + `event_type` (0.38 MB) = 13.94 MB compressed.
    *Why:* Parquet stores each column separately, so an engine reads only the column chunks a query uses.
    Time dropped less than bytes (to 1/3–1/5) because every Athena query pays about 1 s of fixed overhead.
-3. **24 small hourly files were faster than 1 daily file** (S, DuckDB: Q2 0.44 s → 0.26 s), the opposite of the usual "small files are slow".
-   *Why:* the daily file written by Athena has a single row group of 3.9M rows. That made some columns fall back from dictionary to plain encoding (about 2× larger),
-   and left DuckDB with only one unit of parallel work. On M the daily table already has 7 files, and the gap mostly disappears.
-4. **DuckDB was fastest in all 32 engine cells, but Athena gets close on large scans.**
-   On small queries Athena's \~1–1.5 s per-query overhead dominates (Q4: 0.010 s vs 1.28 s). On the full 795 MB scan the gap is 1.7× (5.56 s vs 9.56 s),
-   because Athena reads with many servers while DuckDB is limited by one EC2 disk (125 MB/s) and 4 vCPUs.
+3. **Putting a whole day into one row group cost more than splitting it into 24 small files** (S, DuckDB: Q2 0.44 s with 1 daily file → 0.26 s with 24 hourly files).
+   This does not overturn "small files are slow". The daily file lost for a different reason: Athena wrote all 3.9M rows of the day as a single row group.
+   *Why:* in that one row group some columns fell back from dictionary to plain encoding (about 2× larger),
+   and DuckDB had only one unit of parallel work. On M the daily table already has 7 files, and the gap mostly disappears.
+
+**PostgreSQL (row storage, M, execution plans compared with `EXPLAIN ANALYZE`)**
+
+4. **Adding a B-tree index made a query 6× slower** (Q1 cold: heap 35.9 s → with indexes 211.5 s).
+   *Why:* Q1 needs its input sorted by `repo_id`, so the planner walked the whole `repo_id` B-tree and fetched all 27.85M rows from the heap in index order.
+   The heap is stored in time order, so on a cold run this became random disk reads. Reading the table once and sorting it was much faster.
+   An index helps when a query selects few rows; Q1–Q3 read the whole week.
+5. **Raising `work_mem` (4 MB → 256 MB) made warm queries slower** (heap Q1 warm 16.1 s → 21.9 s, Q2 8.3 s → 11.3 s; the default settings were measured once, as a reference).
+   *Why:* with more memory the planner stopped using parallel workers (sorts no longer spilled to disk, so the cost model saw little gain in splitting the work).
+   When the data is already in memory the CPU is the bottleneck, so the serial plan lost to the default plan that used 3 cores.
+   PostgreSQL also stores the M data as a 3.28 GB heap, about 4× the 795 MB of Parquet, which is most of why it was 10–60× slower than DuckDB here.
+
+**Engines**
+
+6. **At this size, DuckDB was fastest in all 32 engine cells, but Athena gets close on large scans.**
+   On small queries Athena's fixed overhead of about 1–1.5 s per query dominates (Q4: 0.010 s vs 1.28 s). On the full 795 MB scan the gap is 1.7× (5.56 s vs 9.56 s),
+   because Athena reads with many servers while DuckDB is limited by one EC2 disk (125 MB/s) and 4 vCPUs. With data larger than one machine's memory and disk, the order could change; that was not measured.
 
 Other results:
 - Parsing raw JSON (`payload` string) instead of reading the pre-flattened table made Q4 **45× (S) to 280× (M) slower**.
-- In PostgreSQL, adding a `repo_id` B-tree made Q1 **6× slower** (35.9 s → 211.5 s cold): the planner walked the whole index to get sorted input,
-  which turned into random disk reads. PostgreSQL stores the M data as a 3.28 GB heap vs 795 MB of Parquet.
 - Reading Iceberg directly from S3 instead of a local copy cost 24–40% on large scans and up to 97% on tiny ones (request round trips),
   but one large cold scan was faster from S3 than from the EC2 disk.
 
@@ -76,10 +92,11 @@ E3 (sort order) and the L scale (one month) are planned for a second round and w
 | Order effects are reduced | Query order is shuffled each round, engines never run at the same time, 5 cold + 5 warm runs, median reported |
 | Results are reproducible | Two identical rounds are compared (5% threshold for local engines, 15% for Athena) |
 
-**Reproducibility did not fully pass.** 48 of 100 cells differed between the two rounds by more than the threshold.
-The first round was consistently 6–11% slower for DuckDB and PostgreSQL; CPU steal was 0 and a third diagnostic round matched the second.
-I could not find the cause from inside the VM. These cells are marked *unstable* in the reports. From them I only draw a direction
-("A is faster than B") when all three rounds agree by more than 1.3×, and never a size ([ADR-032](docs/adr/032-direction-only-conclusions.en.md)).
+**Conclusions come only from stable cells, because reproducibility did not fully pass.**
+48 of 100 cells differed between the two official rounds by more than the threshold. These cells are marked *unstable* in the reports, and no size ("how many times faster") is concluded from them.
+From an unstable cell I only draw a direction ("A is faster than B") when all three rounds agree by more than 1.3× ([ADR-032](docs/adr/032-direction-only-conclusions.en.md)). I wrote that rule after seeing the results, which is why it is used for direction only.
+What I found about the failures: the first round was consistently 6–11% slower for DuckDB and PostgreSQL; CPU steal was 0, and a third diagnostic round matched the second.
+I could not find the cause from inside the VM.
 Details: [layout results](docs/phase5-layout-results.en.md#reproducibility).
 
 ### Full results
@@ -131,6 +148,12 @@ Each decision has an ADR with the alternatives I rejected ([docs/adr/](docs/adr/
 | Snowflake measured once as a baseline, then removed | "Before and after" reference, no ongoing cost | [008](docs/adr/008-engine-scope.en.md), [027](docs/adr/027-remove-snowflake.en.md) |
 
 The full design is in [docs/phase0-design.md](docs/phase0-design.md) (Korean).
+
+## How I built this
+
+I made the design decisions (each one is an ADR with the alternatives I rejected) and reviewed every pull request, about 50 so far.
+The code was written with a coding agent (Claude Code) under the rules in [CLAUDE.md](CLAUDE.md): simple, readable code, one purpose per pull request,
+and every line explainable by me as the reviewer. Commands that cost money (`terraform apply`, Athena benchmark runs, deployments) were run by me, not the agent.
 
 ## Reproduce
 

@@ -42,4 +42,5 @@ python bench/ec2/pg_settings.py apply
 python bench/pg_load.py --layout silver_day --scale m --pg-layout heap --official
 python bench/pg_load.py --layout silver_day --scale m --pg-layout index --official
 
-echo "준비 끝. 다음: bash bench/ec2/run_round.sh r1"
+echo "준비 끝. 다음 (접속이 끊겨도 계속되게 백그라운드로, bench/ec2/README.md 3번):"
+echo "  export PYTHONUNBUFFERED=1; setsid nohup bash bench/ec2/run_round.sh r1 > ~/r1.log 2>&1 < /dev/null &"

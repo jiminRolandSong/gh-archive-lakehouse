@@ -84,15 +84,20 @@ setsid nohup bash bench/ec2/s3_compare.sh > ~/s3_compare.log 2>&1 < /dev/null &
 끝의 정합성 검사에 `duckdb/silver_day/s3`가 다른 실행과 같은 답(match)으로 나와야 한다.
 
 ## 8. 결과 올리기와 EC2 지우기
-EC2 안:
+먼저 노트북 PowerShell에서 버킷 이름을 확인한다 (EC2 안에서는 `terraform output`을 쓸 수 없다. 저장소에 적지 않는다):
+```powershell
+terraform -chdir=infra/terraform/main output -raw lake_bucket
+```
+EC2 안 (위 값을 넣는다):
 ```bash
-aws s3 cp bench/results/ s3://<LAKE_BUCKET>/bench-results/ --recursive --exclude "snowflake_native_*"
-aws s3 cp ~/ s3://<LAKE_BUCKET>/bench-results/logs/ --recursive --exclude "*" --include "*.log"
+export LAKE_BUCKET=<위에서 나온 이름>
+aws s3 cp bench/results/ s3://$LAKE_BUCKET/bench-results/ --recursive --exclude "snowflake_native_*"
+aws s3 cp ~/ s3://$LAKE_BUCKET/bench-results/logs/ --recursive --exclude "*" --include "*.log"
 ```
 노트북 PowerShell:
 ```powershell
 aws s3 sync s3://<LAKE_BUCKET>/bench-results/ bench/results/ --exclude "logs/*"
 terraform -chdir=infra/terraform/main apply -var create_bench_ec2=false   # 인스턴스·디스크·네트워크 삭제
 ```
-`<LAKE_BUCKET>`은 `terraform -chdir=infra/terraform/main output -raw lake_bucket` 값이다 (저장소에 적지 않는다).
+노트북의 `<LAKE_BUCKET>`도 같은 이름이다.
 그다음 에이전트가 노트북의 새 결과 파일을 가져와 커밋하고 `make report`로 5단계 표·그래프를 만든다.

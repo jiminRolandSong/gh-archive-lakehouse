@@ -16,6 +16,8 @@
 
 ## 만드는 순서 (사람이 한 번 실행)
 
+> 한 번에: `python bench/make_layout_tables.py --layouts silver_nopart --scales xs s m --allow-cloud` 가 아래 2번을 SQL 파일 순서대로 실행하고 결과를 `data/layout_records/`에 남긴다 (버킷 이름은 Glue에서 읽는다). 콘솔에서 하나씩 하려면 아래대로.
+
 1. `terraform -chdir=infra/terraform/main apply`로 Glue 데이터베이스를 만든다 (`bench_glue_databases` 출력으로 확인).
 2. `silver_day`의 같은 규모가 먼저 있어야 한다. Athena 콘솔(workgroup `gh-archive`)에서 `xs.sql` → `s.sql` → `m.sql`의 문을 하나씩 실행한다.
    `<LAKE_BUCKET>`은 `terraform -chdir=infra/terraform/main output -raw lake_bucket` 값으로 바꾼다.

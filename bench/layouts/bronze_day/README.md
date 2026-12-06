@@ -17,6 +17,8 @@
 
 ## 만드는 순서 (사람이 한 번 실행)
 
+> 한 번에: `python bench/make_layout_tables.py --layouts bronze_day --scales xs s m --allow-cloud` 가 아래 2번을 SQL 파일 순서대로 실행하고 결과를 `data/layout_records/`에 남긴다 (버킷 이름은 Glue에서 읽는다). 콘솔에서 하나씩 하려면 아래대로.
+
 1. `terraform -chdir=infra/terraform/main apply`로 Glue 데이터베이스를 만든다.
 2. Athena 콘솔(workgroup `gh-archive`)에서 `xs.sql` → `s.sql` → `m.sql`의 문을 하나씩 실행한다. `<LAKE_BUCKET>`은 `terraform -chdir=infra/terraform/main output -raw lake_bucket` 값.
    - 1/5 복사 → 2/5 파티션당 파일 수 → (파일이 여러 개면) 3/5 합치기 → 2/5 다시 → 4/5 행 수 → 5/5 스냅샷 ID

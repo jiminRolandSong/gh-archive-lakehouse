@@ -1,6 +1,6 @@
 """엔진 실행기가 함께 쓰는 계산과 기록 함수 (4단계, CLAUDE.md §5).
 
-엔진과 상관없는 일만 둔다: 쿼리 목록, 결과 해시, 쿼리 순서 섞기, 중앙값 요약, git 정보,
+엔진과 상관없는 일만 둔다: 쿼리 목록, 레이아웃별 테이블·쿼리(LAYOUTS), 결과 해시, 쿼리 순서 섞기, 중앙값 요약, git 정보,
 결과 파일에 추가, 정식 측정 조건 검사, 실행 끝 요약 출력.
 엔진마다 다른 일(접속, 콜드 상태 만들기, 시간·스캔량 읽기)은 각 실행기 파일에 둔다.
 처음 함수들은 3단계 Snowflake 기준값 실행기(snowflake_native.py)에서, 정식 측정 조건 검사와
@@ -28,6 +28,39 @@ QUERIES = [
     "q7a_all_columns",
     "q7b_two_columns",
 ]
+# 레이아웃마다 담는 테이블과 재는 쿼리 (ADR-029·031). 쿼리 파일 = bench/queries/<query_set>/<엔진>/<쿼리>.sql
+# 쿼리 이름이 같으면 같은 질문이라 결과 해시가 같아야 한다 (check_consistency.py가 비교한다).
+# bronze_day의 q4_label_usage는 쿼리 세트 e5(bronze JSON을 파싱하는 Q4)이고, silver_day의 v1 Q4와 비교한다.
+LAYOUTS = {
+    # 규모별 고정 테이블: 엔진 비교(6단계)와 레이아웃 실험의 기준 (ADR-029)
+    "silver_day": {
+        "tables": ["silver_events", "silver_pr_labels"],
+        "query_set": "v1",
+        "queries": QUERIES,
+    },
+    # E1 파티션 없음: Q5 특정 하루 (ADR-031)
+    "silver_nopart": {
+        "tables": ["silver_events"],
+        "query_set": "v1",
+        "queries": ["q5_one_day"],
+    },
+    # E2 1시간씩 쓴 작은 파일: Q1~Q3 (ADR-031)
+    "silver_hourly": {
+        "tables": ["silver_events"],
+        "query_set": "v1",
+        "queries": [
+            "q1_trending_repos",
+            "q2_contributor_retention",
+            "q3_language_trends",
+        ],
+    },
+    # E5 bronze JSON: Q4 라벨 (ADR-031). DuckDB 로컬 사본으로만 잰다 (CLAUDE.md §6)
+    "bronze_day": {
+        "tables": ["bronze_events"],
+        "query_set": "e5",
+        "queries": ["q4_label_usage"],
+    },
+}
 # EC2(Nitro)는 이 파일에 인스턴스 종류를 적어 둔다 (예: m7i.xlarge).
 DMI_PRODUCT_NAME = Path("/sys/devices/virtual/dmi/id/product_name")
 
@@ -39,6 +72,12 @@ def normalize_value(value) -> str:
     if hasattr(value, "isoformat"):
         return value.isoformat()
     return str(value)
+
+
+def query_path(layout: str, engine: str, query: str) -> Path:
+    """레이아웃·엔진·쿼리 → SQL 파일 경로 (LAYOUTS의 query_set 폴더)."""
+    query_set = LAYOUTS[layout]["query_set"]
+    return REPO_ROOT / "bench" / "queries" / query_set / engine / f"{query}.sql"
 
 
 def result_fingerprint(rows: list[tuple]) -> tuple[int, str]:

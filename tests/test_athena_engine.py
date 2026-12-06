@@ -9,13 +9,14 @@ from datetime import date
 
 import pytest
 from athena_engine import (
-    QUERIES,
-    QUERY_DIR,
+    ATHENA_LAYOUTS,
     execution_metrics,
     query_cost_usd,
     rows_from_pages,
 )
-from common import result_fingerprint
+from common import LAYOUTS, QUERIES, REPO_ROOT, query_path, result_fingerprint
+
+V1_DIR = REPO_ROOT / "bench" / "queries" / "v1"
 
 
 def page(*rows):
@@ -78,11 +79,21 @@ def test_execution_metrics_converts_millis():
 
 
 def test_every_query_has_a_sql_file():
-    assert sorted(p.stem for p in QUERY_DIR.glob("*.sql")) == sorted(QUERIES)
+    assert sorted(p.stem for p in (V1_DIR / "athena").glob("*.sql")) == sorted(QUERIES)
+
+
+def test_athena_layout_queries_have_sql_files():
+    for layout in ATHENA_LAYOUTS:
+        for query in LAYOUTS[layout]["queries"]:
+            assert query_path(layout, "athena", query).exists(), (layout, query)
+
+
+def test_athena_never_reads_bronze():
+    # bronze JSON을 Athena로 스캔하면 비용이 몇 배로 튄다 (CLAUDE.md §6, ADR-031)
+    assert "bronze_day" not in ATHENA_LAYOUTS
 
 
 def test_athena_queries_match_duckdb_query_names():
-    duckdb_dir = QUERY_DIR.parent / "duckdb"
-    assert sorted(p.name for p in QUERY_DIR.glob("*.sql")) == sorted(
-        p.name for p in duckdb_dir.glob("*.sql")
+    assert sorted(p.name for p in (V1_DIR / "athena").glob("*.sql")) == sorted(
+        p.name for p in (V1_DIR / "duckdb").glob("*.sql")
     )

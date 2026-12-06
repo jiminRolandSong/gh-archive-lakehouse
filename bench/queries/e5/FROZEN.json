@@ -1,0 +1,7 @@
+{
+  "frozen_at": "2026-12-06",
+  "note": "E5 bronze 쿼리 동결 (CLAUDE.md §5-1, ADR-031 결정 2). v1 Q4와 같은 질문을 bronze_events의 JSON으로 답한다. 고치려면 새 쿼리 세트와 ADR. 해시 = 줄바꿈을 LF로 맞춘 파일 내용의 SHA-256. 확인: tests/test_queries_frozen.py",
+  "files": {
+    "duckdb/q4_label_usage.sql": "9aacef9b3793593e749caeef1037fdb15723b0793dbf39e438157ab2e51adeeb"
+  }
+}

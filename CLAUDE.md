@@ -49,7 +49,7 @@ GH Archive ─(EventBridge 매시)→ Lambda ─→ S3 raw/year=/month=/day=/hou
 - 고정 기간은 **2026년 7월**: XS = 07-22 14시, S = 07-22, M = 07-20~26, L = 07-01~30 (ADR-016)
 - PostgreSQL은 서버 크기 기준 설정 한 벌로 측정한다 (`shared_buffers` 4GB, `work_mem` 256MB 등, 쿼리별 조정 없음, 실제 값을 결과에 기록). 재현성 임계값은 로컬 엔진 5% / Athena 15%, 짧은 쿼리는 차이 0.05초 / 0.5초 이하면 통과 (ADR-028). PG 주 결과는 ADR-028 설정, 6단계에서 기본값도 Q1~Q3 × 힙·인덱스로 함께 잰다 (ADR-030)
 - 벤치마크는 규모별 고정 테이블을 읽는다: Glue DB `gh_archive_bench_<레이아웃>_<규모>` 안의 `silver_events`·`silver_pr_labels` (silver에서 CTAS로 복사, 만든 뒤 변경 금지). SQL은 테이블 이름만 쓰고 실행기가 DB(Athena)·뷰(DuckDB)·스키마(PG)를 고른다. 실행기 파일은 `<엔진>_engine.py` (ADR-029)
-- 5단계 변형 테이블(ADR-031): `silver_nopart`(E1, 파티션 없음)·`silver_hourly`(E2, 1시간씩 INSERT)는 `silver_day`에서, `bronze_day`(E5)는 운영 bronze에서 만든다. 실험이 읽는 테이블만 담는다. E5 bronze 쿼리는 `bench/queries/e5/`(동결, silver Q4와 해시가 같아야 유효). DuckDB 읽은 파일 수·바이트는 측정과 따로 1회 기록
+- 5단계 변형 테이블(ADR-031): `silver_nopart`(E1, 파티션 없음)·`silver_hourly`(E2, 1시간씩 INSERT)는 `silver_day`에서, `bronze_day`(E5)는 운영 bronze에서 만든다. 실험이 읽는 테이블만 담는다. E5 bronze 쿼리는 `bench/queries/e5/duckdb/q4_label_usage.sql`(동결, 쿼리 이름은 v1과 같고 silver Q4와 해시가 같아야 유효). 레이아웃별 테이블·쿼리 세트·쿼리는 `bench/engines/common.py`의 `LAYOUTS`. DuckDB 읽은 파일 수·바이트는 측정과 따로 1회 기록
 - Q4는 라벨별 "라벨이 붙은 PR 수"(`count(distinct repo_id, pr_number)`) 일별 Top 20 (ADR-016)
 - Q1 순위는 7일 이동 고유 기여자 합(`rolling_7d_contributors`). Q2는 첫 활동 날 코호트, Q3는 전날 비교 (벤치마크 쿼리만, gold 마트는 월 코호트·7일 전 비교 그대로). 벤치마크 쿼리 결과는 정수·날짜·문자열 칸만, ORDER BY 없음 (ADR-021)
 - 개발·기능 확인은 노트북(XS·S), `bench/results/`에 남기는 정식 측정은 EC2 m7i.xlarge On-Demand(us-east-1)에서만 한다 (ADR-017)
@@ -69,6 +69,7 @@ streamlit_app.py   대시보드. S3 exports/ JSON만 읽음 (ADR-026, 기능 추
 insights/          Claude 인사이트 생성 (기존 유지)
 bench/
   queries/v1/      동결된 벤치마크 SQL 7개(Q7은 q7a·q7b). 엔진별 방언은 queries/v1/<engine>/. 파일 해시는 FROZEN.json (tests/test_queries_frozen.py)
+  queries/e5/      실험 E5의 bronze Q4 (DuckDB만, 동결, ADR-031)
   engines/         엔진별 실행기. 파일 하나 = 엔진 하나 (duckdb_engine.py, athena_engine.py, postgres_engine.py, snowflake_native.py)
                    예외: common.py = 엔진과 상관없는 공용 함수 (결과 해시, 순서 섞기, 중앙값 요약, git 정보, 결과 추가)
   layouts/         벤치마크 테이블 생성 SQL. 레이아웃마다 폴더 하나 (silver_day = 규모별 고정 테이블, 5단계 변형 테이블)
@@ -152,6 +153,7 @@ make dbt-build SCALE=XS
 make fetch LAYOUT=silver_day SCALE=s   # 고정 테이블 로컬 사본 받기 (노트북은 XS·S만, M은 EC2에서)
 make bench ENGINE=duckdb LAYOUT=silver_day SCALE=M   # EC2 정식 측정은 ARGS=--official. 노트북 결과는 data/bench_dev_results/
 make bench ENGINE=athena LAYOUT=silver_day SCALE=s ARGS=--allow-cloud   # Athena는 비용 발생, --allow-cloud 필수
+make fetch LAYOUT=bronze_day SCALE=s && make bench ENGINE=duckdb LAYOUT=bronze_day SCALE=s   # 5단계 변형 테이블도 같은 방법 (silver_nopart·silver_hourly·bronze_day, ADR-031)
 python bench/check_consistency.py data/bench_dev_results   # 엔진 간 결과 해시 비교 (정식: bench/results --write bench/results)
 python bench/pg_load.py --layout silver_day --scale s --pg-layout heap   # PG 적재 (index도 따로). 접속은 PGHOST·PGUSER·PGPASSWORD·PGDATABASE 환경 변수
 make bench ENGINE=postgres LAYOUT=silver_day SCALE=s ARGS="--pg-layout heap"   # 1차 정식은 M × Q1~Q3: --queries q1_trending_repos q2_contributor_retention q3_language_trends

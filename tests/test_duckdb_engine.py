@@ -5,9 +5,8 @@
 """
 
 import pytest
+from common import LAYOUTS, query_path
 from duckdb_engine import (
-    QUERIES,
-    QUERY_DIR,
     current_snapshot_id,
     iceberg_version,
     query_cost_usd,
@@ -32,5 +31,8 @@ def test_cost_is_seconds_times_hourly_rate():
     assert query_cost_usd(1.8, 0.2016) == pytest.approx(0.0001008)
 
 
-def test_every_query_has_a_sql_file():
-    assert sorted(p.stem for p in QUERY_DIR.glob("*.sql")) == sorted(QUERIES)
+def test_every_layout_query_has_a_duckdb_sql_file():
+    # 레이아웃마다 재는 쿼리(common.LAYOUTS)의 SQL이 쿼리 세트 폴더에 있어야 한다 (ADR-031)
+    for layout, spec in LAYOUTS.items():
+        for query in spec["queries"]:
+            assert query_path(layout, "duckdb", query).exists(), (layout, query)

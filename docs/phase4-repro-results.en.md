@@ -2,9 +2,16 @@
 
 [한국어](phase4-repro-results.md) · English
 
+## Summary
+
+- Measuring the same settings twice on EC2, **38 of 44 cells passed the reproducibility check** (5% for local engines, 15% for Athena). All 6 failures were cells with only 3 cold runs or short queries of 3 s or less.
+- All engines returned the same results for every query. Q1–Q3 also matched the earlier Snowflake baseline.
+- In PostgreSQL, the server-sized settings (`work_mem` 256 MB) did not make Q1 faster: the planner chose a serial sort instead of a parallel one. With indexes, it chose a full B-tree walk and the cold run was about 6× slower.
+- As a result, cold runs were raised to 5, and phase 6 also measured PostgreSQL's default settings.
+
 A record and interpretation of measuring the M scale twice with the same settings on the benchmark EC2 (m7i.xlarge, gp3 50 GB baseline performance, us-east-1).
 The source data is the 2026-12-05 files in `bench/results/`. The numbers in this document come from the check and result files below;
-the official phase 6 tables and charts are regenerated from result files by `bench/report/` (CLAUDE.md §5-8).
+the official phase 6 tables and charts are regenerated from result files by `bench/report/`.
 This is a translation of the Korean original; if the two differ, the Korean version is the source.
 
 ## What was run
@@ -79,3 +86,8 @@ Keep the results as they are, raise cold repetitions to 5, and re-check in the f
 2. **Phase 6 PG settings:** keep the ADR-028 settings (fixed in advance, with this finding treated as root-cause analysis),
    switch to the defaults, or measure both. ADR-028 decided "don't re-pick settings after seeing results", so any change needs its reason recorded in an ADR.
 3. Whether to **investigate why DuckDB cold runs split into two clusters**.
+
+## Related rules and decisions
+
+- Repository rules: [CLAUDE.md](../CLAUDE.md) §5-8 (numbers are never copied by hand; tables and charts are generated from result files). CLAUDE.md is in Korean.
+- Decisions: [ADR-028](adr/028-phase4-pg-settings-and-reproducibility.en.md), [ADR-030](adr/030-reproducibility-and-pg-settings-revisited.en.md)

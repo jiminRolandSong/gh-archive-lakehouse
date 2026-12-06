@@ -2,8 +2,16 @@
 
 [한국어](phase5-layout-results.md) · English
 
-Results of measuring the same engine while changing only how the Iceberg table is stored, and an explanation of **why** the differences appear (CLAUDE.md §1, §5-9, ADR-013, ADR-031).
-The official tables and charts are generated from result files by `bench/report/output/phase5_layout.md` (CLAUDE.md §5-8; the report itself is in Korean).
+## Summary
+
+- **Removing partitions kept Athena's time the same but made bytes scanned (= cost) about 10×** (one-day query on M, 26.6 MB → 262.6 MB).
+- **Reading 2 columns cut Athena's scan to exactly those 2 columns' compressed size** (S 116.6 MB → 13.9 MB). Time dropped less (to 1/3–1/5) because of a fixed cost per query.
+- **A daily file with the whole day in one row group was slower than 24 hourly files** (S, DuckDB Q2 0.44 s → 0.26 s). The cause was not the file count: in that one row group some columns lost dictionary encoding and grew, and there was only one unit of parallel work.
+- **Parsing bronze JSON every time made Q4 45–280× slower.**
+- Caveat: 48 of 100 cells were unstable in the reproducibility check. Conclusions come only from stable cells and direction-confirmed cells (see "Reproducibility").
+
+Results of measuring the same engine while changing only how the Iceberg table is stored, and an explanation of **why** the differences appear.
+The official tables and charts are generated from result files by `bench/report/output/phase5_layout.md` (the report itself is in Korean).
 The numbers in this document are taken from that report and from the result and evidence files named below.
 This is a translation of the Korean original; if the two differ, the Korean version is the source.
 
@@ -172,3 +180,8 @@ Evidence: `explain_duckdb_bronze_day_*` (scanned columns `created_at`, `repo`, `
 - The variant tables come from one writer configuration (Parquet written by Athena). With a different writer (row group size, dictionary limit), E1 and E2 could turn out differently.
 - DuckDB results come from one EC2 instance (4 vCPU, gp3 125 MB/s). With a faster disk or more cores, the sizes in E1 and E2 would change.
 - E3 (sorting) and the L scale are in the second round and were not measured (ADR-015). Fact 2 (rows not in time order) is the problem E3 addresses.
+
+## Related rules and decisions
+
+- Repository rules: [CLAUDE.md](../CLAUDE.md) §1 (the goal is to explain causes), §5-8 (tables and charts are generated from result files), §5-9 (layout experiments fix the engine). CLAUDE.md is in Korean.
+- Decisions: [ADR-013](adr/013-experiment-scope.en.md), [ADR-031](adr/031-phase5-layout-experiments.en.md), [ADR-032](adr/032-direction-only-conclusions.en.md)

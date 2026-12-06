@@ -2,9 +2,17 @@
 
 한국어 · [English](phase6-engine-results.en.md)
 
-테이블(`silver_day`)을 고정하고 엔진만 바꿔 잰 결과다 (CLAUDE.md §5-9, ADR-008·011·028·030).
+## 요약
+
+- **DuckDB(EC2 로컬 사본)가 32칸 모두에서 가장 빨랐다** (28칸은 방향 확정). 작은 쿼리에서는 Athena의 쿼리당 1\~1.5초 고정 비용 때문에 차이가 크고 (Q4 128배), 795MB 전체를 읽는 쿼리에서는 1.7배로 좁혀졌다.
+- **PostgreSQL은 Q1\~Q3에서 DuckDB보다 10\~60배 느렸다.** 행 저장이라 같은 데이터가 힙 3.28GB로, Parquet 795MB의 약 4배다.
+- **PostgreSQL에서 인덱스는 Q1을 6배 느리게 했고, `work_mem`을 올리자 병렬 계획이 사라져 웜이 느려졌다** (실행 계획 근거).
+- S3에서 바로 읽으면 큰 스캔은 24\~40%, 작은 쿼리는 최대 97%가 네트워크 몫이었다.
+- 조건: 일주일(795MB)까지, 측정 서버 메모리 안에 들어가는 규모의 결과다.
+
+테이블(`silver_day`)을 고정하고 엔진만 바꿔 잰 결과다.
 엔진마다 실행 위치와 과금 방식이 달라서 이것은 통제 실험이 아니라 **조건을 함께 적은 맥락 비교**다 (설계 §0).
-공식 표·그래프는 `bench/report/output/phase6_engines.md`가 결과 파일에서 만든다 (CLAUDE.md §5-8).
+공식 표·그래프는 `bench/report/output/phase6_engines.md`가 결과 파일에서 만든다.
 
 ## 실행한 것
 5단계와 같은 EC2 세션(2026-12-06)에서 쟀다. 회차·run_id·판정 파일과 진단용 3회차를 다룬 방식은 `docs/phase5-layout-results.md` "실행한 것"과 같다.
@@ -133,3 +141,8 @@ L 규모(한 달)와 E3(정렬)는 2차 범위라 재지 않았다. 규모가 �
 - Snowflake 기준값은 2026-11-28 노트북 클라이언트로 잰 이전 구조이고 다시 잴 수 없다 (ADR-027).
 - PG 기본값과 DuckDB S3 직접 읽기는 한 번씩만 잰 참고값이다.
 - 재현성 판정 48/100 실패로 불안정 칸이 많다. 결론은 표시 없는 칸, 방향 확정 칸(ADR-032, 방향만), 실행 계획으로만 냈다.
+
+## 관련 규칙과 결정
+
+- 저장소 규칙: [CLAUDE.md](../CLAUDE.md) §5-8 (표·그래프는 결과 파일에서 생성), §5-9 (엔진 비교는 테이블을 고정)
+- 결정: [ADR-008](adr/008-engine-scope.md), [ADR-011](adr/011-data-location.md), [ADR-028](adr/028-phase4-pg-settings-and-reproducibility.md), [ADR-030](adr/030-reproducibility-and-pg-settings-revisited.md), [ADR-032](adr/032-direction-only-conclusions.md)

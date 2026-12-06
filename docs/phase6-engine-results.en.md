@@ -2,9 +2,17 @@
 
 [한국어](phase6-engine-results.md) · English
 
-Results of keeping the table (`silver_day`) fixed and changing only the engine (CLAUDE.md §5-9, ADR-008, 011, 028, 030).
+## Summary
+
+- **DuckDB (EC2 local copy) was fastest in all 32 cells** (28 direction confirmed). On small queries Athena's fixed cost of 1–1.5 s per query makes the gap large (Q4 128×); on the full 795 MB scan it narrows to 1.7×.
+- **PostgreSQL was 10–60× slower than DuckDB on Q1–Q3.** As row storage, the same data is a 3.28 GB heap, about 4× the 795 MB of Parquet.
+- **In PostgreSQL an index made Q1 6× slower, and raising `work_mem` removed the parallel plan and made warm runs slower** (based on execution plans).
+- Reading directly from S3, the network took 24–40% of large scans and up to 97% of small queries.
+- Condition: results are for up to one week (795 MB), a size that fits in the test server's memory.
+
+Results of keeping the table (`silver_day`) fixed and changing only the engine.
 Each engine runs in a different place and is billed differently, so this is not a controlled experiment but a **context comparison with the conditions written down** (design §0).
-The official tables and charts are generated from result files by `bench/report/output/phase6_engines.md` (CLAUDE.md §5-8; the report itself is in Korean).
+The official tables and charts are generated from result files by `bench/report/output/phase6_engines.md` (the report itself is in Korean).
 This is a translation of the Korean original; if the two differ, the Korean version is the source.
 
 ## What was run
@@ -134,3 +142,8 @@ The L scale (one month) and E3 (sorting) are in the second round and were not me
 - The Snowflake baseline is the previous architecture, measured on 2026-11-28 from a laptop client, and can't be re-measured (ADR-027).
 - PG default settings and DuckDB direct S3 reads are reference values measured once.
 - With 48/100 failing the reproducibility check, many cells are unstable. Conclusions were drawn only from unmarked cells, direction-confirmed cells (ADR-032, direction only), and execution plans.
+
+## Related rules and decisions
+
+- Repository rules: [CLAUDE.md](../CLAUDE.md) §5-8 (tables and charts are generated from result files), §5-9 (the engine comparison fixes the table). CLAUDE.md is in Korean.
+- Decisions: [ADR-008](adr/008-engine-scope.en.md), [ADR-011](adr/011-data-location.en.md), [ADR-028](adr/028-phase4-pg-settings-and-reproducibility.en.md), [ADR-030](adr/030-reproducibility-and-pg-settings-revisited.en.md), [ADR-032](adr/032-direction-only-conclusions.en.md)

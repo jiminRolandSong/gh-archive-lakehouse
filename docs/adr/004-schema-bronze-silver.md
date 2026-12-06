@@ -1,5 +1,7 @@
 # ADR-004: 테이블 계층 = bronze + silver (+ 기존 마트는 gold)
 
+한국어 · [English](004-schema-bronze-silver.en.md)
+
 - 상태: 승인 (2026-11-16)
 - 해결한 질문: Q2-1, Q2-2, Q2-3
 

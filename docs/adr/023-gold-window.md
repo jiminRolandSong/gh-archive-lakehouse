@@ -1,5 +1,7 @@
 # ADR-023: gold 마트 = 최근 90일, v1 마트를 Athena로 옮기는 규칙
 
+한국어 · [English](023-gold-window.en.md)
+
 - 상태: 승인 (2026-11-28)
 - 관련: ADR-004 (계층), ADR-016 (Q4·label_usage 정의), ADR-021 (Q1 순위), ADR-022 (증분)
 - 구현: phase 3 PR 4 (`models/intermediate/`, `models/marts/`)

@@ -1,5 +1,7 @@
 # ADR-002: 수집 트리거 = EventBridge → Lambda (Airflow에서 분리)
 
+한국어 · [English](002-ingestion-eventbridge.en.md)
+
 - 상태: 승인 (2026-11-16)
 
 ## 배경

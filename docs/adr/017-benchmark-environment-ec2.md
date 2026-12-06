@@ -1,5 +1,7 @@
 # ADR-017: 개발은 노트북, 정식 측정은 EC2 (측정할 때만 생성)
 
+한국어 · [English](017-benchmark-environment-ec2.en.md)
+
 - 상태: 승인 (2026-11-22)
 - 대체: ADR-011의 "DuckDB·PG는 노트북 로컬 사본", ADR-012의 "노트북 실행 시간을 EC2 요금으로 환산"
 - 근거 자료: `docs/spike/phase1-results.md` §2-3, §2-4

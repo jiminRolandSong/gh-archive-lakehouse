@@ -1,5 +1,7 @@
 # ADR-019: 업그레이드는 새 저장소 `gh-archive-lakehouse`에서 한다
 
+한국어 · [English](019-new-repository.en.md)
+
 - 상태: 승인 (2026-11-22)
 - 관련: 설계 §3 "현재 구조에서 바뀌는 부분", ADR-008·015 (Snowflake 제거와 기준값)
 

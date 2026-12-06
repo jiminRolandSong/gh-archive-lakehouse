@@ -1,5 +1,7 @@
 # ADR-030: 재현성 결과 처리, PostgreSQL 설정 보완, 콜드 5회 (4단계 마무리)
 
+한국어 · [English](030-reproducibility-and-pg-settings-revisited.en.md)
+
 - 상태: 승인 (2026-12-05)
 - 보완하는 ADR: ADR-028 (결정 1 PG 설정, 결정 2 재현성 임계값), ADR-010·CLAUDE.md §5-5 (콜드 횟수)
 - 근거 자료: `docs/phase4-repro-results.md`, `bench/results/repro_20261205T055711Z.jsonl`, `bench/results/explain_pg_q1_*_20261205T*.txt`

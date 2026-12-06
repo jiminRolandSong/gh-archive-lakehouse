@@ -1,5 +1,7 @@
 # ADR-018: 1단계 AWS 스파이크는 임시 Terraform으로 한다
 
+한국어 · [English](018-spike-terraform.en.md)
+
 - 상태: 승인 (2026-11-22)
 - 관련: CLAUDE.md §6 ("클라우드 리소스는 Terraform으로만"), 설계 §7 #1~3·6·7·10·11·12, ADR-017
 

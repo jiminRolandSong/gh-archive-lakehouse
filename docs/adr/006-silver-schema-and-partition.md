@@ -1,5 +1,7 @@
 # ADR-006: silver 스키마, PR 라벨 테이블, 파티션 키
 
+한국어 · [English](006-silver-schema-and-partition.en.md)
+
 - 상태: 승인 (2026-11-16)
 - ADR-004(계층)와 ADR-005(쿼리 출처)를 구체화한다.
 

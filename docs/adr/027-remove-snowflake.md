@@ -1,5 +1,7 @@
 # ADR-027: Snowflake 제거 (3단계 7번)
 
+한국어 · [English](027-remove-snowflake.en.md)
+
 - 상태: 승인 (2026-11-29)
 - 관련: ADR-008·015 (Snowflake는 기준값 측정까지만), ADR-019 (새 저장소), ADR-020 (v1 Lambda를 가져오지 않음), ADR-024~026
 - 절차: `docs/runbooks/remove-snowflake.md`

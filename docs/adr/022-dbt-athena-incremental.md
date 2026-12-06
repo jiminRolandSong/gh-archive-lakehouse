@@ -1,5 +1,7 @@
 # ADR-022: dbt-athena 증분 구현 (날짜 범위 교체), raw 외부 테이블, silver_pr_labels 파티션
 
+한국어 · [English](022-dbt-athena-incremental.en.md)
+
 - 상태: 승인 (2026-11-28)
 - 구체화하는 ADR: ADR-007 §2 (증분 = 하루 파티션 교체, 구현 방법은 3단계에서 확인), ADR-004 (계층), ADR-006 (스키마, silver_pr_labels 파티션 미정)
 - 구현: phase 3 PR 3 (`macros/run_days.sql`, `models/bronze/`, `models/silver/`, `infra/terraform/main/raw_table.tf`)

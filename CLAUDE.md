@@ -84,7 +84,8 @@ bench/
   inspect_files.py 로컬 사본의 파일·행 그룹(created_at 범위)·칸별 크기 기록 → files_*.jsonl (쿼리 실행 없음, 시간 칸 없음, ADR-031 결정 3). SQL은 inspect/
   pg_load.py       로컬 사본을 PostgreSQL 스키마 <레이아웃>_<규모>_<heap|index>에 적재, 적재·인덱스 시간과 크기 기록
   results/         측정 결과 JSONL (추가만, 수정·삭제 금지)
-  report/          결과 → 표/그래프. layout_report.py(5단계, 계산은 layout_calc.py) → report/output/phase5_layout.md·phase5_<실험>.png
+  report/          결과 → 표/그래프. layout_report.py(5단계, 계산은 layout_calc.py) → report/output/phase5_layout.md·phase5_<실험>.png,
+                   engine_report.py(6단계, 계산은 engine_calc.py) → report/output/phase6_engines.md·phase6_<규모>.png
   CACHES.md        엔진별 캐시와 콜드 상태 만드는 방법 (실제 확인한 내용만)
 infra/terraform/   AWS 리소스 (측정용 EC2 모듈 포함)
   bootstrap/       Terraform state 버킷 (로컬 state, 한 번만 apply, ADR-020)
@@ -165,7 +166,7 @@ python bench/insert_hourly.py --scale s --allow-cloud   # E2 silver_hourly 채�
 python bench/inspect_files.py --layout silver_hourly --scale s --write   # 파일·행 그룹 구조 기록 (사본을 먼저 fetch)
 python bench/engines/duckdb_profile.py --layout silver_nopart --scale s --write   # 쿼리가 실제로 읽은 파일·행 (프로파일 1회)
 python bench/engines/duckdb_engine.py --layout silver_day --scale xs --data-location s3 --allow-cloud   # S3 직접 읽기 (ADR-011 로컬 vs S3, 결과 duckdb_s3_*)
-make report   # = python bench/report/layout_report.py [--since <run_id>]. 결과 파일에서 5단계 표·그래프를 다시 만든다
+make report   # = layout_report.py + engine_report.py [--since <run_id>]. 결과 파일에서 5·6단계 표·그래프를 다시 만든다
 make lint test
 pip install -r requirements-dev.txt && ruff check . && ruff format --check . && pytest   # CI의 python 작업과 같음 (v1 파일 6개는 pyproject.toml에서 제외)
 python ingestion/check_hour_sizes.py 2026-07   # 한 달치 시간별 파일 크기·누락 확인 (다운로드 없음)

@@ -66,7 +66,7 @@ def test_total_column_sizes_sums_files_and_sorts():
                 "column_name": "a",
                 "compressed_bytes": 1,
                 "uncompressed_bytes": 2,
-                "encodings": "RLE",
+                "encodings": "RLE, PLAIN",
             },
             {
                 "column_name": "b",
@@ -80,7 +80,7 @@ def test_total_column_sizes_sums_files_and_sorts():
                 "column_name": "a",
                 "compressed_bytes": 10,
                 "uncompressed_bytes": 20,
-                "encodings": "PLAIN",
+                "encodings": "PLAIN, RLE / BIT_PACKED",
             },
         ],
     ]
@@ -88,4 +88,5 @@ def test_total_column_sizes_sums_files_and_sorts():
     assert [t["column_name"] for t in totals] == ["a", "b"]
     assert totals[0]["compressed_bytes"] == 11
     assert totals[0]["uncompressed_bytes"] == 22
-    assert totals[0]["encodings"] == "PLAIN | RLE"
+    # 파일마다 순서만 다른 목록은 낱개로 합친다
+    assert totals[0]["encodings"] == "BIT_PACKED, PLAIN, RLE"

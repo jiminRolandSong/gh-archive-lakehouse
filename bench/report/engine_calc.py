@@ -5,7 +5,8 @@
   PG 힙·인덱스, ADR-028 설정·기본값, DuckDB 로컬·S3가 모두 같은 레이아웃(silver_day)이라 이름으로 나눈다.
 - 같은 (실행 이름, 규모)의 실행이 여러 개면 가장 최근 실행 (5단계 리포트와 같은 규칙).
 - 칸 계산·판정·무효/불안정 표시는 layout_calc의 함수를 그대로 쓴다.
-- 표 네 가지: 주 엔진 비교, Snowflake 기준값(이전 구조, 따로), PG 기본값 vs ADR-028 설정, DuckDB 로컬 vs S3.
+- 표 다섯 가지: 주 엔진 비교, Snowflake 기준값(이전 구조, 따로), PG 기본값 vs ADR-028 설정, DuckDB 로컬 vs S3,
+  손익분기(상시 EC2 vs Athena, 가정은 bench/config/breakeven.toml).
 """
 
 from layout_calc import cell, compare, latest_by, run_label
@@ -188,3 +189,49 @@ def pg_load_summary(records: list[dict]) -> list[dict]:
     keyed = [{**r, "_what": r.get("index") or r["table"]} for r in records]
     latest = latest_by(keyed, ("scale", "pg_layout", "step", "_what"), "measured_at")
     return [latest[key] for key in sorted(latest)]
+
+
+def ec2_fixed_hourly(assumptions: dict) -> float:
+    """EC2를 계속 켜 둘 때 시간당 고정 비용: 인스턴스 + gp3 디스크 (bench/config/breakeven.toml)."""
+    disk = (
+        assumptions["ebs_gb"]
+        * assumptions["ebs_gb_month_usd"]
+        / assumptions["hours_per_month"]
+    )
+    return assumptions["ec2_hourly_usd"] + disk
+
+
+def breakeven_table(lines: list[dict], assumptions: dict) -> list[dict]:
+    """웜 칸마다: 한 시간에 쿼리를 몇 개 넘게 돌리면 상시 EC2(DuckDB·PG)가 Athena보다 싸지나.
+
+    - 손익분기 = EC2 시간당 고정 비용 / Athena 쿼리당 비용 (Athena 비용은 스캔 바이트로 정해져 콜드·웜이 같다)
+    - 처리 한도 = 3600 / 그 엔진의 웜 중앙값 (쿼리를 한 번에 하나씩 돌릴 때. 동시 실행은 재지 않았다)
+    - 처리 한도가 손익분기보다 작으면 그 쿼리만 돌려서는 EC2 한 대로 손익분기에 닿지 못한다
+    """
+    hourly = ec2_fixed_hourly(assumptions)
+    out = []
+    for line in lines:
+        if line["mode"] != "warm":
+            continue
+        athena = line["cells"].get("athena/silver_day")
+        if not athena:
+            continue
+        for name in MAIN_RUNS:
+            local = line["cells"].get(name)
+            if name == "athena/silver_day" or not local:
+                continue
+            breakeven = hourly / athena["cost_usd"]
+            capacity = 3600 / local["median"]
+            out.append(
+                {
+                    "scale": line["scale"],
+                    "query": line["query"],
+                    "run": name,
+                    "athena_cost_usd": athena["cost_usd"],
+                    "breakeven_per_hour": breakeven,
+                    "capacity_per_hour": capacity,
+                    "reachable": capacity >= breakeven,
+                    "marks": sorted(set(athena["marks"] + local["marks"])),
+                }
+            )
+    return out

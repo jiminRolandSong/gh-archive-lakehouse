@@ -1,10 +1,11 @@
 # 5단계 레이아웃 실험 결과
 
-> 자동 생성 (`bench/report/layout_report.py`, 2026-12-06 07:57 UTC, git `2bf953c`, until 20261206T061858Z). 손으로 고치지 않는다.
+> 자동 생성 (`bench/report/layout_report.py`, 2026-12-06 08:12 UTC, git `63c4e10`, until 20261206T061858Z). 손으로 고치지 않는다.
 
 - 정식 측정(EC2)만, (엔진, 레이아웃, 규모)마다 가장 최근 실행. 대표값 = 중앙값.
 - 판정: 두 중앙값 차이가 재현성 임계값(DuckDB 5% 또는 0.05초, Athena 15% 또는 0.5초) 안이면 **차이 없음** (ADR-030).
 - 표시: **무효** = 정합성 판정 mismatch·unstable, **불안정** = 재현성 판정 실패. 표시된 칸으로는 결론을 내지 않는다.
+- 예외: **방향 확정** = 불안정 칸이지만 모든 회차에서 비율이 1.3배 이상(또는 1/1.3 이하)으로 같은 쪽. 어느 쪽이 빠른지만 결론으로 쓰고, 크기는 회차별 범위로만 적는다 (ADR-032).
 
 사용한 실행: athena/silver_day/M `20261206T040710Z`, athena/silver_day/S `20261206T040231Z`, athena/silver_nopart/M `20261206T041258Z`, athena/silver_nopart/S `20261206T040641Z`, duckdb/bronze_day/M `20261206T040038Z`, duckdb/bronze_day/S `20261206T035502Z`, duckdb/silver_day/M `20261206T035523Z`, duckdb/silver_day/S `20261206T035222Z`, duckdb/silver_hourly/M `20261206T035859Z`, duckdb/silver_hourly/S `20261206T035424Z`, duckdb/silver_nopart/M `20261206T035839Z`, duckdb/silver_nopart/S `20261206T035410Z`, postgres/silver_day/M `20261206T051918Z`
 
@@ -14,7 +15,7 @@
 |---|---|---|---|---|---|---|---|---|---|---|
 | duckdb | S | cold | `silver_day` q5_one_day | `silver_nopart` q5_one_day | 0.613 (0.602~0.622) | 0.604 (0.599~0.610) | 0.99× | 차이 없음 | 불안정 |  |
 | duckdb | S | warm | `silver_day` q5_one_day | `silver_nopart` q5_one_day | 0.432 (0.430~0.442) | 0.438 (0.434~0.485) | 1.01× | 차이 없음 | 불안정 |  |
-| duckdb | M | cold | `silver_day` q5_one_day | `silver_nopart` q5_one_day | 0.608 (0.607~0.637) | 1.964 (1.433~2.000) | 3.23× | 변형이 느림 | 불안정 |  |
+| duckdb | M | cold | `silver_day` q5_one_day | `silver_nopart` q5_one_day | 0.608 (0.607~0.637) | 1.964 (1.433~2.000) | 3.23× | 변형이 느림 | 불안정, 방향 확정 3.11~3.31× |  |
 | duckdb | M | warm | `silver_day` q5_one_day | `silver_nopart` q5_one_day | 0.436 (0.430~0.438) | 0.614 (0.573~0.628) | 1.41× | 변형이 느림 | 불안정 |  |
 | athena | S | cold | `silver_day` q5_one_day | `silver_nopart` q5_one_day | 2.584 (1.912~3.647) | 2.813 (2.575~3.271) | 1.09× | 차이 없음 | 불안정 | 26.6 → 33.0 |
 | athena | S | warm | `silver_day` q5_one_day | `silver_nopart` q5_one_day | 2.354 (1.905~3.020) | 2.158 (1.942~2.829) | 0.92× | 차이 없음 | 불안정 | 26.6 → 33.0 |
@@ -27,12 +28,12 @@
 
 | 엔진 | 규모 | 모드 | 기준 | 변형 | 기준 초 (최소~최대) | 변형 초 (최소~최대) | 변형/기준 | 판정 | 표시 | 스캔 MB 기준→변형 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| duckdb | S | cold | `silver_day` q1_trending_repos | `silver_hourly` q1_trending_repos | 0.985 (0.977~0.991) | 0.568 (0.559~0.578) | 0.58× | 변형이 빠름 | 불안정 |  |
-| duckdb | S | warm | `silver_day` q1_trending_repos | `silver_hourly` q1_trending_repos | 0.794 (0.787~0.839) | 0.462 (0.460~0.466) | 0.58× | 변형이 빠름 | 불안정 |  |
+| duckdb | S | cold | `silver_day` q1_trending_repos | `silver_hourly` q1_trending_repos | 0.985 (0.977~0.991) | 0.568 (0.559~0.578) | 0.58× | 변형이 빠름 | 불안정, 방향 확정 0.58~0.58× |  |
+| duckdb | S | warm | `silver_day` q1_trending_repos | `silver_hourly` q1_trending_repos | 0.794 (0.787~0.839) | 0.462 (0.460~0.466) | 0.58× | 변형이 빠름 | 불안정, 방향 확정 0.58~0.59× |  |
 | duckdb | S | cold | `silver_day` q2_contributor_retention | `silver_hourly` q2_contributor_retention | 0.444 (0.443~0.451) | 0.259 (0.257~0.259) | 0.58× | 변형이 빠름 |  |  |
 | duckdb | S | warm | `silver_day` q2_contributor_retention | `silver_hourly` q2_contributor_retention | 0.298 (0.296~0.299) | 0.165 (0.164~0.166) | 0.55× | 변형이 빠름 |  |  |
-| duckdb | S | cold | `silver_day` q3_language_trends | `silver_hourly` q3_language_trends | 1.200 (1.187~1.210) | 0.467 (0.465~0.474) | 0.39× | 변형이 빠름 | 불안정 |  |
-| duckdb | S | warm | `silver_day` q3_language_trends | `silver_hourly` q3_language_trends | 0.919 (0.917~0.928) | 0.367 (0.364~0.372) | 0.40× | 변형이 빠름 | 불안정 |  |
+| duckdb | S | cold | `silver_day` q3_language_trends | `silver_hourly` q3_language_trends | 1.200 (1.187~1.210) | 0.467 (0.465~0.474) | 0.39× | 변형이 빠름 | 불안정, 방향 확정 0.39~0.40× |  |
+| duckdb | S | warm | `silver_day` q3_language_trends | `silver_hourly` q3_language_trends | 0.919 (0.917~0.928) | 0.367 (0.364~0.372) | 0.40× | 변형이 빠름 | 불안정, 방향 확정 0.39~0.40× |  |
 | duckdb | M | cold | `silver_day` q1_trending_repos | `silver_hourly` q1_trending_repos | 3.337 (3.299~3.387) | 3.353 (3.288~3.367) | 1.00× | 차이 없음 | 불안정 |  |
 | duckdb | M | warm | `silver_day` q1_trending_repos | `silver_hourly` q1_trending_repos | 3.050 (3.038~3.182) | 2.969 (2.962~2.977) | 0.97× | 차이 없음 | 불안정 |  |
 | duckdb | M | cold | `silver_day` q2_contributor_retention | `silver_hourly` q2_contributor_retention | 1.235 (1.213~1.429) | 1.268 (1.220~1.278) | 1.03× | 차이 없음 | 불안정 |  |
@@ -46,14 +47,14 @@
 
 | 엔진 | 규모 | 모드 | 기준 | 변형 | 기준 초 (최소~최대) | 변형 초 (최소~최대) | 변형/기준 | 판정 | 표시 | 스캔 MB 기준→변형 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| duckdb | S | cold | `silver_day` q7a_all_columns | `silver_day` q7b_two_columns | 1.143 (1.138~1.148) | 0.123 (0.123~0.124) | 0.11× | 변형이 빠름 | 불안정 |  |
-| duckdb | S | warm | `silver_day` q7a_all_columns | `silver_day` q7b_two_columns | 0.667 (0.664~0.716) | 0.057 (0.057~0.072) | 0.09× | 변형이 빠름 | 불안정 |  |
-| duckdb | M | cold | `silver_day` q7a_all_columns | `silver_day` q7b_two_columns | 5.558 (5.429~5.582) | 0.697 (0.235~0.726) | 0.13× | 변형이 빠름 | 불안정 |  |
-| duckdb | M | warm | `silver_day` q7a_all_columns | `silver_day` q7b_two_columns | 1.920 (1.906~1.923) | 0.174 (0.173~0.175) | 0.09× | 변형이 빠름 | 불안정 |  |
+| duckdb | S | cold | `silver_day` q7a_all_columns | `silver_day` q7b_two_columns | 1.143 (1.138~1.148) | 0.123 (0.123~0.124) | 0.11× | 변형이 빠름 | 불안정, 방향 확정 0.11~0.11× |  |
+| duckdb | S | warm | `silver_day` q7a_all_columns | `silver_day` q7b_two_columns | 0.667 (0.664~0.716) | 0.057 (0.057~0.072) | 0.09× | 변형이 빠름 | 불안정, 방향 확정 0.09~0.09× |  |
+| duckdb | M | cold | `silver_day` q7a_all_columns | `silver_day` q7b_two_columns | 5.558 (5.429~5.582) | 0.697 (0.235~0.726) | 0.13× | 변형이 빠름 | 불안정, 방향 확정 0.05~0.13× |  |
+| duckdb | M | warm | `silver_day` q7a_all_columns | `silver_day` q7b_two_columns | 1.920 (1.906~1.923) | 0.174 (0.173~0.175) | 0.09× | 변형이 빠름 | 불안정, 방향 확정 0.09~0.09× |  |
 | athena | S | cold | `silver_day` q7a_all_columns | `silver_day` q7b_two_columns | 4.770 (4.102~5.426) | 1.498 (1.290~1.708) | 0.31× | 변형이 빠름 |  | 116.6 → 13.9 |
 | athena | S | warm | `silver_day` q7a_all_columns | `silver_day` q7b_two_columns | 4.111 (3.872~5.829) | 1.701 (1.479~3.659) | 0.41× | 변형이 빠름 |  | 116.6 → 13.9 |
 | athena | M | cold | `silver_day` q7a_all_columns | `silver_day` q7b_two_columns | 9.556 (8.908~10.002) | 1.697 (1.481~2.596) | 0.18× | 변형이 빠름 |  | 794.9 → 96.3 |
-| athena | M | warm | `silver_day` q7a_all_columns | `silver_day` q7b_two_columns | 8.726 (8.229~10.424) | 1.724 (1.491~2.351) | 0.20× | 변형이 빠름 | 불안정 | 794.9 → 96.3 |
+| athena | M | warm | `silver_day` q7a_all_columns | `silver_day` q7b_two_columns | 8.726 (8.229~10.424) | 1.724 (1.491~2.351) | 0.20× | 변형이 빠름 | 불안정, 방향 확정 0.20~0.31× | 794.9 → 96.3 |
 
 ![E4](phase5_E4.png)
 
@@ -62,9 +63,9 @@
 | 엔진 | 규모 | 모드 | 기준 | 변형 | 기준 초 (최소~최대) | 변형 초 (최소~최대) | 변형/기준 | 판정 | 표시 | 스캔 MB 기준→변형 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | duckdb | S | cold | `silver_day` q4_label_usage | `bronze_day` q4_label_usage | 0.058 (0.057~0.059) | 2.590 (1.975~2.619) | 44.66× | 변형이 느림 |  |  |
-| duckdb | S | warm | `silver_day` q4_label_usage | `bronze_day` q4_label_usage | 0.006 (0.005~0.006) | 0.463 (0.447~0.464) | 77.17× | 변형이 느림 | 불안정 |  |
+| duckdb | S | warm | `silver_day` q4_label_usage | `bronze_day` q4_label_usage | 0.006 (0.005~0.006) | 0.463 (0.447~0.464) | 77.17× | 변형이 느림 | 불안정, 방향 확정 74.33~86.17× |  |
 | duckdb | M | cold | `silver_day` q4_label_usage | `bronze_day` q4_label_usage | 0.064 (0.038~0.064) | 17.903 (17.475~17.921) | 279.73× | 변형이 느림 |  |  |
-| duckdb | M | warm | `silver_day` q4_label_usage | `bronze_day` q4_label_usage | 0.010 (0.010~0.010) | 2.761 (2.750~2.771) | 276.10× | 변형이 느림 | 불안정 |  |
+| duckdb | M | warm | `silver_day` q4_label_usage | `bronze_day` q4_label_usage | 0.010 (0.010~0.010) | 2.761 (2.750~2.771) | 276.10× | 변형이 느림 | 불안정, 방향 확정 276.10~285.09× |  |
 
 ![E5](phase5_E5.png)
 

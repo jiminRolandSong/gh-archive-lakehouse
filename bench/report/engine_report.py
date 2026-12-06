@@ -10,6 +10,7 @@ bench/results/의 결과 파일만 읽어 bench/report/output/에 쓴다. 손으
     python bench/report/engine_report.py                           # 칸마다 가장 최근 실행
     python bench/report/engine_report.py --since 20261210T000000Z   # 한 EC2 세션으로 좁히기 (Snowflake 기준값은 항상 포함)
     python bench/report/engine_report.py --until 20261210T060000Z   # 이 run_id 전까지만 (진단용 추가 회차 빼기)
+    python bench/report/engine_report.py --rounds r1.txt r2.txt r3.txt   # 회차 목록으로 "가장 빠름" 방향 확정 판정 (ADR-032)
 """
 
 import argparse
@@ -17,6 +18,7 @@ import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 
+from direction import add_engine_marks, engine_directions, read_round
 from engine_calc import (
     MAIN_RUNS,
     PG_PAIRS,
@@ -80,7 +82,10 @@ def main_section(lines: list[dict]) -> list[str]:
             out.append("|---" * (len(MAIN_RUNS) + 2) + "|")
             for line in picked:
                 cells = " | ".join(cell_text(line["cells"].get(n)) for n in MAIN_RUNS)
-                out.append(f"| {line['query']} | {cells} | `{line['fastest']}` |")
+                fastest = f"`{line['fastest']}`"
+                if line.get("fastest_note"):
+                    fastest += f" · {line['fastest_note']}"
+                out.append(f"| {line['query']} | {cells} | {fastest} |")
             out += ["", f"![{scale}](phase6_{scale}.png)" if mode == "warm" else "", ""]
     return out
 
@@ -246,6 +251,12 @@ def main() -> None:
         "--until",
         help="이 run_id 전까지의 정식 측정만 (그 run_id는 빠짐, 진단용 회차 제외)",
     )
+    parser.add_argument(
+        "--rounds",
+        type=Path,
+        nargs="+",
+        help="회차 목록 파일들 (한 줄에 결과 파일 하나). 주면 가장 빠른 실행의 방향 확정을 판정한다 (ADR-032)",
+    )
     parser.add_argument("--out", type=Path, default=OUTPUT_DIR)
     args = parser.parse_args()
 
@@ -260,6 +271,9 @@ def main() -> None:
     invalid = invalid_marks(read_jsonl(files("consistency_")))
     unstable = unstable_marks(read_jsonl(files("repro_")))
     lines = main_table(runs, invalid, unstable)
+    if args.rounds:
+        rounds = [read_round(path, REPO_ROOT) for path in args.rounds]
+        add_engine_marks(lines, engine_directions(rounds))
 
     git_sha = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True
@@ -274,6 +288,7 @@ def main() -> None:
         "- 테이블 고정(silver_day), 엔진만 바꿈 (CLAUDE.md §5-9). 실행 이름·규모마다 가장 최근 실행, 대표값 = 중앙값.",
         "- 판정: 차이가 재현성 임계값(로컬 5% 또는 0.05초, Athena 15% 또는 0.5초) 안이면 **차이 없음** (ADR-030).",
         "- 표시: **무효** = 정합성 mismatch·unstable, **불안정** = 재현성 판정 실패. 표시된 칸으로는 결론을 내지 않는다.",
+        '- 가장 빠름 칸의 **방향 확정** = 모든 회차에서 같은 실행이 가장 빨랐고 두 번째보다 1.3배 이상 빨랐다. 불안정 칸이 섞여 있어도 "가장 빠름"은 결론으로 쓴다 (ADR-032). 범위는 회차별 격차.',
         "",
     ]
     out += conditions_section(conditions(runs))

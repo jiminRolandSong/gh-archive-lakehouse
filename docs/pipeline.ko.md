@@ -42,6 +42,7 @@ dbt_build ──┬─ maintain_tables    VACUUM, 스냅샷 7일 보관
 - 작업은 사설 VPC에서 돕니다. NAT 인스턴스 1대로 Athena·Glue·Claude API에 나가고, S3는 무료 게이트웨이 엔드포인트로 갑니다 ([ADR-003](adr/003-transform-orchestration-mwaa-serverless.md)).
 - 실행이 실패하거나 26시간 동안 성공한 실행이 없으면 SNS 메일이 옵니다. CloudWatch 대시보드: `gh-archive`.
 - 코드 묶음: `orchestration/mwaa/build_bundle.py`로 만들어 손으로 올립니다. 배포 절차: [`orchestration/mwaa/README.md`](../orchestration/mwaa/README.md).
+- 런북: [매일 작업이 실패했을 때](runbooks/daily-job-failure.md) (2026-12-06 인사이트 실패 사례 포함), [잘못 쓴 데이터를 Iceberg 스냅샷으로 되돌리기](runbooks/iceberg-restore.md).
 
 ## 인프라
 

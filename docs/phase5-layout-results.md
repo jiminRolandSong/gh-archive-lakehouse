@@ -1,5 +1,7 @@
 # 5단계 레이아웃 실험 결과와 원인 분석 (2026-12-06)
 
+한국어 · [English](phase5-layout-results.en.md)
+
 엔진을 고정하고 Iceberg 테이블의 저장 방식만 바꿔 잰 결과와, 차이가 **왜** 나는지에 대한 설명이다 (CLAUDE.md §1·§5-9, ADR-013·031).
 공식 표·그래프는 `bench/report/output/phase5_layout.md`가 결과 파일에서 만든다 (CLAUDE.md §5-8).
 이 문서의 숫자는 그 표와 아래 결과·근거 파일에서 옮긴 것이다.

@@ -80,15 +80,15 @@ E3 (sort order) and the L scale (one month) are planned for a second round and w
 The first round was consistently 6–11% slower for DuckDB and PostgreSQL; CPU steal was 0 and a third diagnostic round matched the second.
 I could not find the cause from inside the VM. These cells are marked *unstable* in the reports. From them I only draw a direction
 ("A is faster than B") when all three rounds agree by more than 1.3×, and never a size ([ADR-032](docs/adr/032-direction-only-conclusions.md)).
-Details: [layout results](docs/phase5-layout-results.md#재현성).
+Details: [layout results](docs/phase5-layout-results.en.md#reproducibility).
 
 ### Full results
 
-- Layout experiments: [analysis](docs/phase5-layout-results.md) · [generated report](bench/report/output/phase5_layout.md)
-- Engine comparison: [analysis](docs/phase6-engine-results.md) · [generated report](bench/report/output/phase6_engines.md)
-- Harness reproducibility check (phase 4): [docs/phase4-repro-results.md](docs/phase4-repro-results.md)
+- Layout experiments: [analysis](docs/phase5-layout-results.en.md) · [generated report](bench/report/output/phase5_layout.md)
+- Engine comparison: [analysis](docs/phase6-engine-results.en.md) · [generated report](bench/report/output/phase6_engines.md)
+- Harness reproducibility check (phase 4): [docs/phase4-repro-results.en.md](docs/phase4-repro-results.en.md)
 
-The analysis documents are in Korean; the generated reports are tables and charts.
+The analysis documents are also available in Korean. The generated reports are tables and charts with Korean labels.
 
 ## What I designed
 

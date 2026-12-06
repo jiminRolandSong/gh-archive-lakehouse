@@ -110,7 +110,7 @@ flowchart LR
 ```
 
 파이프라인은 노트북 없이 매일 돕니다: MWAA Serverless가 03:30 UTC에 `dbt build`를 실행하고, 그 뒤 테이블 정리·gold 내보내기·AI 인사이트를 나란히 실행합니다.
-카탈로그는 AWS Glue, 쓰기 엔진은 Athena. AWS 리소스는 모두 Terraform으로 관리합니다. 자세히: [docs/pipeline.md](docs/pipeline.md).
+카탈로그는 AWS Glue, 쓰기 엔진은 Athena. AWS 리소스는 모두 Terraform으로 관리합니다. 자세히: [docs/pipeline.ko.md](docs/pipeline.ko.md).
 
 ### 주요 설계 결정
 

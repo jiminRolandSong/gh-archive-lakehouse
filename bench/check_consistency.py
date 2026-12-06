@@ -65,8 +65,19 @@ def verdict(runs: dict) -> str:
 # ---------- 파일 ----------
 
 
+def is_measurement_row(row: dict) -> bool:
+    """시간 측정 결과 행인가: 엔진·쿼리·시간·결과 해시가 모두 있다.
+
+    적재 기록·판정 파일·파일 구조 기록(files_*)은 결과 해시가 없고, DuckDB 프로파일 기록(explain_duckdb_*)은
+    결과 해시·쿼리는 있지만 엔진·시간 칸이 없다 (2026-12-06 EC2에서 이 행 때문에 멈췄다).
+    """
+    return all(
+        key in row for key in ("engine", "query", "client_seconds", "result_hash")
+    )
+
+
 def read_result_rows(paths: list[Path]) -> list[dict]:
-    """측정 결과 행만 읽는다 (적재 기록, 이전 판정 파일은 result_hash가 없어 건너뛴다)."""
+    """측정 결과 행만 읽는다 (is_measurement_row)."""
     files = []
     for path in paths:
         files.extend(sorted(path.glob("*.jsonl")) if path.is_dir() else [path])
@@ -74,7 +85,7 @@ def read_result_rows(paths: list[Path]) -> list[dict]:
     for file in files:
         for line in file.read_text(encoding="utf-8").splitlines():
             row = json.loads(line)
-            if "result_hash" in row and "query" in row:
+            if is_measurement_row(row):
                 rows.append({**row, "_file": file.name})
     return rows
 

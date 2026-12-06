@@ -21,7 +21,7 @@ from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
 
-from check_consistency import run_label
+from check_consistency import is_measurement_row, run_label
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 # ADR-028 결정 2: 엔진 → (허용 편차, 짧은 쿼리 예외 초)
@@ -86,7 +86,7 @@ def read_round(list_file: Path) -> list[dict]:
     for name in list_file.read_text(encoding="utf-8").split():
         for line in (REPO_ROOT / name).read_text(encoding="utf-8").splitlines():
             row = json.loads(line)
-            if "result_hash" in row and "query" in row:
+            if is_measurement_row(row):
                 rows.append(row)
     return rows
 

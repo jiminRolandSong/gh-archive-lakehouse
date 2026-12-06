@@ -49,7 +49,7 @@ aws mwaa-serverless get-workflow-run --region us-east-1 --workflow-arn $ARN --ru
 ## 4. Verify
 - Run status `SUCCESS`, and all 4 result lines from the table in step 1 are present
 - `aws s3 ls s3://<lake bucket>/exports/insights/` shows `date=<that day>/insight.json`, and the time of `latest.json` has changed
-- The `gh-archive-daily-missed` alarm returns to `OK` (a few minutes after the success metric arrives)
+- The `gh-archive-daily-missed` alarm returns to `OK` (the alarm looks at the metric in 1-hour periods, so this can take a little over an hour after the success)
 
 ## Case: insights failure on 2026-12-06
 - **What happened:** the scheduled 03:30 UTC run (RunId `m0uyzyHD46LgeWs`, processing 2026-12-05) FAILED. `dbt_build` (PASS=29 WARN=1 ERROR=0), `maintain_tables` and `export_gold` succeeded; only `generate_insights` failed, both attempts, with `RuntimeError: Claude API returned no text: stop_reason=max_tokens`.
@@ -58,5 +58,5 @@ aws mwaa-serverless get-workflow-run --region us-east-1 --workflow-arn $ARN --ru
 - **After apply:** `gh-archive-daily-missed` has been in ALARM since 08:22 UTC (the expected state from step 2).
 - **Re-run (step 3):** run by hand for 2026-12-05 at 09:42 UTC (RunId `GQNKTWofqHLMQLp`). SUCCESS after 200 seconds.
 - **Verification (step 4):** all 4 result lines present (`PIPELINE_DBT_RESULT` returncode 0, `PIPELINE_EXPORT_RESULT`, `INSIGHT_RESULT` insight_date 2026-12-05, `PIPELINE_MAINTAIN_RESULT`). `exports/insights/date=2026-12-05/insight.json` and `latest.json` were written at 09:45:57 UTC. Insights succeeded with the deployed code, which also confirms the PR #43 deployment.
-- **Alarm:** at the time of checking (09:48 UTC), `gh-archive-daily-missed` was still in ALARM. It returns to OK once the success metric is reflected.
+- **Alarm:** `gh-archive-daily-missed` returned to OK at 10:22 UTC, about 36 minutes after the success (09:46). The success metric landed in the 09:00\~10:00 hourly period, and the alarm evaluated it only after that period ended.
 - **Lesson:** running once right after the deployment (apply) would have avoided the alarm and recovered the insight the same day. Keep "run once right after apply" from step 2 as the last step of every deployment.

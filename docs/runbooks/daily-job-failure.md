@@ -48,7 +48,7 @@ aws mwaa-serverless get-workflow-run --region us-east-1 --workflow-arn $ARN --ru
 ## 4. 확인한다
 - 실행 상태 `SUCCESS`, 1번 표의 결과 줄 4개가 모두 있음
 - `aws s3 ls s3://<lake 버킷>/exports/insights/` 에 `date=<그날>/insight.json`이 생기고 `latest.json` 시각이 바뀜
-- `gh-archive-daily-missed` 알람이 `OK`로 돌아옴 (성공 지표가 들어온 뒤 몇 분)
+- `gh-archive-daily-missed` 알람이 `OK`로 돌아옴 (알람이 1시간 단위로 지표를 보므로 성공 뒤 최대 1시간 남짓 걸린다)
 
 ## 사례: 2026-12-06 인사이트 실패
 - **무엇이:** 03:30 UTC 예약 실행(RunId `m0uyzyHD46LgeWs`, 2026-12-05 처리)이 FAILED. `dbt_build`(PASS=29 WARN=1 ERROR=0), `maintain_tables`, `export_gold`는 성공했고 `generate_insights`만 두 번 모두 `RuntimeError: Claude API returned no text: stop_reason=max_tokens`로 실패했다.
@@ -57,5 +57,5 @@ aws mwaa-serverless get-workflow-run --region us-east-1 --workflow-arn $ARN --ru
 - **apply 뒤:** `gh-archive-daily-missed`가 08:22 UTC부터 ALARM (2번의 예상된 상태).
 - **다시 돌림 (3번):** 09:42 UTC에 2026-12-05로 손 실행 (RunId `GQNKTWofqHLMQLp`). 200초 뒤 SUCCESS.
 - **확인 (4번):** 결과 줄 4개 모두 있음 (`PIPELINE_DBT_RESULT` returncode 0, `PIPELINE_EXPORT_RESULT`, `INSIGHT_RESULT` insight_date 2026-12-05, `PIPELINE_MAINTAIN_RESULT`). `exports/insights/date=2026-12-05/insight.json`과 `latest.json`이 09:45:57 UTC에 생김. 같은 코드로 인사이트가 성공했으므로 PR #43 배포도 확인됨.
-- **알람:** 확인 시점(09:48 UTC)에는 `gh-archive-daily-missed`가 아직 ALARM이었다. 성공 지표가 반영되면 OK로 돌아온다.
+- **알람:** `gh-archive-daily-missed`는 10:22 UTC에 OK로 돌아왔다. 성공(09:46) 뒤 약 36분. 성공 지표가 09:00\~10:00 한 시간 칸에 들어갔고, 그 칸이 끝난 뒤에 알람이 평가했기 때문이다.
 - **배운 것:** 배포(apply) 뒤 바로 한 번 실행했으면 알람이 울리지 않고 인사이트도 같은 날 복구됐다. 2번의 "apply 직후 한 번 실행"을 배포 절차의 마지막 단계로 지킨다.

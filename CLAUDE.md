@@ -73,6 +73,7 @@ bench/
   engines/         엔진별 실행기. 파일 하나 = 엔진 하나 (duckdb_engine.py, athena_engine.py, postgres_engine.py, snowflake_native.py)
                    예외: common.py = 엔진과 상관없는 공용 함수 (결과 해시, 순서 섞기, 중앙값 요약, git 정보, 결과 추가)
                    예외: duckdb_profile.py = DuckDB 쿼리 프로파일 1회 기록 (읽은 파일·행, 측정과 따로, ADR-031 결정 3)
+                   예외: duckdb_tables.py = DuckDB가 읽을 테이블 준비 (로컬 사본·S3 위치, 뷰 SQL). duckdb_engine.py·duckdb_profile.py가 함께 쓴다
   layouts/         벤치마크 테이블 생성 SQL. 레이아웃마다 폴더 하나 (silver_day = 규모별 고정 테이블, 5단계 변형 테이블)
   config/          실행 설정 (규모, 반복, 콜드/웜, 비용 환산 기준)
   fetch_tables.py  규모별 고정 테이블을 S3에서 data/bench/로 받는다 (DuckDB 로컬 사본·PG 적재용)

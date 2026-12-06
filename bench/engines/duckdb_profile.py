@@ -28,7 +28,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from common import LAYOUTS, REPO_ROOT, git_info, query_path, result_fingerprint
-from duckdb_engine import load_tables
+from duckdb_tables import load_tables
 
 RESULTS_DIR = REPO_ROOT / "bench" / "results"
 

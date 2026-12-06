@@ -6,11 +6,8 @@
 
 import pytest
 from common import LAYOUTS, query_path
-from duckdb_engine import (
-    current_snapshot_id,
-    iceberg_version,
-    query_cost_usd,
-)
+from duckdb_engine import query_cost_usd
+from duckdb_tables import current_snapshot_id, iceberg_version
 
 
 def test_iceberg_version_strips_suffix():
@@ -39,7 +36,7 @@ def test_every_layout_query_has_a_duckdb_sql_file():
 
 
 def test_view_sql_local_copy_and_s3_direct_read():
-    from duckdb_engine import view_sql
+    from duckdb_tables import view_sql
 
     local = {"dir": "data/bench/silver_day_m/silver_events", "version": "00000-abc"}
     assert view_sql("silver_events", local) == (
@@ -61,7 +58,7 @@ def test_load_tables_s3_location_has_no_trailing_slash(tmp_path, monkeypatch):
     # Glue 위치('.../silver_events/')를 그대로 쓰면 '//metadata'가 되어 S3에서 못 찾는다 (2026-12-06)
     import json
 
-    import duckdb_engine
+    import duckdb_tables
 
     table_dir = tmp_path / "silver_nopart_xs" / "silver_events"
     (table_dir / "metadata").mkdir(parents=True)
@@ -78,7 +75,7 @@ def test_load_tables_s3_location_has_no_trailing_slash(tmp_path, monkeypatch):
         ),
         encoding="utf-8",
     )
-    monkeypatch.setattr(duckdb_engine, "DATA_DIR", tmp_path)
-    tables = duckdb_engine.load_tables("silver_nopart", "xs", "us-east-1")
+    monkeypatch.setattr(duckdb_tables, "DATA_DIR", tmp_path)
+    tables = duckdb_tables.load_tables("silver_nopart", "xs", "us-east-1")
     location = tables["silver_events"]["s3_location"]
     assert location == "s3://lake/bench/silver_nopart_xs/silver_events"

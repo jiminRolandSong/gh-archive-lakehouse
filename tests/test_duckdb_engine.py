@@ -48,10 +48,37 @@ def test_view_sql_local_copy_and_s3_direct_read():
     )
     s3 = {
         **local,
-        "s3_location": "s3://lake/bench/silver_day_m/silver_events/",
+        "s3_location": "s3://lake/bench/silver_day_m/silver_events",
         "s3_region": "us-east-1",
     }
     assert view_sql("silver_events", s3) == (
         "create view silver_events as select * from iceberg_scan("
-        "'s3://lake/bench/silver_day_m/silver_events/', version = '00000-abc')"
+        "'s3://lake/bench/silver_day_m/silver_events', version = '00000-abc')"
     )
+
+
+def test_load_tables_s3_location_has_no_trailing_slash(tmp_path, monkeypatch):
+    # Glue 위치('.../silver_events/')를 그대로 쓰면 '//metadata'가 되어 S3에서 못 찾는다 (2026-12-06)
+    import json
+
+    import duckdb_engine
+
+    table_dir = tmp_path / "silver_nopart_xs" / "silver_events"
+    (table_dir / "metadata").mkdir(parents=True)
+    (table_dir / "metadata" / "00000-abc.metadata.json").write_text(
+        json.dumps({"current-snapshot-id": 7}), encoding="utf-8"
+    )
+    (table_dir / "_fetched.json").write_text(
+        json.dumps(
+            {
+                "database": "gh_archive_bench_silver_nopart_xs",
+                "source_location": "s3://lake/bench/silver_nopart_xs/silver_events/",
+                "metadata_file": "00000-abc.metadata.json",
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(duckdb_engine, "DATA_DIR", tmp_path)
+    tables = duckdb_engine.load_tables("silver_nopart", "xs", "us-east-1")
+    location = tables["silver_events"]["s3_location"]
+    assert location == "s3://lake/bench/silver_nopart_xs/silver_events"

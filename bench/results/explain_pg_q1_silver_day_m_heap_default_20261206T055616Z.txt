@@ -1,0 +1,38 @@
+SET
+                                                                                      QUERY PLAN                                                                                       
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ WindowAgg  (cost=7306386.90..7362084.90 rows=2784900 width=164) (actual time=41594.360..42224.452 rows=736 loops=1)
+   Run Condition: (rank() OVER (?) <= 100)
+   Buffers: shared hit=133 read=400720, temp read=347812 written=348470
+   ->  Sort  (cost=7306386.90..7313349.15 rows=2784900 width=156) (actual time=41594.341..42040.869 rows=4133123 loops=1)
+         Sort Key: rolling.date_day, rolling.rolling_7d_contributors DESC
+         Sort Method: external merge  Disk: 245824kB
+         Buffers: shared hit=133 read=400720, temp read=347812 written=348470
+         ->  Subquery Scan on rolling  (cost=2463616.88..6570410.57 rows=2784900 width=156) (actual time=28337.558..40203.267 rows=4133123 loops=1)
+               Buffers: shared hit=130 read=400720, temp read=286360 written=286912
+               ->  WindowAgg  (cost=2463616.88..6570410.57 rows=2784900 width=156) (actual time=28337.556..39876.764 rows=4133123 loops=1)
+                     Buffers: shared hit=130 read=400720, temp read=286360 written=286912
+                     ->  Subquery Scan on daily  (cost=2463616.88..6500788.07 rows=2784900 width=44) (actual time=28337.536..37043.620 rows=4133123 loops=1)
+                           Buffers: shared hit=130 read=400720, temp read=286360 written=286912
+                           ->  GroupAggregate  (cost=2463616.88..6472939.07 rows=2784900 width=44) (actual time=28337.534..36732.138 rows=4133123 loops=1)
+                                 Group Key: silver_events.repo_id, ((silver_events.created_at)::date)
+                                 Buffers: shared hit=130 read=400720, temp read=286360 written=286912
+                                 ->  Gather Merge  (cost=2463616.88..5707091.63 rows=27848998 width=30) (actual time=28337.513..32524.034 rows=27849189 loops=1)
+                                       Workers Planned: 2
+                                       Workers Launched: 2
+                                       Buffers: shared hit=130 read=400720, temp read=286360 written=286912
+                                       ->  Sort  (cost=2462616.86..2491626.23 rows=11603749 width=30) (actual time=28206.837..29441.451 rows=9283063 loops=3)
+                                             Sort Key: silver_events.repo_id, ((silver_events.created_at)::date), silver_events.actor_id
+                                             Sort Method: external merge  Disk: 379968kB
+                                             Buffers: shared hit=130 read=400720, temp read=286360 written=286912
+                                             Worker 0:  Sort Method: external merge  Disk: 380072kB
+                                             Worker 1:  Sort Method: external merge  Disk: 385424kB
+                                             ->  Parallel Seq Scan on silver_events  (cost=0.00..545766.86 rows=11603749 width=30) (actual time=0.491..24737.746 rows=9283063 loops=3)
+                                                   Buffers: shared read=400720
+ Settings: search_path = 'silver_day_m_heap'
+ Planning:
+   Buffers: shared hit=80 read=3
+ Planning Time: 1.384 ms
+ Execution Time: 42240.767 ms
+(33 rows)
+

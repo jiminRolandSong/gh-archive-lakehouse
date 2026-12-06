@@ -1,0 +1,40 @@
+SET
+                                                                                             QUERY PLAN                                                                                             
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ WindowAgg  (cost=1839528.77..1877487.32 rows=40000 width=60) (actual time=14144.458..14144.473 rows=28 loops=1)
+   Buffers: shared hit=400694 read=35
+   ->  Incremental Sort  (cost=1839528.77..1876787.32 rows=40000 width=52) (actual time=14144.434..14144.439 rows=28 loops=1)
+         Sort Key: retention.cohort_day, retention.days_since_first
+         Presorted Key: retention.cohort_day
+         Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+         Buffers: shared hit=400694 read=35
+         ->  Subquery Scan on retention  (cost=1839344.08..1874754.55 rows=40000 width=52) (actual time=13713.313..14144.393 rows=28 loops=1)
+               Buffers: shared hit=400688 read=35
+               ->  GroupAggregate  (cost=1839344.08..1874754.55 rows=40000 width=52) (actual time=13713.312..14144.377 rows=28 loops=1)
+                     Group Key: cohorts.cohort_day, cohorts.activity_day
+                     Buffers: shared hit=400688 read=35
+                     ->  Sort  (cost=1839344.08..1846306.17 rows=2784838 width=24) (actual time=13660.452..13894.475 rows=2754112 loops=1)
+                           Sort Key: cohorts.cohort_day, cohorts.activity_day, cohorts.actor_id
+                           Sort Method: quicksort  Memory: 216481kB
+                           Buffers: shared hit=400688 read=35
+                           ->  Subquery Scan on cohorts  (cost=1464655.79..1541238.84 rows=2784838 width=24) (actual time=10194.701..11752.009 rows=2754112 loops=1)
+                                 Buffers: shared hit=400685 read=35
+                                 ->  WindowAgg  (cost=1464655.79..1513390.46 rows=2784838 width=24) (actual time=10194.700..11559.059 rows=2754112 loops=1)
+                                       Buffers: shared hit=400685 read=35
+                                       ->  Sort  (cost=1464655.79..1471617.89 rows=2784838 width=20) (actual time=10194.681..10674.621 rows=2754112 loops=1)
+                                             Sort Key: silver_events.actor_id
+                                             Sort Method: quicksort  Memory: 216481kB
+                                             Buffers: shared hit=400685 read=35
+                                             ->  HashAggregate  (cost=1131740.08..1166550.55 rows=2784838 width=20) (actual time=9086.909..9665.302 rows=2754112 loops=1)
+                                                   Group Key: silver_events.actor_id, (silver_events.created_at)::date
+                                                   Batches: 1  Memory Usage: 278545kB
+                                                   Buffers: shared hit=400685 read=35
+                                                   ->  Seq Scan on silver_events  (cost=0.00..748824.80 rows=27848384 width=22) (actual time=0.022..3446.364 rows=27849189 loops=1)
+                                                         Buffers: shared hit=400685 read=35
+ Settings: effective_cache_size = '12GB', work_mem = '256MB', max_parallel_workers_per_gather = '4', random_page_cost = '1.1', effective_io_concurrency = '200', search_path = 'silver_day_m_index'
+ Planning:
+   Buffers: shared hit=135
+ Planning Time: 0.415 ms
+ Execution Time: 14191.340 ms
+(35 rows)
+

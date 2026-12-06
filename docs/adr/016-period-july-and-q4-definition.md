@@ -1,5 +1,7 @@
 # ADR-016: 고정 기간을 2026년 7월로 변경, Q4 정의를 "라벨별 PR 수"로 변경
 
+한국어 · [English](016-period-july-and-q4-definition.en.md)
+
 - 상태: 승인 (2026-11-22)
 - 대체: ADR-009의 고정 기간(2026년 10월), ADR-014의 Q4 정의
 - 근거 자료: `docs/spike/phase1-results.md` §0, §2-1, §2-2

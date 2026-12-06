@@ -1,5 +1,7 @@
 # ADR-026: Streamlit은 매일 작업이 S3에 내보낸 JSON만 읽는다 (B안)
 
+한국어 · [English](026-streamlit-reads-exports.en.md)
+
 - 상태: 승인 (2026-11-29)
 - 관련: ADR-019 (Streamlit은 데이터 소스만 바꾼다), ADR-024 (매일 작업), ADR-025 (인사이트 JSON)
 - 구현: phase 3 PR 8 (`streamlit_app.py`, `orchestration/mwaa/pipeline.py`, `infra/terraform/main/streamlit.tf`)

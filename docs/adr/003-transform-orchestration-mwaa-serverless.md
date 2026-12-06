@@ -1,5 +1,7 @@
 # ADR-003: 변환 오케스트레이션 = MWAA Serverless + 사설 VPC + NAT 인스턴스
 
+한국어 · [English](003-transform-orchestration-mwaa-serverless.en.md)
+
 - 상태: **승인 (2026-11-28)**. 조건: NAT 인스턴스 경로는 3단계에서 실제 작업으로 확인한다. 안 되면 GitHub Actions로 전환한다.
 - 이력: 2026-11-16 제안 (스파이크 통과 조건부) → ADR-015에 따라 하루 1회로 변경, 대안을 GitHub Actions로 확정 → 2026-11-28 스파이크 결과로 네트워크 구성 추가 후 승인
 

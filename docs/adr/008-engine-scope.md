@@ -1,5 +1,7 @@
 # ADR-008: 비교 엔진 범위 = DuckDB + Athena + PostgreSQL
 
+한국어 · [English](008-engine-scope.en.md)
+
 - 상태: 승인 (2026-11-16)
 - 해결한 질문: Q5-1, Q5-2, Q5-3
 

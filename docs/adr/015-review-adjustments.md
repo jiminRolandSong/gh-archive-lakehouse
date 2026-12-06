@@ -1,5 +1,7 @@
 # ADR-015: 외부 리뷰 반영 (dbt 주기, PG 인덱스, Snowflake 기준값, 완성선)
 
+한국어 · [English](015-review-adjustments.en.md)
+
 - 상태: 승인 (2026-11-16)
 - 수정하는 ADR: 003, 007, 008, 009, 011, 013
 

@@ -1,5 +1,7 @@
 # ADR-031: 5단계 레이아웃 실험의 변형 테이블, E5 쿼리 위치, DuckDB 스캔 근거
 
+한국어 · [English](031-phase5-layout-experiments.en.md)
+
 - 상태: 승인 (2026-12-06)
 - 관련: ADR-013 (실험 E1~E5), ADR-029 (규모별 고정 테이블), ADR-030 (측정 오차 안의 차이), ADR-011·017 (데이터 위치·EC2), ADR-004 (bronze)
 

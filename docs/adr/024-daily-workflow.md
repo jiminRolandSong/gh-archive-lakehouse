@@ -1,5 +1,7 @@
 # ADR-024: 매일 작업 워크플로 (MWAA Serverless): 작업 구성, 배포, 알림
 
+한국어 · [English](024-daily-workflow.en.md)
+
 - 상태: 승인 (2026-11-29)
 - 관련: ADR-003 (MWAA Serverless, 사설 VPC + NAT), ADR-007 (컴팩션·스냅샷), ADR-022 (증분), ADR-023 (gold 90일)
 - 구현: phase 3 PR 6 (`orchestration/mwaa/`, `infra/terraform/main/pipeline_workflow.tf`)

@@ -114,7 +114,7 @@ flowchart LR
 
 ### 주요 설계 결정
 
-결정마다 버린 대안과 함께 ADR로 남겼습니다 ([docs/adr/](docs/adr/), 32개).
+결정마다 버린 대안과 함께 ADR로 남겼습니다 ([docs/adr/](docs/adr/README.md), 32개).
 
 | 결정 | 이유 | ADR |
 |---|---|---|

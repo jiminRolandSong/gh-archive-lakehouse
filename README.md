@@ -69,7 +69,7 @@ E3 (sort order) and the L scale (one month) are planned for a second round and w
 
 | Rule | How it is enforced |
 |---|---|
-| Every engine reads the same data | Benchmark tables are copied once per scale and never changed ([ADR-029](docs/adr/029-benchmark-scale-tables.md)) |
+| Every engine reads the same data | Benchmark tables are copied once per scale and never changed ([ADR-029](docs/adr/029-benchmark-scale-tables.en.md)) |
 | Queries don't drift | SQL files are hashed in `FROZEN.json` and a test fails if one changes |
 | Engines return the same answer | Row count + hash of sorted results is compared across engines. No mismatches in any cell; M Q1–Q4 also match the old Snowflake baseline |
 | Results aren't cached or hand-copied | Result caches are off, results are append-only JSONL, and every table and chart is generated from them |
@@ -79,7 +79,7 @@ E3 (sort order) and the L scale (one month) are planned for a second round and w
 **Reproducibility did not fully pass.** 48 of 100 cells differed between the two rounds by more than the threshold.
 The first round was consistently 6–11% slower for DuckDB and PostgreSQL; CPU steal was 0 and a third diagnostic round matched the second.
 I could not find the cause from inside the VM. These cells are marked *unstable* in the reports. From them I only draw a direction
-("A is faster than B") when all three rounds agree by more than 1.3×, and never a size ([ADR-032](docs/adr/032-direction-only-conclusions.md)).
+("A is faster than B") when all three rounds agree by more than 1.3×, and never a size ([ADR-032](docs/adr/032-direction-only-conclusions.en.md)).
 Details: [layout results](docs/phase5-layout-results.en.md#reproducibility).
 
 ### Full results
@@ -116,19 +116,19 @@ Catalog: AWS Glue. Write engine: Athena. All AWS resources are in Terraform. Det
 
 ### Key design decisions
 
-Each decision has an ADR with the alternatives I rejected ([docs/adr/](docs/adr/), 32 records).
+Each decision has an ADR with the alternatives I rejected ([docs/adr/](docs/adr/README.md), 32 records).
 
 | Decision | Why | ADR |
 |---|---|---|
-| Athena as the write engine, Glue as the catalog | Most mature dbt + Iceberg support at the time, compaction and snapshot cleanup in SQL, Glue readable by every engine. Fewer new tools to learn at once | [001](docs/adr/001-write-engine-athena.md) |
-| bronze (raw JSON) + silver (typed columns only) | Keep raw data replayable, keep silver small and benchmark-focused; makes E5 possible | [004](docs/adr/004-schema-bronze-silver.md), [006](docs/adr/006-silver-schema-and-partition.md) |
-| Partition by `day(created_at)`, no sort, 7-day snapshots | Matches daily incremental loads; sort order is left for E3 | [006](docs/adr/006-silver-schema-and-partition.md), [007](docs/adr/007-sort-compaction-snapshots.md) |
-| Incremental = delete a date range, then append | Re-running a day gives the same result | [022](docs/adr/022-dbt-athena-incremental.md) |
-| MWAA Serverless in a private VPC with a NAT instance | Runs without my laptop. A NAT instance (~$7/month) instead of a NAT gateway (~$33/month + data) | [003](docs/adr/003-transform-orchestration-mwaa-serverless.md), [024](docs/adr/024-daily-workflow.md) |
-| Official measurements only on a short-lived EC2 | Laptop numbers are not comparable; the instance exists only while measuring | [017](docs/adr/017-benchmark-environment-ec2.md) |
-| Frozen per-scale benchmark tables | Daily pipeline changes can't affect results | [029](docs/adr/029-benchmark-scale-tables.md) |
-| One PostgreSQL configuration sized to the server | No per-query tuning; default settings measured separately | [028](docs/adr/028-phase4-pg-settings-and-reproducibility.md), [030](docs/adr/030-reproducibility-and-pg-settings-revisited.md) |
-| Snowflake measured once as a baseline, then removed | "Before and after" reference, no ongoing cost | [008](docs/adr/008-engine-scope.md), [027](docs/adr/027-remove-snowflake.md) |
+| Athena as the write engine, Glue as the catalog | Most mature dbt + Iceberg support at the time, compaction and snapshot cleanup in SQL, Glue readable by every engine. Fewer new tools to learn at once | [001](docs/adr/001-write-engine-athena.en.md) |
+| bronze (raw JSON) + silver (typed columns only) | Keep raw data replayable, keep silver small and benchmark-focused; makes E5 possible | [004](docs/adr/004-schema-bronze-silver.en.md), [006](docs/adr/006-silver-schema-and-partition.en.md) |
+| Partition by `day(created_at)`, no sort, 7-day snapshots | Matches daily incremental loads; sort order is left for E3 | [006](docs/adr/006-silver-schema-and-partition.en.md), [007](docs/adr/007-sort-compaction-snapshots.en.md) |
+| Incremental = delete a date range, then append | Re-running a day gives the same result | [022](docs/adr/022-dbt-athena-incremental.en.md) |
+| MWAA Serverless in a private VPC with a NAT instance | Runs without my laptop. A NAT instance (~$7/month) instead of a NAT gateway (~$33/month + data) | [003](docs/adr/003-transform-orchestration-mwaa-serverless.en.md), [024](docs/adr/024-daily-workflow.en.md) |
+| Official measurements only on a short-lived EC2 | Laptop numbers are not comparable; the instance exists only while measuring | [017](docs/adr/017-benchmark-environment-ec2.en.md) |
+| Frozen per-scale benchmark tables | Daily pipeline changes can't affect results | [029](docs/adr/029-benchmark-scale-tables.en.md) |
+| One PostgreSQL configuration sized to the server | No per-query tuning; default settings measured separately | [028](docs/adr/028-phase4-pg-settings-and-reproducibility.en.md), [030](docs/adr/030-reproducibility-and-pg-settings-revisited.en.md) |
+| Snowflake measured once as a baseline, then removed | "Before and after" reference, no ongoing cost | [008](docs/adr/008-engine-scope.en.md), [027](docs/adr/027-remove-snowflake.en.md) |
 
 The full design is in [docs/phase0-design.md](docs/phase0-design.md) (Korean).
 

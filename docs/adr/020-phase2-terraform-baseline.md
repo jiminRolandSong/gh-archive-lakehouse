@@ -1,5 +1,7 @@
 # ADR-020: 2단계 Terraform 기준 (state 저장, 기존 리소스 가져오기 범위)
 
+한국어 · [English](020-phase2-terraform-baseline.en.md)
+
 - 상태: 승인 (2026-11-28)
 - 관련: ADR-002 (수집), ADR-017 (측정용 EC2), ADR-018 (스파이크 Terraform), ADR-019 (새 저장소·공유 리소스), CLAUDE.md §6
 

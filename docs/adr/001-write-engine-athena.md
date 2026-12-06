@@ -1,5 +1,7 @@
 # ADR-001: 쓰기 엔진 = Athena, 카탈로그 = Glue, 컴팩션 = Athena OPTIMIZE
 
+한국어 · [English](001-write-engine-athena.en.md)
+
 - 상태: 승인 (2026-11-16)
 - 해결한 질문: Q1-3 / Q2-6 (쓰기 엔진), Q2-4 (카탈로그), Q2-7 (컴팩션·스냅샷 만료 엔진)
 

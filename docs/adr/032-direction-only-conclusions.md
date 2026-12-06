@@ -1,5 +1,7 @@
 # ADR-032: 불안정 칸의 "방향 확정" 규칙, 재현성 임계값은 그대로
 
+한국어 · [English](032-direction-only-conclusions.en.md)
+
 - 상태: 승인 (2026-12-06)
 - 보완하는 ADR: ADR-030 (결정 1 "불안정 칸으로는 결론을 내지 않는다", 결정 2 판정), ADR-028 결정 2 (재현성 임계값)
 - 근거 자료: `docs/phase5-layout-results.md` "재현성", `bench/results/repro_20261206T050418Z.jsonl`,

@@ -1,5 +1,7 @@
 # ADR-025: 매일 인사이트 = Athena gold → Claude API → S3 JSON, 키는 SSM
 
+한국어 · [English](025-daily-insights.en.md)
+
 - 상태: 승인 (2026-11-29)
 - 관련: ADR-016 (라벨 정의), ADR-021 (트렌딩 순위), ADR-023 (gold 90일), ADR-024 (매일 작업)
 - 구현: phase 3 PR 7 (`insights/insights_generator.py`, `orchestration/mwaa/`, `infra/terraform/main/`)

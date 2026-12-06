@@ -1,5 +1,7 @@
 # ADR-021: 벤치마크 쿼리 조정 (Q1 순위, Q2 날 코호트, Q3 전날 비교), 결과는 정수 칸만
 
+한국어 · [English](021-query-adjustments-m-scale.en.md)
+
 - 상태: 승인 (2026-11-28)
 - 수정하는 ADR: ADR-014 (Q1·Q2·Q3 정의)
 - 근거 자료: `docs/spike/phase1-results.md` §2-3 "발견 2", §2-3b

@@ -183,17 +183,17 @@ python ingestion/check_hour_sizes.py 2026-07   # 한 달치 시간별 파일 크
 
 ## 9. 단계별 완료 기준
 
-현재 단계: **5단계 (레이아웃 실험)**. 4단계 측정 해석: `docs/phase4-repro-results.md`. 1단계 결과: `docs/spike/phase1-results.md`
+현재 단계: **7단계 (마무리)**. 5·6단계는 1차 완료(2026-12-06): `docs/phase5-layout-results.md`, `docs/phase6-engine-results.md`. 4단계 측정 해석: `docs/phase4-repro-results.md`. 1단계 결과: `docs/spike/phase1-results.md`
 
 | 단계 | 핵심 완료 기준 |
 |---|---|
 | 0 설계 고정 ✅ | ADR 001\~015, 쿼리 목록 확정 (1단계 중 ADR 016\~019 추가) |
 | 1 스파이크 ✅ | 설계 문서 §7 체크리스트 12개 전부 결과 기록, 7월 데이터 크기표, silver 크기 판단, CACHES.md. AWS·EC2 항목은 `infra/terraform/spike/`로 |
-| 2 클라우드 + CI | Terraform(S3 state, 스캔 상한·Budgets 포함, 측정용 EC2 모듈), 기존 EventBridge 가져오기(Lambda는 3단계에 새로, ADR-020), CI(lint·pytest·plan, OIDC) |
-| 3 파이프라인 마이그레이션 | **Snowflake 기준값 먼저 측정**, bronze→silver→gold, dbt tests·멱등성, 노트북 없이 매일 작업 동작, Streamlit 동일 동작, Snowflake 완전 제거 |
+| 2 클라우드 + CI ✅ | Terraform(S3 state, 스캔 상한·Budgets 포함, 측정용 EC2 모듈), 기존 EventBridge 가져오기(Lambda는 3단계에 새로, ADR-020), CI(lint·pytest·plan, OIDC) |
+| 3 파이프라인 마이그레이션 ✅ | **Snowflake 기준값 먼저 측정**, bronze→silver→gold, dbt tests·멱등성, 노트북 없이 매일 작업 동작, Streamlit 동일 동작, Snowflake 완전 제거 |
 | 4 벤치마크 하네스 ✅ | 쿼리 v1 동결, 설정 기반 실행, 메타데이터·정합성 자동화, 재현성 검증(EC2: 38/44, 6단계 첫 측정에서 재확인, ADR-030) |
-| 5 레이아웃 실험 | 1차: E1·E2·E4·E5 × DuckDB, E1·E4 × Athena (S·M) / 2차: E3, L |
-| 6 엔진 비교 | 1차: DuckDB·Athena × Q1\~Q7 × S·M + PG(힙·인덱스) × Q1\~Q3 × M / 2차: 전체 |
+| 5 레이아웃 실험 (1차 ✅) | 1차: E1·E2·E4·E5 × DuckDB, E1·E4 × Athena (S·M) / 2차: E3, L |
+| 6 엔진 비교 (1차 ✅) | 1차: DuckDB·Athena × Q1\~Q7 × S·M + PG(힙·인덱스) × Q1\~Q3 × M / 2차: 전체 |
 | 7 마무리 | README, 깨끗한 EC2에서 재현, 리소스 정리 |
 
 작업을 마칠 때는 해당 단계 완료 기준 중 무엇을 충족했고 무엇이 남았는지 PR 설명에 체크리스트로 적는다.

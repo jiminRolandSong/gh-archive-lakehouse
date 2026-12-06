@@ -1,6 +1,6 @@
 # 6단계 엔진 비교 결과
 
-> 자동 생성 (`bench/report/engine_report.py`, 2026-12-06 08:10 UTC, git `b0eba00`, until 20261206T061858Z). 손으로 고치지 않는다.
+> 자동 생성 (`bench/report/engine_report.py`, 2026-12-06 08:12 UTC, git `63c4e10`, until 20261206T061858Z). 손으로 고치지 않는다.
 
 - 테이블 고정(silver_day), 엔진만 바꿈 (CLAUDE.md §5-9). 실행 이름·규모마다 가장 최근 실행, 대표값 = 중앙값.
 - 판정: 차이가 재현성 임계값(로컬 5% 또는 0.05초, Athena 15% 또는 0.5초) 안이면 **차이 없음** (ADR-030).

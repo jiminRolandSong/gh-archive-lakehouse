@@ -115,7 +115,7 @@ bench/spike/       1단계 스파이크용 측정 스크립트 (크기표 등)
 - 설계 결정이 필요한 지점을 만나면 임의로 정하지 말고 PR 설명에 "결정 필요" 섹션으로 남긴다.
 
 **문서 언어 (2026-12-06 결정)**
-- ADR(`docs/adr/`), 결과 분석 문서(`docs/phase*-results.md`), 설계 문서(`docs/phase0-design.md`), `bench/ec2/README.md`, `orchestration/mwaa/README.md`, 이 파일(`CLAUDE.md` → `CLAUDE.en.md`), `docs/pipeline` 문서는 한국어가 원본이고 영어판을 같은 이름의 `.en.md`로 둔다 (`pipeline.md`만 반대로 영어 원본 + `pipeline.ko.md`). README는 `README.md` 영어, `README.ko.md` 한국어.
+- ADR(`docs/adr/`), 결과 분석 문서(`docs/phase*-results.md`), 설계 문서(`docs/phase0-design.md`), `bench/ec2/README.md`, `orchestration/mwaa/README.md`, 이 파일(`CLAUDE.md` → `CLAUDE.en.md`), 런북(`docs/runbooks/`, `remove-snowflake.md` 제외), `docs/pipeline` 문서는 한국어가 원본이고 영어판을 같은 이름의 `.en.md`로 둔다 (`pipeline.md`만 반대로 영어 원본 + `pipeline.ko.md`). README는 `README.md` 영어, `README.ko.md` 한국어.
 - 이 문서를 새로 쓰거나 고치면 **같은 PR에서 다른 언어판도 함께** 고친다. 새 ADR은 `docs/adr/README.md` 목록에도 한 줄 추가한다.
 - 영어판 파일 맨 위에 다른 언어판 링크 한 줄을 둔다. 숫자는 원본과 같아야 한다 (단위 표기만 바꿈).
 - 자동 생성 리포트(`bench/report/output/`)는 한국어 그대로 둔다.

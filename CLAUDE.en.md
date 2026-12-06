@@ -115,7 +115,7 @@ bench/spike/       Measurement scripts for the phase 1 spike (size table, etc.)
 - When you reach a point that needs a design decision, don't decide on your own; leave it in the PR description under a "Decision needed" section.
 
 **Document language (decided 2026-12-06)**
-- ADRs (`docs/adr/`), results analysis documents (`docs/phase*-results.md`), the design document (`docs/phase0-design.md`), `bench/ec2/README.md`, `orchestration/mwaa/README.md`, this file (`CLAUDE.md` → `CLAUDE.en.md`) and the `docs/pipeline` documents have a Korean original and an English version with the same name ending in `.en.md` (only `pipeline.md` is the reverse: English original + `pipeline.ko.md`). README: `README.md` English, `README.ko.md` Korean.
+- ADRs (`docs/adr/`), results analysis documents (`docs/phase*-results.md`), the design document (`docs/phase0-design.md`), `bench/ec2/README.md`, `orchestration/mwaa/README.md`, this file (`CLAUDE.md` → `CLAUDE.en.md`), runbooks (`docs/runbooks/`, except `remove-snowflake.md`) and the `docs/pipeline` documents have a Korean original and an English version with the same name ending in `.en.md` (only `pipeline.md` is the reverse: English original + `pipeline.ko.md`). README: `README.md` English, `README.ko.md` Korean.
 - When you write or change one of these documents, change **the other language version in the same PR**. A new ADR also gets a line in the `docs/adr/README.md` list.
 - Put a one-line link to the other language version at the top of each English file. Numbers must match the original (only unit notation changes).
 - Generated reports (`bench/report/output/`) stay in Korean.

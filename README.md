@@ -129,6 +129,7 @@ flowchart LR
 ```
 
 The pipeline runs every day without a laptop: MWAA Serverless at 03:30 UTC runs `dbt build`, then table maintenance, gold exports and AI insights in parallel.
+When something breaks, the runbooks say what to do: [daily job failure](docs/runbooks/daily-job-failure.en.md), [restoring data from Iceberg snapshots](docs/runbooks/iceberg-restore.en.md).
 Catalog: AWS Glue. Write engine: Athena. All AWS resources are in Terraform. Details: [docs/pipeline.md](docs/pipeline.md).
 
 ### Key design decisions

@@ -30,7 +30,7 @@ All numbers come from report files generated from raw results ([layout report](b
    *Why:* the daily file written by Athena has a single row group of 3.9M rows. That made some columns fall back from dictionary to plain encoding (about 2× larger),
    and left DuckDB with only one unit of parallel work. On M the daily table already has 7 files, and the gap mostly disappears.
 4. **DuckDB was fastest in all 32 engine cells, but Athena gets close on large scans.**
-   On small queries Athena's ~1–1.5 s per-query overhead dominates (Q4: 0.010 s vs 1.28 s). On the full 795 MB scan the gap is 1.7× (5.56 s vs 9.56 s),
+   On small queries Athena's \~1–1.5 s per-query overhead dominates (Q4: 0.010 s vs 1.28 s). On the full 795 MB scan the gap is 1.7× (5.56 s vs 9.56 s),
    because Athena reads with many servers while DuckDB is limited by one EC2 disk (125 MB/s) and 4 vCPUs.
 
 Other results:
@@ -124,7 +124,7 @@ Each decision has an ADR with the alternatives I rejected ([docs/adr/](docs/adr/
 | bronze (raw JSON) + silver (typed columns only) | Keep raw data replayable, keep silver small and benchmark-focused; makes E5 possible | [004](docs/adr/004-schema-bronze-silver.en.md), [006](docs/adr/006-silver-schema-and-partition.en.md) |
 | Partition by `day(created_at)`, no sort, 7-day snapshots | Matches daily incremental loads; sort order is left for E3 | [006](docs/adr/006-silver-schema-and-partition.en.md), [007](docs/adr/007-sort-compaction-snapshots.en.md) |
 | Incremental = delete a date range, then append | Re-running a day gives the same result | [022](docs/adr/022-dbt-athena-incremental.en.md) |
-| MWAA Serverless in a private VPC with a NAT instance | Runs without my laptop. A NAT instance (~$7/month) instead of a NAT gateway (~$33/month + data) | [003](docs/adr/003-transform-orchestration-mwaa-serverless.en.md), [024](docs/adr/024-daily-workflow.en.md) |
+| MWAA Serverless in a private VPC with a NAT instance | Runs without my laptop. A NAT instance (\~$7/month) instead of a NAT gateway (\~$33/month + data) | [003](docs/adr/003-transform-orchestration-mwaa-serverless.en.md), [024](docs/adr/024-daily-workflow.en.md) |
 | Official measurements only on a short-lived EC2 | Laptop numbers are not comparable; the instance exists only while measuring | [017](docs/adr/017-benchmark-environment-ec2.en.md) |
 | Frozen per-scale benchmark tables | Daily pipeline changes can't affect results | [029](docs/adr/029-benchmark-scale-tables.en.md) |
 | One PostgreSQL configuration sized to the server | No per-query tuning; default settings measured separately | [028](docs/adr/028-phase4-pg-settings-and-reproducibility.en.md), [030](docs/adr/030-reproducibility-and-pg-settings-revisited.en.md) |

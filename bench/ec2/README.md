@@ -5,15 +5,15 @@ ADR-017·028·029·030·031. 4단계(2026-12-05)에서 쓴 절차를 넓혔다. 
 
 | 단계 | 무엇 | 예상 시간 |
 |---|---|---|
-| 준비 `setup.sh` | Python 환경, 레이아웃 4개 × S·M 사본, PG 설정·M 적재 | 25~30분 |
-| 1회차 `run_round.sh r1` | DuckDB 레이아웃 4개 × S·M, Athena silver_day·silver_nopart × S·M, PG 힙·인덱스 × Q1~Q3 × M | 약 1시간 10분 |
+| 준비 `setup.sh` | Python 환경, 레이아웃 4개 × S·M 사본, PG 설정·M 적재 | 25\~30분 |
+| 1회차 `run_round.sh r1` | DuckDB 레이아웃 4개 × S·M, Athena silver_day·silver_nopart × S·M, PG 힙·인덱스 × Q1\~Q3 × M | 약 1시간 10분 |
 | 2회차 `run_round.sh r2` | 같은 것 | 약 1시간 10분 |
 | 재현성 판정 `check_repro.py` | 두 회차 비교 | 1분 |
-| PG 기본값 `pg_default.sh` | 기본값 힙·인덱스 × Q1~Q3 + 쿼리별 EXPLAIN (기본값·ADR-028 설정) | 40~50분 |
+| PG 기본값 `pg_default.sh` | 기본값 힙·인덱스 × Q1\~Q3 + 쿼리별 EXPLAIN (기본값·ADR-028 설정) | 40\~50분 |
 | 근거 `evidence.sh` | M 파일 구조·DuckDB 프로파일 (레이아웃 4개), PG 칸 통계(correlation) | 5분 |
-| 로컬 vs S3 `s3_compare.sh` | DuckDB가 silver_day S·M을 S3에서 바로 읽기 1회 (ADR-011) | 10~15분 |
+| 로컬 vs S3 `s3_compare.sh` | DuckDB가 silver_day S·M을 S3에서 바로 읽기 1회 (ADR-011) | 10\~15분 |
 
-합계 약 4.5~5시간. 비용 약 1.5~2달러 (EC2 m7i.xlarge 약 1달러 + Athena 약 0.3달러 + 디스크).
+합계 약 4.5\~5시간. 비용 약 1.5\~2달러 (EC2 m7i.xlarge 약 1달러 + Athena 약 0.3달러 + 디스크).
 가장 오래 걸리는 것은 PG 인덱스 Q1 콜드(4단계: 약 214초 × 5회)다.
 
 ## 0. 전날까지 (노트북)

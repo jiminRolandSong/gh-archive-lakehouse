@@ -77,7 +77,7 @@ bench/
   config/          실행 설정 (규모, 반복, 콜드/웜, 비용 환산 기준)
   fetch_tables.py  규모별 고정 테이블을 S3에서 data/bench/로 받는다 (DuckDB 로컬 사본·PG 적재용)
   check_repro.py   같은 설정 두 회차의 중앙값 비교 (로컬 5% / Athena 15%, ADR-028), 판정을 repro_<시각>.jsonl로 기록
-  ec2/             측정용 EC2 절차: setup.sh(PG 16 설정·M 적재), run_round.sh(회차 측정), pg_default_q1.sh, README.md
+  ec2/             측정용 EC2 절차 (5·6단계 한 세션): setup.sh(레이아웃 4개 × S·M 사본, PG 설정·M 적재), run_round.sh(회차 측정), pg_default.sh(PG 기본값 Q1~Q3 + EXPLAIN), evidence.sh(M 구조·프로파일), README.md
   check_consistency.py  결과 파일에서 같은 규모·쿼리의 엔진 간 결과 해시 비교, 판정을 consistency_<시각>.jsonl로 기록 (불일치면 종료 코드 1)
   make_layout_tables.py  5단계 변형 테이블을 bench/layouts/<레이아웃>/<규모>.sql 순서대로 한 번에 만들고 결과를 data/layout_records/에 (--allow-cloud, 사람이 실행)
   insert_hourly.py E2 변형 테이블 silver_hourly를 1시간 구간씩 INSERT로 채운다 (ADR-031, --allow-cloud, 사람이 실행)

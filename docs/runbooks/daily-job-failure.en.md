@@ -56,4 +56,7 @@ aws mwaa-serverless get-workflow-run --region us-east-1 --workflow-arn $ARN --ru
 - **Impact:** data and the Streamlit exports were fine. There is no insight file for 2026-12-05, and `latest.json` is from 12-04.
 - **Cause and fix:** the response ended at `max_tokens` 1024 without any text. `max_tokens` was raised to 4096, and a response that ends without text now logs its block types and usage (PR #43). A new code zip was uploaded and the workflow updated at 08:20 UTC (from the S3 code version and workflow modification times. This looks like the PR #43 deployment; a successful run in step 3 confirms it).
 - **After apply:** `gh-archive-daily-missed` has been in ALARM since 08:22 UTC (the expected state from step 2).
-- **Remaining:** re-run 2026-12-05 once with step 3 and verify with step 4. Add the result to this case.
+- **Re-run (step 3):** run by hand for 2026-12-05 at 09:42 UTC (RunId `GQNKTWofqHLMQLp`). SUCCESS after 200 seconds.
+- **Verification (step 4):** all 4 result lines present (`PIPELINE_DBT_RESULT` returncode 0, `PIPELINE_EXPORT_RESULT`, `INSIGHT_RESULT` insight_date 2026-12-05, `PIPELINE_MAINTAIN_RESULT`). `exports/insights/date=2026-12-05/insight.json` and `latest.json` were written at 09:45:57 UTC. Insights succeeded with the deployed code, which also confirms the PR #43 deployment.
+- **Alarm:** at the time of checking (09:48 UTC), `gh-archive-daily-missed` was still in ALARM. It returns to OK once the success metric is reflected.
+- **Lesson:** running once right after the deployment (apply) would have avoided the alarm and recovered the insight the same day. Keep "run once right after apply" from step 2 as the last step of every deployment.

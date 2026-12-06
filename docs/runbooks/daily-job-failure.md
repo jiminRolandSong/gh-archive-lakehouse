@@ -55,4 +55,7 @@ aws mwaa-serverless get-workflow-run --region us-east-1 --workflow-arn $ARN --ru
 - **영향:** 데이터와 Streamlit 내보내기는 정상. 2026-12-05 인사이트 파일이 없고 `latest.json`은 12-04 것.
 - **원인과 수정:** 응답이 `max_tokens` 1024에서 글 없이 끝났다. `max_tokens`를 4096으로 올리고, 글 없이 끝나면 블록 종류·사용량을 남기게 고쳤다 (PR #43). 08:20 UTC에 새 코드 zip이 올라가고 워크플로가 갱신됐다 (S3 코드 버전·워크플로 수정 시각 기준. PR #43이 들어간 배포로 보이며, 3번 실행이 성공하면 확인된다).
 - **apply 뒤:** `gh-archive-daily-missed`가 08:22 UTC부터 ALARM (2번의 예상된 상태).
-- **남은 일:** 3번으로 2026-12-05를 한 번 다시 돌리고 4번으로 확인한다. 그 결과를 이 사례에 덧붙인다.
+- **다시 돌림 (3번):** 09:42 UTC에 2026-12-05로 손 실행 (RunId `GQNKTWofqHLMQLp`). 200초 뒤 SUCCESS.
+- **확인 (4번):** 결과 줄 4개 모두 있음 (`PIPELINE_DBT_RESULT` returncode 0, `PIPELINE_EXPORT_RESULT`, `INSIGHT_RESULT` insight_date 2026-12-05, `PIPELINE_MAINTAIN_RESULT`). `exports/insights/date=2026-12-05/insight.json`과 `latest.json`이 09:45:57 UTC에 생김. 같은 코드로 인사이트가 성공했으므로 PR #43 배포도 확인됨.
+- **알람:** 확인 시점(09:48 UTC)에는 `gh-archive-daily-missed`가 아직 ALARM이었다. 성공 지표가 반영되면 OK로 돌아온다.
+- **배운 것:** 배포(apply) 뒤 바로 한 번 실행했으면 알람이 울리지 않고 인사이트도 같은 날 복구됐다. 2번의 "apply 직후 한 번 실행"을 배포 절차의 마지막 단계로 지킨다.

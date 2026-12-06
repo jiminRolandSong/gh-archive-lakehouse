@@ -3,12 +3,12 @@
 한국어 · [English](027-remove-snowflake.en.md)
 
 - 상태: 승인 (2026-11-29)
-- 관련: ADR-008·015 (Snowflake는 기준값 측정까지만), ADR-019 (새 저장소), ADR-020 (v1 Lambda를 가져오지 않음), ADR-024~026
+- 관련: ADR-008·015 (Snowflake는 기준값 측정까지만), ADR-019 (새 저장소), ADR-020 (v1 Lambda를 가져오지 않음), ADR-024\~026
 - 절차: `docs/runbooks/remove-snowflake.md`
 
 ## 배경
-Snowflake 기준값(Q1~Q4)은 2026-11-28에 측정을 마쳤다 (PR #6, `bench/results/snowflake_native_M_20261128T063423Z.jsonl`).
-수집·변환·인사이트·대시보드가 모두 S3 + Iceberg + Athena로 옮겨져(PR #7~#13) 파이프라인에서 Snowflake를 읽거나 쓰는 곳이 없다.
+Snowflake 기준값(Q1\~Q4)은 2026-11-28에 측정을 마쳤다 (PR #6, `bench/results/snowflake_native_M_20261128T063423Z.jsonl`).
+수집·변환·인사이트·대시보드가 모두 S3 + Iceberg + Athena로 옮겨져(PR #7\~#13) 파이프라인에서 Snowflake를 읽거나 쓰는 곳이 없다.
 
 ## 결정
 1. **Snowflake 쪽은 GH Archive 관련 객체를 모두 지운다.** `GH_ARCHIVE` 데이터베이스(RAW, dbt_jimin_dev, BENCH 스키마), `BENCH_WH`·`COMPUTE_WH`,

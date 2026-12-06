@@ -37,17 +37,17 @@ GH Archive ─(EventBridge 매시)→ Lambda ─→ S3 raw/year=/month=/day=/hou
 - Lambda는 S3 업로드만 한다. Snowflake 코드는 남기지 않는다 (ADR-002, 008)
 - silver 컬럼은 벤치마크 쿼리가 쓰는 것만. event_id는 string (ADR-006)
 - 파티션 `day(created_at)`, 정렬 없음, 매일 어제 파티션 컴팩션, 스냅샷 7일 (ADR-006, 007)
-- dbt 증분 = 날짜 범위(`start_day`·`end_day`, 기본 어제)를 pre_hook DELETE 후 append. 다음 날 0~2시 파일까지 읽고 created_at으로 거른다. bronze·silver는 `full_refresh=false`. silver_pr_labels도 day 파티션 (ADR-022)
+- dbt 증분 = 날짜 범위(`start_day`·`end_day`, 기본 어제)를 pre_hook DELETE 후 append. 다음 날 0\~2시 파일까지 읽고 created_at으로 거른다. bronze·silver는 `full_refresh=false`. silver_pr_labels도 day 파티션 (ADR-022)
 - gold 마트는 가장 최근 데이터 날짜를 포함한 90일(`gold_window_days`)만 매일 다시 계산한다. v1 마트 로직을 Athena 문법으로 옮겼다 (ADR-023)
 - 매일 작업 = MWAA Serverless `gh-archive-daily` 03:30 UTC: `dbt_build`(실행 예정일의 전날, 날짜를 dbt에 직접 넘김) → `maintain_tables`(VACUUM 7일). OPTIMIZE 없음(파티션당 파일 1개). 워크플로는 Terraform이 CloudFormation 스택으로, 코드 zip은 사람이 `build_bundle.py`로 빌드·업로드. 실패 이벤트·26시간 성공 없음 → SNS 메일, 대시보드 `gh-archive` (ADR-024)
 - 매일 인사이트 = `generate_insights`(dbt_build 뒤, maintain_tables와 나란히): gold 마트 3개 → Claude API(`claude-sonnet-5-5`, urllib) → `s3://<lake>/exports/insights/latest.json`·날짜별 파일. API 키는 SSM SecureString `/gh-archive/anthropic-api-key` (사람이 CLI로, Terraform 밖) (ADR-025)
 - Streamlit = 매일 작업 `export_gold`가 쓴 `exports/gold/*.json`과 인사이트 `latest.json`만 읽음. 읽기 전용 IAM 사용자 `gh-archive-streamlit`(exports/* GetObject만, 키는 CLI로 만들어 Streamlit Secrets에). 생성 버튼 없음, Community Cloud 새 앱 (ADR-026)
 - dbt는 하루 1회 실행한다 (ADR-015)
-- Trino는 사용하지 않는다. Snowflake는 **제거 전 기준값 측정(Q1~Q4) 용도로만** 쓰고, 그 뒤 파이프라인에서 완전히 제거한다 (ADR-008, 015)
+- Trino는 사용하지 않는다. Snowflake는 **제거 전 기준값 측정(Q1\~Q4) 용도로만** 쓰고, 그 뒤 파이프라인에서 완전히 제거한다 (ADR-008, 015)
 - Snowflake는 2026-11-29에 제거했다 (DB·웨어하우스·역할·S3 연동, v1 Lambda·ECR·역할, `airflow/`). 기준값 측정 코드·결과(`bench/*snowflake*`)만 보관용으로 남는다. 다시 실행할 수 없다 (ADR-027)
 - 범위는 1차 / 2차 완성선으로 나뉜다. 2차 작업은 1차 완료 전에 시작하지 않는다 (ADR-015)
-- 고정 기간은 **2026년 7월**: XS = 07-22 14시, S = 07-22, M = 07-20~26, L = 07-01~30 (ADR-016)
-- PostgreSQL은 서버 크기 기준 설정 한 벌로 측정한다 (`shared_buffers` 4GB, `work_mem` 256MB 등, 쿼리별 조정 없음, 실제 값을 결과에 기록). 재현성 임계값은 로컬 엔진 5% / Athena 15%, 짧은 쿼리는 차이 0.05초 / 0.5초 이하면 통과 (ADR-028). PG 주 결과는 ADR-028 설정, 6단계에서 기본값도 Q1~Q3 × 힙·인덱스로 함께 잰다 (ADR-030)
+- 고정 기간은 **2026년 7월**: XS = 07-22 14시, S = 07-22, M = 07-20\~26, L = 07-01\~30 (ADR-016)
+- PostgreSQL은 서버 크기 기준 설정 한 벌로 측정한다 (`shared_buffers` 4GB, `work_mem` 256MB 등, 쿼리별 조정 없음, 실제 값을 결과에 기록). 재현성 임계값은 로컬 엔진 5% / Athena 15%, 짧은 쿼리는 차이 0.05초 / 0.5초 이하면 통과 (ADR-028). PG 주 결과는 ADR-028 설정, 6단계에서 기본값도 Q1\~Q3 × 힙·인덱스로 함께 잰다 (ADR-030)
 - 벤치마크는 규모별 고정 테이블을 읽는다: Glue DB `gh_archive_bench_<레이아웃>_<규모>` 안의 `silver_events`·`silver_pr_labels` (silver에서 CTAS로 복사, 만든 뒤 변경 금지). SQL은 테이블 이름만 쓰고 실행기가 DB(Athena)·뷰(DuckDB)·스키마(PG)를 고른다. 실행기 파일은 `<엔진>_engine.py` (ADR-029)
 - 5단계 변형 테이블(ADR-031): `silver_nopart`(E1, 파티션 없음)·`silver_hourly`(E2, 1시간씩 INSERT)는 `silver_day`에서, `bronze_day`(E5)는 운영 bronze에서 만든다. 실험이 읽는 테이블만 담는다. E5 bronze 쿼리는 `bench/queries/e5/duckdb/q4_label_usage.sql`(동결, 쿼리 이름은 v1과 같고 silver Q4와 해시가 같아야 유효). 레이아웃별 테이블·쿼리 세트·쿼리는 `bench/engines/common.py`의 `LAYOUTS`. DuckDB 읽은 파일 수·바이트는 측정과 따로 1회 기록
 - Q4는 라벨별 "라벨이 붙은 PR 수"(`count(distinct repo_id, pr_number)`) 일별 Top 20 (ADR-016)
@@ -134,7 +134,7 @@ bench/spike/       1단계 스파이크용 측정 스크립트 (크기표 등)
 7. 엔진 간 결과(행 수 + 정렬 후 해시)가 다르면 그 측정은 무효로 표시하고 원인을 조사한다.
 8. 수치를 손으로 옮기지 않는다. 표와 그래프는 `bench/report/`가 결과 파일에서 생성한다.
 9. 레이아웃 실험은 엔진을 고정하고 저장 방식만, 엔진 비교는 테이블을 고정하고 엔진만 바꾼다. 한 실험에서 섞지 않는다.
-10. 고정 기간은 2026년 7월(UTC, ADR-016). 규모 XS/S/M/L = 07-22 14시 / 07-22 / 07-20~26 / 07-01~30.
+10. 고정 기간은 2026년 7월(UTC, ADR-016). 규모 XS/S/M/L = 07-22 14시 / 07-22 / 07-20\~26 / 07-01\~30.
 11. 비용: Athena는 스캔 TB × $5(쿼리당 최소 10MB). DuckDB·PG는 측정에 쓴 EC2(m7i.xlarge) 시간당 요금 × 실행 시간 (요금과 조회 날짜는 `bench/config/`). Snowflake 기준값은 크레딧 × 실행 시간(60초 최소 과금 반영). 원본 숫자(실행 시간, 스캔 바이트)도 함께 저장한다. 로컬 사본 전송 비용은 같은 리전이라 0임을 기록한다.
 12. PostgreSQL은 힙(인덱스 없음)과 인덱스(`created_at` BRIN, `repo_id` B-tree) 두 레이아웃으로 측정하고, 인덱스 생성 시간과 크기를 기록한다.
 13. Snowflake 기준값은 엔진 비교 표와 분리해 "이전 구조"로 표시한다.
@@ -185,13 +185,13 @@ python ingestion/check_hour_sizes.py 2026-07   # 한 달치 시간별 파일 크
 
 | 단계 | 핵심 완료 기준 |
 |---|---|
-| 0 설계 고정 ✅ | ADR 001~015, 쿼리 목록 확정 (1단계 중 ADR 016~019 추가) |
+| 0 설계 고정 ✅ | ADR 001\~015, 쿼리 목록 확정 (1단계 중 ADR 016\~019 추가) |
 | 1 스파이크 ✅ | 설계 문서 §7 체크리스트 12개 전부 결과 기록, 7월 데이터 크기표, silver 크기 판단, CACHES.md. AWS·EC2 항목은 `infra/terraform/spike/`로 |
 | 2 클라우드 + CI | Terraform(S3 state, 스캔 상한·Budgets 포함, 측정용 EC2 모듈), 기존 EventBridge 가져오기(Lambda는 3단계에 새로, ADR-020), CI(lint·pytest·plan, OIDC) |
 | 3 파이프라인 마이그레이션 | **Snowflake 기준값 먼저 측정**, bronze→silver→gold, dbt tests·멱등성, 노트북 없이 매일 작업 동작, Streamlit 동일 동작, Snowflake 완전 제거 |
 | 4 벤치마크 하네스 ✅ | 쿼리 v1 동결, 설정 기반 실행, 메타데이터·정합성 자동화, 재현성 검증(EC2: 38/44, 6단계 첫 측정에서 재확인, ADR-030) |
 | 5 레이아웃 실험 | 1차: E1·E2·E4·E5 × DuckDB, E1·E4 × Athena (S·M) / 2차: E3, L |
-| 6 엔진 비교 | 1차: DuckDB·Athena × Q1~Q7 × S·M + PG(힙·인덱스) × Q1~Q3 × M / 2차: 전체 |
+| 6 엔진 비교 | 1차: DuckDB·Athena × Q1\~Q7 × S·M + PG(힙·인덱스) × Q1\~Q3 × M / 2차: 전체 |
 | 7 마무리 | README, 깨끗한 EC2에서 재현, 리소스 정리 |
 
 작업을 마칠 때는 해당 단계 완료 기준 중 무엇을 충족했고 무엇이 남았는지 PR 설명에 체크리스트로 적는다.

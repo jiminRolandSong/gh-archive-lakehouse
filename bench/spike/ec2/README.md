@@ -29,8 +29,8 @@ terraform apply -var create_ec2=false
 
 ## silver "너무 작음" 기준 ② (M 규모, 2026-11-28 추가)
 설계 §5: silver L이 메모리보다 훨씬 작고(①, 충족) **M에서 엔진 간 시간 차이가 측정 오차 수준**이면(②) "너무 작음"이다.
-`m_check.sh`가 M(07-20~26) raw 168개를 받아 bronze·silver Parquet(M 크기표)을 만들고, PostgreSQL에 적재한 뒤,
-임시 Q1~Q3(`bench/spike/sql/m_check/`, v1 마트 로직, 4단계 동결 전)를 DuckDB·PG로 콜드 3회·웜 3회씩 실행한다.
+`m_check.sh`가 M(07-20\~26) raw 168개를 받아 bronze·silver Parquet(M 크기표)을 만들고, PostgreSQL에 적재한 뒤,
+임시 Q1\~Q3(`bench/spike/sql/m_check/`, v1 마트 로직, 4단계 동결 전)를 DuckDB·PG로 콜드 3회·웜 3회씩 실행한다.
 두 엔진의 결과(요약값 한 행)가 같은지도 확인한다.
 
 EC2 안에서 (setup.sh 실행 뒤):

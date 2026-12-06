@@ -169,3 +169,14 @@ def test_file_structure_and_profile_summaries():
     ]
     [p] = profile_summary(profiles)
     assert (p["scans"], p["files_read"], p["rows_scanned"]) == (2, 1, 105)
+
+
+def test_layout_experiments_ignore_s3_direct_reads():
+    local = row("duckdb", "silver_day", "q5_one_day", "cold", 1.0, run_id="r1")
+    s3 = {
+        **row("duckdb", "silver_day", "q5_one_day", "cold", 9.0, run_id="r2"),
+        "data_location_id": "s3",
+    }
+    picked = measurement_rows([local, s3], since=None)
+    assert [r["client_seconds"] for r in picked] == [1.0]
+    assert run_label(s3) == check_consistency.run_label(s3) == "duckdb/silver_day/s3"

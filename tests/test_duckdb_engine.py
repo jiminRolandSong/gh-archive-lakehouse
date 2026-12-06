@@ -36,3 +36,22 @@ def test_every_layout_query_has_a_duckdb_sql_file():
     for layout, spec in LAYOUTS.items():
         for query in spec["queries"]:
             assert query_path(layout, "duckdb", query).exists(), (layout, query)
+
+
+def test_view_sql_local_copy_and_s3_direct_read():
+    from duckdb_engine import view_sql
+
+    local = {"dir": "data/bench/silver_day_m/silver_events", "version": "00000-abc"}
+    assert view_sql("silver_events", local) == (
+        "create view silver_events as select * from iceberg_scan("
+        "'data/bench/silver_day_m/silver_events', allow_moved_paths = true, version = '00000-abc')"
+    )
+    s3 = {
+        **local,
+        "s3_location": "s3://lake/bench/silver_day_m/silver_events/",
+        "s3_region": "us-east-1",
+    }
+    assert view_sql("silver_events", s3) == (
+        "create view silver_events as select * from iceberg_scan("
+        "'s3://lake/bench/silver_day_m/silver_events/', version = '00000-abc')"
+    )

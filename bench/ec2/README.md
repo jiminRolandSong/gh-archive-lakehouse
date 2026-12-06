@@ -11,8 +11,9 @@ ADR-017·028·029·030·031. 4단계(2026-12-05)에서 쓴 절차를 넓혔다. 
 | 재현성 판정 `check_repro.py` | 두 회차 비교 | 1분 |
 | PG 기본값 `pg_default.sh` | 기본값 힙·인덱스 × Q1~Q3 + 쿼리별 EXPLAIN (기본값·ADR-028 설정) | 40~50분 |
 | 근거 `evidence.sh` | M 파일 구조·DuckDB 프로파일 (레이아웃 4개) | 5분 |
+| 로컬 vs S3 `s3_compare.sh` | DuckDB가 silver_day S·M을 S3에서 바로 읽기 1회 (ADR-011) | 10~15분 |
 
-합계 약 4~5시간. 비용 약 1.5~2달러 (EC2 m7i.xlarge 약 1달러 + Athena 약 0.3달러 + 디스크).
+합계 약 4.5~5시간. 비용 약 1.5~2달러 (EC2 m7i.xlarge 약 1달러 + Athena 약 0.3달러 + 디스크).
 가장 오래 걸리는 것은 PG 인덱스 Q1 콜드(4단계: 약 214초 × 5회)다.
 
 ## 0. 전날까지 (노트북)
@@ -74,7 +75,13 @@ setsid nohup bash bench/ec2/pg_default.sh > ~/pg_default.log 2>&1 < /dev/null &
 setsid nohup bash bench/ec2/evidence.sh > ~/evidence.log 2>&1 < /dev/null &
 ```
 
-## 7. 결과 올리기와 EC2 지우기
+## 7. 로컬 vs S3 (EC2 안)
+```bash
+setsid nohup bash bench/ec2/s3_compare.sh > ~/s3_compare.log 2>&1 < /dev/null &
+```
+끝의 정합성 검사에 `duckdb/silver_day/s3`가 다른 실행과 같은 답(match)으로 나와야 한다.
+
+## 8. 결과 올리기와 EC2 지우기
 EC2 안:
 ```bash
 aws s3 cp bench/results/ s3://<LAKE_BUCKET>/bench-results/ --recursive --exclude "snowflake_native_*"

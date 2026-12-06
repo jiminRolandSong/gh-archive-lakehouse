@@ -29,12 +29,16 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def run_label(row: dict) -> str:
-    """사람이 읽는 실행 이름: 엔진/레이아웃[/PG 레이아웃]."""
+    """사람이 읽는 실행 이름: 엔진/레이아웃[/PG 레이아웃][/s3]."""
     parts = [row["engine"]]
     if row.get("layout_id") and row["layout_id"] != row["engine"]:
         parts.append(row["layout_id"])
     if row.get("pg_layout"):
         parts.append(row["pg_layout"])
+    if (
+        row.get("data_location_id") == "s3"
+    ):  # DuckDB S3 직접 읽기 (ADR-011)는 다른 실행으로 센다
+        parts.append("s3")
     return "/".join(parts)
 
 

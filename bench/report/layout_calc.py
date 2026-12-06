@@ -59,20 +59,28 @@ EXPERIMENTS = [
 
 
 def run_label(row: dict) -> str:
-    """check_consistency.run_label과 같다: 엔진/레이아웃[/PG 레이아웃] (테스트가 확인)."""
+    """check_consistency.run_label과 같다: 엔진/레이아웃[/PG 레이아웃][/s3] (테스트가 확인)."""
     parts = [row["engine"]]
     if row.get("layout_id") and row["layout_id"] != row["engine"]:
         parts.append(row["layout_id"])
     if row.get("pg_layout"):
         parts.append(row["pg_layout"])
+    if (
+        row.get("data_location_id") == "s3"
+    ):  # DuckDB S3 직접 읽기 (ADR-011)는 다른 실행으로 센다
+        parts.append("s3")
     return "/".join(parts)
 
 
 def measurement_rows(rows: list[dict], since: str | None) -> list[dict]:
-    """정식 측정 행만 (official, 시간 칸 있음). since가 있으면 그 run_id 이후만."""
+    """정식 측정 행만 (official, 시간 칸 있음, 로컬 사본). since가 있으면 그 run_id 이후만."""
     picked = []
     for row in rows:
         if not row.get("official") or "client_seconds" not in row or "mode" not in row:
+            continue
+        if (
+            row.get("data_location_id") == "s3"
+        ):  # 레이아웃 실험은 로컬 사본만 (S3 비교는 6단계)
             continue
         if since and row["run_id"] < since:
             continue

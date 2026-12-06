@@ -72,6 +72,7 @@ bench/
   queries/e5/      실험 E5의 bronze Q4 (DuckDB만, 동결, ADR-031)
   engines/         엔진별 실행기. 파일 하나 = 엔진 하나 (duckdb_engine.py, athena_engine.py, postgres_engine.py, snowflake_native.py)
                    예외: common.py = 엔진과 상관없는 공용 함수 (결과 해시, 순서 섞기, 중앙값 요약, git 정보, 결과 추가)
+                   예외: duckdb_profile.py = DuckDB 쿼리 프로파일 1회 기록 (읽은 파일·행, 측정과 따로, ADR-031 결정 3)
   layouts/         벤치마크 테이블 생성 SQL. 레이아웃마다 폴더 하나 (silver_day = 규모별 고정 테이블, 5단계 변형 테이블)
   config/          실행 설정 (규모, 반복, 콜드/웜, 비용 환산 기준)
   fetch_tables.py  규모별 고정 테이블을 S3에서 data/bench/로 받는다 (DuckDB 로컬 사본·PG 적재용)
@@ -129,7 +130,7 @@ bench/spike/       1단계 스파이크용 측정 스크립트 (크기표 등)
 11. 비용: Athena는 스캔 TB × $5(쿼리당 최소 10MB). DuckDB·PG는 측정에 쓴 EC2(m7i.xlarge) 시간당 요금 × 실행 시간 (요금과 조회 날짜는 `bench/config/`). Snowflake 기준값은 크레딧 × 실행 시간(60초 최소 과금 반영). 원본 숫자(실행 시간, 스캔 바이트)도 함께 저장한다. 로컬 사본 전송 비용은 같은 리전이라 0임을 기록한다.
 12. PostgreSQL은 힙(인덱스 없음)과 인덱스(`created_at` BRIN, `repo_id` B-tree) 두 레이아웃으로 측정하고, 인덱스 생성 시간과 크기를 기록한다.
 13. Snowflake 기준값은 엔진 비교 표와 분리해 "이전 구조"로 표시한다.
-14. 노트북에서 잰 시간은 `bench/results/`에 남기지 않는다. 결과 행의 하드웨어 칸에 인스턴스 종류와 디스크 설정(gp3 50GB, 3,000 IOPS, 125MB/s)을 기록한다.
+14. 노트북에서 잰 시간은 `bench/results/`에 남기지 않는다. 시간 측정이 아닌 저장 구조·프로파일 기록(`files_*`, `explain_duckdb_*`)은 노트북에서 만들어도 남길 수 있다 (2026-12-06 결정, 프로파일의 latency는 참고용). 결과 행의 하드웨어 칸에 인스턴스 종류와 디스크 설정(gp3 50GB, 3,000 IOPS, 125MB/s)을 기록한다.
 
 ## 6. 비용·클라우드 안전 규칙
 
@@ -162,6 +163,7 @@ make bench ENGINE=postgres LAYOUT=silver_day SCALE=s ARGS="--pg-layout heap"   #
 python bench/make_layout_tables.py --layouts silver_hourly bronze_day --scales s m --allow-cloud   # 변형 테이블 한 번에 만들기 (Athena 비용, 사람이 실행)
 python bench/insert_hourly.py --scale s --allow-cloud   # E2 silver_hourly 채우기 (Athena 비용, 사람이 실행. 빈 테이블은 bench/layouts/silver_hourly/<규모>.sql 1/4)
 python bench/inspect_files.py --layout silver_hourly --scale s --write   # 파일·행 그룹 구조 기록 (사본을 먼저 fetch)
+python bench/engines/duckdb_profile.py --layout silver_nopart --scale s --write   # 쿼리가 실제로 읽은 파일·행 (프로파일 1회)
 make report
 make lint test
 pip install -r requirements-dev.txt && ruff check . && ruff format --check . && pytest   # CI의 python 작업과 같음 (v1 파일 6개는 pyproject.toml에서 제외)

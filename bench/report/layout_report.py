@@ -82,14 +82,14 @@ def evidence_tables(files: list[dict], profiles: list[dict]) -> list[str]:
     out += ["", "## 근거: DuckDB 쿼리 프로파일 (`explain_duckdb_*`)", ""]
     if profiles:
         out += [
-            "| 레이아웃 | 규모 | 쿼리 | 스캔 연산자 | 읽은 파일 | 읽은 행 |",
+            "| 레이아웃 | 규모 | 쿼리 | 스캔 연산자 | 읽은 파일 | 스캔이 내보낸 행 |",
             "|---|---|---|---|---|---|",
         ]
         for p in profiles:
             files_read = "-" if p["files_read"] is None else f"{p['files_read']:,}"
             out.append(
                 f"| `{p['layout']}` | {p['scale']} | {p['query']} | {p['scans']} "
-                f"| {files_read} | {p['rows_scanned']:,} |"
+                f"| {files_read} | {p['rows_out']:,} |"
             )
     else:
         out.append("(기록 없음)")

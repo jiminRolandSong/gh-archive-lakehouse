@@ -235,7 +235,10 @@ def file_structure_summary(records: list[dict]) -> list[dict]:
 
 
 def profile_summary(records: list[dict]) -> list[dict]:
-    """explain_duckdb_* 기록 → (레이아웃, 규모, 쿼리)별 가장 최근: 읽은 파일 수·행 수 (스캔 연산자 합)."""
+    """explain_duckdb_* 기록 → (레이아웃, 규모, 쿼리)별 가장 최근: 읽은 파일 수, 스캔이 내보낸 행 (스캔 연산자 합).
+
+    operator_rows_scanned는 쓰지 않는다: DuckDB 1.5.5 iceberg_scan에서 실제의 18배로 나온다 (duckdb_profile.py).
+    """
     latest = latest_by(records, ("layout_id", "scale", "query"), "profiled_at")
     summary = []
     for (layout, scale, query), r in sorted(latest.items()):
@@ -251,9 +254,7 @@ def profile_summary(records: list[dict]) -> list[dict]:
                 "files_read": sum(int(f) for f in files_read if f is not None)
                 if any(f is not None for f in files_read)
                 else None,
-                "rows_scanned": sum(
-                    s.get("operator_rows_scanned", 0) for s in r["scans"]
-                ),
+                "rows_out": sum(s.get("operator_cardinality", 0) for s in r["scans"]),
             }
         )
     return summary

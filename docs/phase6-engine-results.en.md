@@ -8,6 +8,7 @@
 - **PostgreSQL was 10–60× slower than DuckDB on Q1–Q3.** As row storage, the same data is a 3.28 GB heap, about 4× the 795 MB of Parquet.
 - **In PostgreSQL an index made Q1 6× slower, and raising `work_mem` removed the parallel plan and made warm runs slower** (based on execution plans).
 - Reading directly from S3, the network took 24–40% of large scans and up to 97% of small queries.
+- **Cost break-even:** keeping the EC2 on costs about $151/month. On M, DuckDB becomes cheaper than Athena only above 57 (full scan) to 4,343 (small query) runs per hour, depending on the query. Below that, Athena is cheaper.
 - Condition: results are for up to one week (795 MB), a size that fits in the test server's memory.
 
 Results of keeping the table (`silver_day`) fixed and changing only the engine.
@@ -63,8 +64,34 @@ Interpretation:
   while DuckDB is capped by one EC2 disk (gp3 125 MB/s) and 4 vCPUs. At the L scale the order could flip (second round, not measured).
 - **PG is slow because of its storage structure.** A PG heap is row storage, so even when Q1–Q3 use two or three columns, whole rows are read. The same M data is 3.28 GB in PG (heap)
   but 795 MB as Iceberg Parquet (columnar, compressed). On top of that, aggregation sorts spill to disk (external merge in EXPLAIN).
-- **Cost:** per-query cost is lowest for DuckDB in every cell. But that divides the EC2 price only over run time; counting all the time the EC2 is on changes it (see limitations).
+- **Cost:** per-query cost is lowest for DuckDB in every cell. But that divides the EC2 price only over run time; counting all the time the EC2 is on changes it (see break-even below).
   Athena bills by bytes scanned: one M Q7a run costs $0.0036, and the same query reading only two columns costs $0.00044 (phase 5 E4).
+
+## Break-even: an always-on EC2 vs Athena
+The per-query cost above divides the EC2 price only over run time, so DuckDB always looks cheaper. Running on EC2 for real, you pay while no query is running too.
+So I assumed the EC2 stays on all day and calculated how many queries per hour it takes for it to be cheaper than Athena (the "손익분기" (break-even) table in the report, assumptions in `bench/config/breakeven.toml`).
+
+- EC2 fixed cost: m7i.xlarge $0.2016/hour + gp3 50 GB = **$0.2071/hour, about $151/month** (On-Demand, no discounts, checked 2026-12-06).
+- Break-even = fixed cost / Athena cost per query, assuming one kind of query is repeated.
+- Capacity = 3600 s / warm median: the most runs per hour when running one at a time (concurrency was not measured).
+
+M, DuckDB (capacity is computed from unstable cells' times, so it is approximate):
+
+| Query | Athena per query | Break-even (queries/hour) | Per day | DuckDB capacity (queries/hour) |
+|---|---|---|---|---|
+| Q7a (full 795 MB) | $0.003619 | 57 | 1,373 | 1,875 |
+| Q3 | $0.001945 | 106 | 2,555 | 1,304 |
+| Q1 | $0.001044 | 198 | 4,759 | 1,180 |
+| Q2 | $0.000615 | 337 | 8,080 | 3,358 |
+| Q4 (0.3 MB scanned → billed at 10 MB minimum) | $0.000048 | 4,343 | 104,235 | 360,000 |
+
+Interpretation:
+- **The more a query reads, the sooner EC2 becomes cheaper.** Q7a, which reads all of M, makes EC2 cheaper above 57 runs per hour (about one a minute).
+  Q4 reads almost nothing, so Athena (with its 10 MB minimum) charges little per query, and EC2 needs more than 4,343 runs per hour.
+- **A dashboard people open now and then (a few hundred times a day or less) stays below break-even for every query.** At that usage Athena, with no server to keep on, is cheaper.
+- **PostgreSQL cannot reach break-even with one server on Q1 and Q2** (capacity Q1 heap 165 < 198, Q2 heap 319 < 337). It is too slow to run that many. Q3 barely reaches it (heap 118 ≥ 106).
+- With larger data, Athena's per-query cost rises with the scan while the EC2 fixed cost stays, so break-even goes down. But one EC2's capacity goes down too (L was not measured).
+- Not included: reserved or Savings Plans discounts (they would lower break-even further), keeping the copy up to date, operations staff, concurrency.
 
 ## DuckDB local copy vs direct S3 read (ADR-011)
 On the same EC2, the same table was read directly from S3 and measured once (`duckdb_s3_silver_day_*`). Network share = (S3 − local) / S3.
@@ -85,6 +112,9 @@ Evidence: `explain_pg_q{1,2,3}_silver_day_m_{heap,index}_{default,tuned}_2026120
 Times for the default settings were measured once and are reference values; conclusions come from differences in the execution plans.
 
 **1. Creating an index made Q1 6× slower** (cold heap 35.9 s → index 211.5 s; the index cell has no unstable mark).
+
+![M cold median, log scale](../bench/report/output/phase6_M_cold.png)
+
 - Q1 is a 7-day moving sum per `repo_id` (window function), so it needs input sorted by `repo_id`.
 - In the index schema, to avoid a large sort, the planner chose an Index Scan that walks the `repo_id` B-tree **from start to end** (under an Incremental Sort).
   That walk fetches 27.85M rows from the heap one by one in B-tree order (BUFFERS: shared hit 27,341,711 + read 430,571).
@@ -138,7 +168,7 @@ The L scale (one month) and E3 (sorting) are in the second round and were not me
 
 ## Limitations
 - DuckDB and PG results come from one EC2 instance (4 vCPU). The number of Athena servers is unknown.
-- Cost is converted in proportion to EC2 run time, so the whole time the EC2 was on (setup, idle) is not included. Athena, billed per query, has no idle cost.
+- The per-query cost in the tables is converted in proportion to EC2 run time, so the whole time the EC2 was on (setup, idle) is not included. Athena, billed per query, has no idle cost. The calculation that includes the time it stays on is in the "Break-even" section.
 - The Snowflake baseline is the previous architecture, measured on 2026-11-28 from a laptop client, and can't be re-measured (ADR-027).
 - PG default settings and DuckDB direct S3 reads are reference values measured once.
 - With 48/100 failing the reproducibility check, many cells are unstable. Conclusions were drawn only from unmarked cells, direction-confirmed cells (ADR-032, direction only), and execution plans.

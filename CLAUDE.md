@@ -84,7 +84,7 @@ bench/
   inspect_files.py 로컬 사본의 파일·행 그룹(created_at 범위)·칸별 크기 기록 → files_*.jsonl (쿼리 실행 없음, 시간 칸 없음, ADR-031 결정 3). SQL은 inspect/
   pg_load.py       로컬 사본을 PostgreSQL 스키마 <레이아웃>_<규모>_<heap|index>에 적재, 적재·인덱스 시간과 크기 기록
   results/         측정 결과 JSONL (추가만, 수정·삭제 금지)
-  report/          결과 → 표/그래프. layout_report.py(5단계, 계산은 layout_calc.py) → report/output/phase5_layout.md·phase5_<실험>.png,
+  report/          결과 → 표/그래프. direction.py = 불안정 칸 방향 확정(ADR-032). layout_report.py(5단계, 계산은 layout_calc.py) → report/output/phase5_layout.md·phase5_<실험>.png,
                    engine_report.py(6단계, 계산은 engine_calc.py) → report/output/phase6_engines.md·phase6_<규모>.png
   CACHES.md        엔진별 캐시와 콜드 상태 만드는 방법 (실제 확인한 내용만)
 infra/terraform/   AWS 리소스 (측정용 EC2 모듈 포함)
@@ -122,7 +122,7 @@ bench/spike/       1단계 스파이크용 측정 스크립트 (크기표 등)
 2. `bench/results/`는 추가만 한다. 기존 결과를 수정·삭제하지 않는다.
 3. 결과 행마다 자동 기록: 엔진·버전, 하드웨어, 데이터 위치, Iceberg 스냅샷 ID, 레이아웃 ID, 규모, 콜드/웜, 반복 번호, git SHA, 타임스탬프.
 4. **결과 캐시는 어떤 측정에서도 쓰지 않는다.**
-5. 콜드 5회, 웜 5회(웜업 1회 제외). 대표값은 중앙값, 최소·최대도 기록한다 (ADR-030. 2026-12-05 결과까지는 콜드 3회). 두 설정의 차이가 재현성 임계값 안이면 "차이 없음"으로 쓴다.
+5. 콜드 5회, 웜 5회(웜업 1회 제외). 대표값은 중앙값, 최소·최대도 기록한다 (ADR-030. 2026-12-05 결과까지는 콜드 3회). 두 설정의 차이가 재현성 임계값 안이면 "차이 없음"으로 쓴다. 재현성 판정에 실패한 칸(불안정)은 모든 회차에서 같은 쪽으로 1.3배 넘게 다를 때만 방향 결론을 쓰고, 크기는 회차별 범위로만 적는다 (ADR-032).
 6. 쿼리 순서는 라운드마다 섞는다. 엔진을 동시에 실행하지 않는다.
 7. 엔진 간 결과(행 수 + 정렬 후 해시)가 다르면 그 측정은 무효로 표시하고 원인을 조사한다.
 8. 수치를 손으로 옮기지 않는다. 표와 그래프는 `bench/report/`가 결과 파일에서 생성한다.
@@ -166,7 +166,7 @@ python bench/insert_hourly.py --scale s --allow-cloud   # E2 silver_hourly 채�
 python bench/inspect_files.py --layout silver_hourly --scale s --write   # 파일·행 그룹 구조 기록 (사본을 먼저 fetch)
 python bench/engines/duckdb_profile.py --layout silver_nopart --scale s --write   # 쿼리가 실제로 읽은 파일·행 (프로파일 1회)
 python bench/engines/duckdb_engine.py --layout silver_day --scale xs --data-location s3 --allow-cloud   # S3 직접 읽기 (ADR-011 로컬 vs S3, 결과 duckdb_s3_*)
-make report   # = layout_report.py + engine_report.py [--since <run_id>] [--until <run_id>]. 결과 파일에서 5·6단계 표·그래프를 다시 만든다 (--until = 그 run_id부터 빼기, 진단용 회차 제외)
+make report   # = layout_report.py + engine_report.py [--since <run_id>] [--until <run_id>] [--rounds r1.txt r2.txt ...]. 결과 파일에서 5·6단계 표·그래프를 다시 만든다 (--until = 그 run_id부터 빼기, --rounds = 방향 확정 판정 ADR-032)
 make lint test
 pip install -r requirements-dev.txt && ruff check . && ruff format --check . && pytest   # CI의 python 작업과 같음 (v1 파일 6개는 pyproject.toml에서 제외)
 python ingestion/check_hour_sizes.py 2026-07   # 한 달치 시간별 파일 크기·누락 확인 (다운로드 없음)

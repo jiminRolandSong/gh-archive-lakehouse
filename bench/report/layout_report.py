@@ -10,6 +10,7 @@ bench/results/의 결과 파일만 읽어 bench/report/output/에 쓴다. 손으
     python bench/report/layout_report.py                          # 모든 정식 결과, 칸마다 가장 최근 실행
     python bench/report/layout_report.py --since 20261210T000000Z  # 이 run_id 이후만 (한 EC2 세션으로 좁히기)
     python bench/report/layout_report.py --until 20261210T060000Z  # 이 run_id 전까지만 (진단용 추가 회차 빼기)
+    python bench/report/layout_report.py --rounds r1.txt r2.txt r3.txt  # 회차 목록으로 방향 확정 판정 (ADR-032)
 """
 
 import argparse
@@ -17,6 +18,7 @@ import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 
+from direction import add_layout_marks, layout_directions, read_round
 from layout_calc import (
     EXPERIMENTS,
     experiment_rows,
@@ -107,6 +109,7 @@ def markdown(lines, runs, files, profiles, since, until, git_sha) -> str:
         "- 정식 측정(EC2)만, (엔진, 레이아웃, 규모)마다 가장 최근 실행. 대표값 = 중앙값.",
         "- 판정: 두 중앙값 차이가 재현성 임계값(DuckDB 5% 또는 0.05초, Athena 15% 또는 0.5초) 안이면 **차이 없음** (ADR-030).",
         "- 표시: **무효** = 정합성 판정 mismatch·unstable, **불안정** = 재현성 판정 실패. 표시된 칸으로는 결론을 내지 않는다.",
+        "- 예외: **방향 확정** = 불안정 칸이지만 모든 회차에서 비율이 1.3배 이상(또는 1/1.3 이하)으로 같은 쪽. 어느 쪽이 빠른지만 결론으로 쓰고, 크기는 회차별 범위로만 적는다 (ADR-032).",
         "",
         "사용한 실행: "
         + ", ".join(
@@ -224,6 +227,12 @@ def main() -> None:
     parser.add_argument(
         "--until", help="이 run_id 전까지의 측정만 (그 run_id는 빠짐, 진단용 회차 제외)"
     )
+    parser.add_argument(
+        "--rounds",
+        type=Path,
+        nargs="+",
+        help="회차 목록 파일들 (한 줄에 결과 파일 하나). 주면 불안정 칸의 방향 확정을 판정한다 (ADR-032)",
+    )
     parser.add_argument("--out", type=Path, default=OUTPUT_DIR)
     args = parser.parse_args()
 
@@ -242,6 +251,9 @@ def main() -> None:
         invalid_marks(read_jsonl(files("consistency_"))),
         unstable_marks(read_jsonl(files("repro_"))),
     )
+    if args.rounds:
+        rounds = [read_round(path, REPO_ROOT) for path in args.rounds]
+        add_layout_marks(lines, layout_directions(rounds))
     structure = file_structure_summary(read_jsonl(files("files_")))
     profiles = profile_summary(read_jsonl(files("explain_duckdb_")))
 

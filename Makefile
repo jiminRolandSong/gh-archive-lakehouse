@@ -16,7 +16,7 @@ fetch:
 bench:
 	python bench/engines/$(ENGINE)_engine.py --layout $(LAYOUT) --scale $(SCALE) $(ARGS)
 
-# 5단계 레이아웃 실험·6단계 엔진 비교 표·그래프 (bench/report/ → bench/report/output/). 회차를 좁히려면 ARGS="--since <run_id>" (진단용 회차 빼기는 --until <run_id>)
+# 5단계 레이아웃 실험·6단계 엔진 비교 표·그래프 (bench/report/ → bench/report/output/). 회차를 좁히려면 ARGS="--since <run_id>" (진단용 회차 빼기는 --until <run_id>, 방향 확정은 --rounds <회차 목록 파일들>)
 report:
 	python bench/report/layout_report.py $(ARGS)
 	python bench/report/engine_report.py $(ARGS)

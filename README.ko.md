@@ -172,7 +172,7 @@ make bench ENGINE=athena LAYOUT=silver_day SCALE=s ARGS=--allow-cloud   # 비용
 make report ARGS="--until 20261206T061858Z --rounds bench/results/ec2_session_20261206/r1.txt bench/results/ec2_session_20261206/r2.txt bench/results/ec2_session_20261206/r3.txt"
 ```
 
-EC2 정식 측정 절차(준비, 두 회차, 근거 수집)는 [bench/ec2/README.md](bench/ec2/README.md)에 있습니다. 약 5시간, 약 $2가 들었습니다.
+EC2 정식 측정 절차(준비, 두 회차, 근거 수집)는 [bench/ec2/README.md](bench/ec2/README.md)에 있습니다. 약 5시간, 약 $2가 들었습니다. 깨끗한 EC2에서 다시 돌린 재현(준비 + 1회차)도 같은 답과 결론이 나왔습니다: [docs/phase7-reproduction.md](docs/phase7-reproduction.md).
 
 ## 저장소 구조
 

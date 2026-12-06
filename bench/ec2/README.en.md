@@ -85,15 +85,20 @@ setsid nohup bash bench/ec2/s3_compare.sh > ~/s3_compare.log 2>&1 < /dev/null &
 In the final consistency check, `duckdb/silver_day/s3` must give the same answer (match) as the other runs.
 
 ## 8. Upload results and delete the EC2
-Inside the EC2:
+First look up the bucket name in laptop PowerShell (`terraform output` isn't available inside the EC2; not written in the repository):
+```powershell
+terraform -chdir=infra/terraform/main output -raw lake_bucket
+```
+Inside the EC2 (put in the value above):
 ```bash
-aws s3 cp bench/results/ s3://<LAKE_BUCKET>/bench-results/ --recursive --exclude "snowflake_native_*"
-aws s3 cp ~/ s3://<LAKE_BUCKET>/bench-results/logs/ --recursive --exclude "*" --include "*.log"
+export LAKE_BUCKET=<name from above>
+aws s3 cp bench/results/ s3://$LAKE_BUCKET/bench-results/ --recursive --exclude "snowflake_native_*"
+aws s3 cp ~/ s3://$LAKE_BUCKET/bench-results/logs/ --recursive --exclude "*" --include "*.log"
 ```
 Laptop PowerShell:
 ```powershell
 aws s3 sync s3://<LAKE_BUCKET>/bench-results/ bench/results/ --exclude "logs/*"
 terraform -chdir=infra/terraform/main apply -var create_bench_ec2=false   # deletes the instance, disk and network
 ```
-`<LAKE_BUCKET>` is the value of `terraform -chdir=infra/terraform/main output -raw lake_bucket` (not written in the repository).
+`<LAKE_BUCKET>` on the laptop is the same name.
 Then the agent takes the new result files from the laptop, commits them, and builds the phase 5 tables and charts with `make report`.

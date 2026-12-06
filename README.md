@@ -174,7 +174,7 @@ make bench ENGINE=athena LAYOUT=silver_day SCALE=s ARGS=--allow-cloud   # costs 
 make report ARGS="--until 20261206T061858Z --rounds bench/results/ec2_session_20261206/r1.txt bench/results/ec2_session_20261206/r2.txt bench/results/ec2_session_20261206/r3.txt"
 ```
 
-The official EC2 session (setup, two rounds, evidence collection) is in [bench/ec2/README.en.md](bench/ec2/README.en.md). It took about 5 hours and cost about $2.
+The official EC2 session (setup, two rounds, evidence collection) is in [bench/ec2/README.en.md](bench/ec2/README.en.md). It took about 5 hours and cost about $2. A reproduction on a clean EC2 (setup + one round) gave the same answers and conclusions: [docs/phase7-reproduction.en.md](docs/phase7-reproduction.en.md).
 
 ## Repository map
 

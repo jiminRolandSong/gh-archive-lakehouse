@@ -4,7 +4,7 @@
 
 > This is a translation of the Korean original; if the two differ, the Korean version is the source.
 >
-> Status: **Phase 0 decisions done (2026-11-16), external review applied (ADR-015), phase 1 spike done (2026-11-28: ADR-016 fixed period July and Q4 definition, ADR-017 official measurements on EC2, ADR-018 spike Terraform, ADR-019 new repository, ADR-003 MWAA + NAT instance approved, ADR-007 partition replacement, ADR-013 E3 method, ADR-015 silver size verdict).** Phase 2 done (ADR-020 Terraform baseline). Phase 3 done (ADR-021–027). Phase 4 done (ADR-028 PG settings and reproducibility thresholds, ADR-029 per-scale frozen tables, ADR-030 handling of reproducibility results and 5 cold runs). First-round phase 5 and 6 measurements done (2026-12-06 EC2 session, ADR-031 variant tables and E5 query location, ADR-032 direction-confirmed rule). Currently phase 7 (wrap-up): README done; clean-EC2 reproduction and resource cleanup remain. The only open decisions are the "small open decisions" in §8.
+> Status: **Phase 0 decisions done (2026-11-16), external review applied (ADR-015), phase 1 spike done (2026-11-28: ADR-016 fixed period July and Q4 definition, ADR-017 official measurements on EC2, ADR-018 spike Terraform, ADR-019 new repository, ADR-003 MWAA + NAT instance approved, ADR-007 partition replacement, ADR-013 E3 method, ADR-015 silver size verdict).** Phase 2 done (ADR-020 Terraform baseline). Phase 3 done (ADR-021–027). Phase 4 done (ADR-028 PG settings and reproducibility thresholds, ADR-029 per-scale frozen tables, ADR-030 handling of reproducibility results and 5 cold runs). First-round phase 5 and 6 measurements done (2026-12-06 EC2 session, ADR-031 variant tables and E5 query location, ADR-032 direction-confirmed rule). Currently phase 7 (wrap-up): README done, clean-EC2 reproduction done (2026-12-06, `docs/phase7-reproduction.en.md`). The only open decisions are the "small open decisions" in §8.
 > Detailed reasons for each decision are in `docs/adr/`. This document is the overall picture and a summary of "why it was done this way". Spike progress: `docs/spike/phase1-results.md` (Korean).
 
 ---
@@ -275,8 +275,8 @@ By the second round, all 3 engines are measured at all 4 scales (first-round sco
 
 ### Phase 7: Wrap-up
 - [ ] README: architecture diagram, key numbers table, trade-offs, monthly cost (operations / experiments) — only the monthly operating cost remains (the rest in PRs #47–#52)
-- [ ] Reproduce the benchmark on a clean EC2 using only the README
-- [ ] Clean up experiment cloud resources, check for remaining charges
+- [x] Reproduce the benchmark on a clean EC2 using only the README (2026-12-06, setup + one round, 0 invalid, `docs/phase7-reproduction.en.md`)
+- [ ] Clean up experiment cloud resources, check for remaining charges — benchmark EC2 deletion confirmed (2026-12-06), billing check remaining
 
 ---
 

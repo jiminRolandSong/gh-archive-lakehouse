@@ -183,5 +183,5 @@ Evidence: `explain_duckdb_bronze_day_*` (scanned columns `created_at`, `repo`, `
 
 ## Related rules and decisions
 
-- Repository rules: [CLAUDE.md](../CLAUDE.md) §1 (the goal is to explain causes), §5-8 (tables and charts are generated from result files), §5-9 (layout experiments fix the engine). CLAUDE.md is in Korean.
+- Repository rules: [CLAUDE.md](../CLAUDE.en.md) §1 (the goal is to explain causes), §5-8 (tables and charts are generated from result files), §5-9 (layout experiments fix the engine).
 - Decisions: [ADR-013](adr/013-experiment-scope.en.md), [ADR-031](adr/031-phase5-layout-experiments.en.md), [ADR-032](adr/032-direction-only-conclusions.en.md)

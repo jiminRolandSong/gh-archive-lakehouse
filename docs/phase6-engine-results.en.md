@@ -145,5 +145,5 @@ The L scale (one month) and E3 (sorting) are in the second round and were not me
 
 ## Related rules and decisions
 
-- Repository rules: [CLAUDE.md](../CLAUDE.md) §5-8 (tables and charts are generated from result files), §5-9 (the engine comparison fixes the table). CLAUDE.md is in Korean.
+- Repository rules: [CLAUDE.md](../CLAUDE.en.md) §5-8 (tables and charts are generated from result files), §5-9 (the engine comparison fixes the table).
 - Decisions: [ADR-008](adr/008-engine-scope.en.md), [ADR-011](adr/011-data-location.en.md), [ADR-028](adr/028-phase4-pg-settings-and-reproducibility.en.md), [ADR-030](adr/030-reproducibility-and-pg-settings-revisited.en.md), [ADR-032](adr/032-direction-only-conclusions.en.md)

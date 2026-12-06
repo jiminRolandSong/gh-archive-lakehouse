@@ -1,5 +1,7 @@
 # MWAA Serverless 매일 작업 (ADR-003, ADR-024)
 
+한국어 · [English](README.en.md)
+
 매일 03:30 UTC에 `dbt build`(어제 하루 교체 + gold 90일) 뒤 세 작업을 나란히 돌린다: `VACUUM`(7일), 인사이트(Claude API → S3 JSON, ADR-025), Streamlit용 gold 내보내기(S3 JSON, ADR-026).
 워커는 사설 VPC(`infra/terraform/main/pipeline_network.tf`)에 뜨고, 인터넷과 AWS API는 NAT 인스턴스로 나간다.
 워크플로·알림·대시보드는 Terraform(`infra/terraform/main/pipeline_workflow.tf`)이 만든다.

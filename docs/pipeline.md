@@ -40,7 +40,7 @@ dbt_build ──┬─ maintain_tables    VACUUM, keep 7 days of snapshots
   The benchmark later showed a side effect of this: that one file has a single row group (layout experiment E2, [results](phase5-layout-results.en.md)).
 - Workers run in a private VPC. One NAT instance gives access to Athena, Glue and the Claude API; S3 goes through a free gateway endpoint ([ADR-003](adr/003-transform-orchestration-mwaa-serverless.en.md)).
 - A failed run, or no successful run for 26 hours, sends an SNS email. CloudWatch dashboard: `gh-archive`.
-- Code bundle: built with `orchestration/mwaa/build_bundle.py` and uploaded by hand. Deployment steps: [`orchestration/mwaa/README.md`](../orchestration/mwaa/README.md).
+- Code bundle: built with `orchestration/mwaa/build_bundle.py` and uploaded by hand. Deployment steps: [`orchestration/mwaa/README.en.md`](../orchestration/mwaa/README.en.md).
 
 ## Infrastructure
 

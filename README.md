@@ -15,7 +15,7 @@ The project has two parts:
 
 ## Key findings
 
-All numbers come from report files generated from raw results ([layout report](bench/report/output/phase5_layout.md), [engine report](bench/report/output/phase6_engines.md)).
+All numbers come from report files generated from raw results ([layout report](bench/report/output/phase5_layout.md), [engine report](bench/report/output/phase6_engines.md), both in Korean).
 "S" = one day (3.9M rows, 117 MB), "M" = one week (27.9M rows, 795 MB).
 Both fit in the 16 GB of memory on the test machine, so these results describe data of this size, not data larger than memory.
 
@@ -101,8 +101,8 @@ Details: [layout results](docs/phase5-layout-results.en.md#reproducibility).
 
 ### Full results
 
-- Layout experiments: [analysis](docs/phase5-layout-results.en.md) · [generated report](bench/report/output/phase5_layout.md)
-- Engine comparison: [analysis](docs/phase6-engine-results.en.md) · [generated report](bench/report/output/phase6_engines.md)
+- Layout experiments: [analysis](docs/phase5-layout-results.en.md) · [generated report](bench/report/output/phase5_layout.md) (Korean)
+- Engine comparison: [analysis](docs/phase6-engine-results.en.md) · [generated report](bench/report/output/phase6_engines.md) (Korean)
 - Harness reproducibility check (phase 4): [docs/phase4-repro-results.en.md](docs/phase4-repro-results.en.md)
 
 The analysis documents are also available in Korean. The generated reports are tables and charts with Korean labels.
@@ -147,12 +147,12 @@ Each decision has an ADR with the alternatives I rejected ([docs/adr/](docs/adr/
 | One PostgreSQL configuration sized to the server | No per-query tuning; default settings measured separately | [028](docs/adr/028-phase4-pg-settings-and-reproducibility.en.md), [030](docs/adr/030-reproducibility-and-pg-settings-revisited.en.md) |
 | Snowflake measured once as a baseline, then removed | "Before and after" reference, no ongoing cost | [008](docs/adr/008-engine-scope.en.md), [027](docs/adr/027-remove-snowflake.en.md) |
 
-The full design is in [docs/phase0-design.md](docs/phase0-design.md) (Korean).
+The full design is in [docs/phase0-design.en.md](docs/phase0-design.en.md).
 
 ## How I built this
 
 I made the design decisions (each one is an ADR with the alternatives I rejected) and reviewed every pull request, about 50 so far.
-The code was written with a coding agent (Claude Code) under the rules in [CLAUDE.md](CLAUDE.md): simple, readable code, one purpose per pull request,
+The code was written with a coding agent (Claude Code) under the rules in [CLAUDE.md](CLAUDE.en.md) (English translation): simple, readable code, one purpose per pull request,
 and every line explainable by me as the reviewer. Commands that cost money (`terraform apply`, Athena benchmark runs, deployments) were run by me, not the agent.
 
 ## Reproduce
@@ -172,7 +172,7 @@ make bench ENGINE=athena LAYOUT=silver_day SCALE=s ARGS=--allow-cloud   # costs 
 make report ARGS="--until 20261206T061858Z --rounds bench/results/ec2_session_20261206/r1.txt bench/results/ec2_session_20261206/r2.txt bench/results/ec2_session_20261206/r3.txt"
 ```
 
-The official EC2 session (setup, two rounds, evidence collection) is in [bench/ec2/README.md](bench/ec2/README.md). It took about 5 hours and cost about $2.
+The official EC2 session (setup, two rounds, evidence collection) is in [bench/ec2/README.en.md](bench/ec2/README.en.md). It took about 5 hours and cost about $2.
 
 ## Repository map
 

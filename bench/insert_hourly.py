@@ -81,6 +81,30 @@ def run_insert(athena, workgroup: str, sql: str, parameters: list[str]) -> dict:
     }
 
 
+def insert_all(athena, workgroup: str, scale: str) -> int:
+    """빈 silver_hourly_<규모>에 1시간 구간을 모두 넣고 스캔 바이트 합계를 돌려준다.
+
+    bench/make_layout_tables.py도 이 함수를 쓴다. 빈 테이블인지는 부르는 쪽이 먼저 확인한다.
+    """
+    sql = (LAYOUT_DIR / f"insert_{scale}.sql").read_text(encoding="utf-8")
+    hours = HOURS[scale]
+    total_bytes = 0
+    for hour in range(hours):
+        try:
+            run = run_insert(athena, workgroup, sql, hour_parameters(hour))
+        except RuntimeError as error:
+            raise SystemExit(
+                f"{hour}번째 구간에서 실패: {error}\n"
+                "테이블을 지우고 S3 위치를 비운 뒤 1/4부터 다시 한다 (README.md)."
+            ) from error
+        total_bytes += run["bytes_scanned"]
+        print(
+            f"{hour + 1}/{hours} 구간 +{hour}h: {run['seconds']:.1f}초, "
+            f"스캔 {run['bytes_scanned'] / 1024**2:.1f}MB ({run['query_id']})"
+        )
+    return total_bytes
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--scale", required=True, choices=sorted(HOURS))
@@ -107,26 +131,10 @@ def main() -> None:
             f"{database}.silver_events에 이미 데이터가 있다. 두 번 넣지 않는다 (README.md)."
         )
 
-    sql = (LAYOUT_DIR / f"insert_{args.scale}.sql").read_text(encoding="utf-8")
-    hours = HOURS[args.scale]
-    total_bytes = 0
-    for hour in range(hours):
-        try:
-            run = run_insert(athena, config["workgroup"], sql, hour_parameters(hour))
-        except RuntimeError as error:
-            raise SystemExit(
-                f"{hour}번째 구간에서 실패: {error}\n"
-                "테이블을 지우고 S3 위치를 비운 뒤 1/4부터 다시 한다 (README.md)."
-            ) from error
-        total_bytes += run["bytes_scanned"]
-        print(
-            f"{hour + 1}/{hours} 구간 +{hour}h: {run['seconds']:.1f}초, "
-            f"스캔 {run['bytes_scanned'] / 1024**2:.1f}MB ({run['query_id']})"
-        )
-
+    total_bytes = insert_all(athena, config["workgroup"], args.scale)
     cost = total_bytes / 1024**4 * config["price_per_tb_usd"]
     print(
-        f"완료: INSERT {hours}번, 스캔 합계 {total_bytes / 1024**3:.2f}GB "
+        f"완료: INSERT {HOURS[args.scale]}번, 스캔 합계 {total_bytes / 1024**3:.2f}GB "
         f"(약 ${cost:.3f}, 쿼리당 최소 10MB 과금은 빼고 계산)"
     )
     print(f"다음: bench/layouts/silver_hourly/{args.scale}.sql의 2/4~4/4를 실행한다.")

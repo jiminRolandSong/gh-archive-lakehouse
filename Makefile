@@ -16,9 +16,10 @@ fetch:
 bench:
 	python bench/engines/$(ENGINE)_engine.py --layout $(LAYOUT) --scale $(SCALE) $(ARGS)
 
-# 5단계 레이아웃 실험 표·그래프 (bench/report/layout_report.py → bench/report/output/). 회차를 좁히려면 ARGS="--since <run_id>"
+# 5단계 레이아웃 실험·6단계 엔진 비교 표·그래프 (bench/report/ → bench/report/output/). 회차를 좁히려면 ARGS="--since <run_id>"
 report:
 	python bench/report/layout_report.py $(ARGS)
+	python bench/report/engine_report.py $(ARGS)
 
 lint:
 	ruff check .

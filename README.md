@@ -1,37 +1,165 @@
 # GH Archive Lakehouse Benchmark
 
-같은 GH Archive 데이터와 같은 쿼리를, **Iceberg 테이블의 저장 방식과 쿼리 엔진만 바꿔 가며** 측정하고, 성능·비용 차이가 왜 나는지 저장 구조로 설명하는 프로젝트입니다.
+[한국어](README.ko.md) · English
 
-- 측정하는 숫자: 실행 시간, 읽은 데이터 양, 쿼리당 비용
-- 레이아웃 실험 (엔진 고정): 파티션, 작은 파일 vs 컴팩션, 정렬, 컬럼 선택, JSON vs 타입 컬럼
-- 엔진 비교 (테이블 고정): DuckDB, Athena, PostgreSQL(힙 / 인덱스), Snowflake 기준값
+I store GitHub event data ([GH Archive](https://www.gharchive.org/)) as Apache Iceberg tables on S3,
+run **the same queries on the same data** while changing only the table layout or only the query engine,
+and explain **why** the results differ by looking at how the data is stored.
 
-> **상태: 3단계 (파이프라인 이전) 진행 중.** 매일 파이프라인(S3 + Iceberg + Athena + dbt, MWAA Serverless)은 돌고 있고, 벤치마크 결과 숫자는 아직 없습니다.
+The project has two parts:
 
-## 이전 버전
+| | What it is | Where to read more |
+|---|---|---|
+| **Tested** | 4 table-layout experiments and an engine comparison (DuckDB, Athena, PostgreSQL), with a reason for each result | [What I tested](#what-i-tested) |
+| **Designed** | A daily lakehouse pipeline on AWS that produces the data being measured, plus a benchmark harness built so the numbers can be trusted | [What I designed](#what-i-designed) |
 
-v1(Snowflake 파이프라인 + Streamlit 대시보드)은 [`gh-archive-dbt`](https://github.com/jiminRolandSong/gh-archive-dbt)에 그대로 있습니다. 이 저장소는 v1에서 필요한 파일만 가져와 새로 시작했습니다 ([ADR-019](docs/adr/019-new-repository.md)).
+## Key findings
 
-## 대시보드 (Streamlit)
+All numbers come from report files generated from raw results ([layout report](bench/report/output/phase5_layout.md), [engine report](bench/report/output/phase6_engines.md)).
+"S" = one day (3.9M rows, 117 MB), "M" = one week (27.9M rows, 795 MB).
 
-`streamlit_app.py`는 매일 작업이 S3 `exports/`에 내보낸 JSON만 읽습니다 ([ADR-026](docs/adr/026-streamlit-reads-exports.md)).
+1. **Removing partitions did not make Athena slower, it made it 10× more expensive.**
+   A one-day query on the week table took about the same time (2.16 s → 2.38 s), but scanned 26.6 MB → 262.6 MB.
+   Athena bills by bytes scanned, so the cost grew about 10×. *Why:* without a partition value in the metadata, every file had to be opened,
+   and each file's `created_at` range covered the whole week, so min/max statistics could not skip anything. Athena spread the extra bytes over more servers, which hid them in the wall-clock time.
+2. **Reading 2 columns instead of 7 cut Athena's scan to exactly the size of those 2 columns.**
+   116.6 MB → 13.9 MB on S. `repo_id` (13.56 MB) + `event_type` (0.38 MB) = 13.94 MB compressed.
+   *Why:* Parquet stores each column separately, so an engine reads only the column chunks a query uses.
+   Time dropped less than bytes (to 1/3–1/5) because every Athena query pays about 1 s of fixed overhead.
+3. **24 small hourly files were faster than 1 daily file** (S, DuckDB: Q2 0.44 s → 0.26 s), the opposite of the usual "small files are slow".
+   *Why:* the daily file written by Athena has a single row group of 3.9M rows. That made some columns fall back from dictionary to plain encoding (about 2× larger),
+   and left DuckDB with only one unit of parallel work. On M the daily table already has 7 files, and the gap mostly disappears.
+4. **DuckDB was fastest in all 32 engine cells, but Athena gets close on large scans.**
+   On small queries Athena's ~1–1.5 s per-query overhead dominates (Q4: 0.010 s vs 1.28 s). On the full 795 MB scan the gap is 1.7× (5.56 s vs 9.56 s),
+   because Athena reads with many servers while DuckDB is limited by one EC2 disk (125 MB/s) and 4 vCPUs.
 
-Streamlit Community Cloud 배포 (처음 한 번):
-1. 읽기 전용 키 만들기: `aws iam create-access-key --user-name gh-archive-streamlit` (Terraform `streamlit.tf`가 사용자를 만든다)
-2. share.streamlit.io → Create app → 이 저장소, 브랜치 `main`, 파일 `streamlit_app.py`
-3. Advanced settings → Secrets:
-   ```toml
-   [aws]
-   access_key_id = "..."
-   secret_access_key = "..."
-   bucket = "gh-archive-lake-<계정 ID>"
-   ```
+Other results:
+- Parsing raw JSON (`payload` string) instead of reading the pre-flattened table made Q4 **45× (S) to 280× (M) slower**.
+- In PostgreSQL, adding a `repo_id` B-tree made Q1 **6× slower** (35.9 s → 211.5 s cold): the planner walked the whole index to get sorted input,
+  which turned into random disk reads. PostgreSQL stores the M data as a 3.28 GB heap vs 795 MB of Parquet.
+- Reading Iceberg directly from S3 instead of a local copy cost 24–40% on large scans and up to 97% on tiny ones (request round trips),
+  but one large cold scan was faster from S3 than from the EC2 disk.
 
-노트북에서: `$env:LAKE_BUCKET = terraform "-chdir=infra/terraform/main" output -raw lake_bucket` 후 `streamlit run streamlit_app.py` (AWS CLI 기본 자격 증명 사용).
+![Engines on M, warm median, log scale](bench/report/output/phase6_M.png)
 
-## 문서
+## What I tested
 
-- 전체 설계: [`docs/phase0-design.md`](docs/phase0-design.md)
-- 결정 기록: [`docs/adr/`](docs/adr/)
-- 1단계 스파이크 결과: [`docs/spike/phase1-results.md`](docs/spike/phase1-results.md)
-- 코딩 에이전트 규칙: [`CLAUDE.md`](CLAUDE.md)
+### Experiments
+
+Each experiment changes **one thing**. Layout experiments fix the engine; the engine comparison fixes the table.
+
+| ID | What changes | Baseline → variant | Query | Engines | Principle |
+|---|---|---|---|---|---|
+| E1 | Partitioning | `day(created_at)` partitions → no partitions | Q5 (one day) | DuckDB, Athena | Partition pruning |
+| E2 | File size | 1 file per day → 24 hourly files per day | Q1–Q3 | DuckDB | Small files, row groups |
+| E4 | Columns read | all 7 columns → 2 columns | Q7a vs Q7b | DuckDB, Athena | Columnar storage |
+| E5 | Storage format | typed columns (silver) → raw JSON string (bronze) | Q4 | DuckDB | Cost of semi-structured data |
+| Engines | Query engine | DuckDB (local copy), Athena (S3), PostgreSQL (heap, heap + indexes) | Q1–Q7 | all | Where each engine's time goes |
+
+E3 (sort order) and the L scale (one month) are planned for a second round and were not measured.
+
+### Queries and data
+
+- 7 frozen queries ([`bench/queries/v1/`](bench/queries/v1/)): trending repos (Q1), contributor retention (Q2), language trends (Q3),
+  PR label usage (Q4), one day (Q5), one repo (Q6), all columns vs two columns (Q7a/Q7b).
+- Fixed period: July 2026, UTC. S = 07-22, M = 07-20 to 07-26.
+- Measured on one EC2 m7i.xlarge (4 vCPU, 16 GB, gp3 125 MB/s) in us-east-1, created only for the session and destroyed afterwards.
+
+### How the measurements are kept honest
+
+| Rule | How it is enforced |
+|---|---|
+| Every engine reads the same data | Benchmark tables are copied once per scale and never changed ([ADR-029](docs/adr/029-benchmark-scale-tables.md)) |
+| Queries don't drift | SQL files are hashed in `FROZEN.json` and a test fails if one changes |
+| Engines return the same answer | Row count + hash of sorted results is compared across engines. No mismatches in any cell; M Q1–Q4 also match the old Snowflake baseline |
+| Results aren't cached or hand-copied | Result caches are off, results are append-only JSONL, and every table and chart is generated from them |
+| Order effects are reduced | Query order is shuffled each round, engines never run at the same time, 5 cold + 5 warm runs, median reported |
+| Results are reproducible | Two identical rounds are compared (5% threshold for local engines, 15% for Athena) |
+
+**Reproducibility did not fully pass.** 48 of 100 cells differed between the two rounds by more than the threshold.
+The first round was consistently 6–11% slower for DuckDB and PostgreSQL; CPU steal was 0 and a third diagnostic round matched the second.
+I could not find the cause from inside the VM. These cells are marked *unstable* in the reports. From them I only draw a direction
+("A is faster than B") when all three rounds agree by more than 1.3×, and never a size ([ADR-032](docs/adr/032-direction-only-conclusions.md)).
+Details: [layout results](docs/phase5-layout-results.md#재현성).
+
+### Full results
+
+- Layout experiments: [analysis](docs/phase5-layout-results.md) · [generated report](bench/report/output/phase5_layout.md)
+- Engine comparison: [analysis](docs/phase6-engine-results.md) · [generated report](bench/report/output/phase6_engines.md)
+- Harness reproducibility check (phase 4): [docs/phase4-repro-results.md](docs/phase4-repro-results.md)
+
+The analysis documents are in Korean; the generated reports are tables and charts.
+
+## What I designed
+
+### Architecture
+
+```mermaid
+flowchart LR
+    GHA[GH Archive<br/>hourly JSON] -->|EventBridge, hourly| L[Lambda]
+    L --> RAW[(S3 raw)]
+    RAW --> B[bronze_events<br/>Iceberg, JSON payload]
+    B -->|dbt-athena| S[silver_events<br/>silver_pr_labels]
+    S -->|dbt-athena| G[gold marts]
+    G --> EX[(S3 exports)]
+    G --> AI[Claude insights]
+    AI --> EX
+    EX --> ST[Streamlit]
+    S -.->|CTAS copy, frozen| BT[(benchmark tables<br/>per scale)]
+    BT --> DK[DuckDB]
+    BT --> AT[Athena]
+    BT --> PG[PostgreSQL]
+```
+
+The pipeline runs every day without a laptop: MWAA Serverless at 03:30 UTC runs `dbt build`, then table maintenance, gold exports and AI insights in parallel.
+Catalog: AWS Glue. Write engine: Athena. All AWS resources are in Terraform. Details: [docs/pipeline.md](docs/pipeline.md).
+
+### Key design decisions
+
+Each decision has an ADR with the alternatives I rejected ([docs/adr/](docs/adr/), 32 records).
+
+| Decision | Why | ADR |
+|---|---|---|
+| Athena as the write engine, Glue as the catalog | Most mature dbt + Iceberg support at the time, compaction and snapshot cleanup in SQL, Glue readable by every engine. Fewer new tools to learn at once | [001](docs/adr/001-write-engine-athena.md) |
+| bronze (raw JSON) + silver (typed columns only) | Keep raw data replayable, keep silver small and benchmark-focused; makes E5 possible | [004](docs/adr/004-schema-bronze-silver.md), [006](docs/adr/006-silver-schema-and-partition.md) |
+| Partition by `day(created_at)`, no sort, 7-day snapshots | Matches daily incremental loads; sort order is left for E3 | [006](docs/adr/006-silver-schema-and-partition.md), [007](docs/adr/007-sort-compaction-snapshots.md) |
+| Incremental = delete a date range, then append | Re-running a day gives the same result | [022](docs/adr/022-dbt-athena-incremental.md) |
+| MWAA Serverless in a private VPC with a NAT instance | Runs without my laptop. A NAT instance (~$7/month) instead of a NAT gateway (~$33/month + data) | [003](docs/adr/003-transform-orchestration-mwaa-serverless.md), [024](docs/adr/024-daily-workflow.md) |
+| Official measurements only on a short-lived EC2 | Laptop numbers are not comparable; the instance exists only while measuring | [017](docs/adr/017-benchmark-environment-ec2.md) |
+| Frozen per-scale benchmark tables | Daily pipeline changes can't affect results | [029](docs/adr/029-benchmark-scale-tables.md) |
+| One PostgreSQL configuration sized to the server | No per-query tuning; default settings measured separately | [028](docs/adr/028-phase4-pg-settings-and-reproducibility.md), [030](docs/adr/030-reproducibility-and-pg-settings-revisited.md) |
+| Snowflake measured once as a baseline, then removed | "Before and after" reference, no ongoing cost | [008](docs/adr/008-engine-scope.md), [027](docs/adr/027-remove-snowflake.md) |
+
+The full design is in [docs/phase0-design.md](docs/phase0-design.md) (Korean).
+
+## Reproduce
+
+Requirements: Python 3.12, an AWS account, Terraform.
+
+```bash
+pip install -r requirements-dev.txt
+make lint test                                        # same checks as CI
+
+# Development on a laptop (S scale)
+make fetch LAYOUT=silver_day SCALE=s                  # download the frozen table
+make bench ENGINE=duckdb LAYOUT=silver_day SCALE=s    # results go to data/bench_dev_results/
+make bench ENGINE=athena LAYOUT=silver_day SCALE=s ARGS=--allow-cloud   # costs money
+
+# Rebuild every table and chart from the committed results
+make report ARGS="--until 20261206T061858Z --rounds bench/results/ec2_session_20261206/r1.txt bench/results/ec2_session_20261206/r2.txt bench/results/ec2_session_20261206/r3.txt"
+```
+
+The official EC2 session (setup, two rounds, evidence collection) is in [bench/ec2/README.md](bench/ec2/README.md). It took about 5 hours and cost about $2.
+
+## Repository map
+
+```
+ingestion/        Lambda that uploads hourly GH Archive files to S3
+models/           dbt models: bronze, silver, gold
+orchestration/    MWAA Serverless daily workflow
+bench/            queries, engine runners, layout tables, results, reports
+infra/terraform/  all AWS resources
+docs/             design, ADRs, results
+```
+
+The previous version (Snowflake + Airflow on a laptop) stays unchanged in [gh-archive-dbt](https://github.com/jiminRolandSong/gh-archive-dbt).

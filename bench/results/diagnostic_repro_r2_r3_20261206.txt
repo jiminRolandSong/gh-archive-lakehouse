@@ -1,0 +1,102 @@
+통과 athena/silver_day            M  q1_trending_repos          cold 5.477s / 5.269s (3.9%) 
+실패 athena/silver_day            M  q1_trending_repos          warm 5.482s / 3.964s (32.1%) 중앙값 차이 32.1% (1.518초) > 15%
+실패 athena/silver_day            M  q2_contributor_retention   cold 3.645s / 3.017s (18.9%) 중앙값 차이 18.9% (0.628초) > 15%
+통과 athena/silver_day            M  q2_contributor_retention   warm 3.470s / 3.861s (10.7%) 
+통과 athena/silver_day            M  q3_language_trends         cold 3.679s / 3.867s (5.0%) 
+실패 athena/silver_day            M  q3_language_trends         warm 4.746s / 3.468s (31.1%) 중앙값 차이 31.1% (1.278초) > 15%
+통과 athena/silver_day            M  q4_label_usage             cold 1.362s / 1.489s (8.9%) 
+통과 athena/silver_day            M  q4_label_usage             warm 1.280s / 1.303s (1.8%) 
+통과 athena/silver_day            M  q5_one_day                 cold 2.162s / 2.375s (9.4%) 
+실패 athena/silver_day            M  q5_one_day                 warm 2.805s / 1.940s (36.5%) 중앙값 차이 36.5% (0.865초) > 15%
+실패 athena/silver_day            M  q6_one_repo                cold 2.184s / 3.029s (32.4%) 중앙값 차이 32.4% (0.845초) > 15%
+실패 athena/silver_day            M  q6_one_repo                warm 3.233s / 2.547s (23.7%) 중앙값 차이 23.7% (0.686초) > 15%
+통과 athena/silver_day            M  q7a_all_columns            cold 9.556s / 8.898s (7.1%) 
+통과 athena/silver_day            M  q7a_all_columns            warm 8.726s / 8.652s (0.9%) 
+통과 athena/silver_day            M  q7b_two_columns            cold 1.697s / 1.910s (11.8%) 
+통과 athena/silver_day            M  q7b_two_columns            warm 1.724s / 1.908s (10.1%) 
+통과 athena/silver_day            S  q1_trending_repos          cold 3.228s / 3.277s (1.5%) 
+통과 athena/silver_day            S  q1_trending_repos          warm 3.223s / 3.085s (4.4%) 
+통과 athena/silver_day            S  q2_contributor_retention   cold 3.239s / 3.476s (7.1%) 
+통과 athena/silver_day            S  q2_contributor_retention   warm 2.370s / 2.173s (8.7%) 
+실패 athena/silver_day            S  q3_language_trends         cold 2.824s / 3.876s (31.4%) 중앙값 차이 31.4% (1.052초) > 15%
+통과 athena/silver_day            S  q3_language_trends         warm 3.476s / 3.038s (13.5%) 
+통과 athena/silver_day            S  q4_label_usage             cold 1.279s / 1.288s (0.7%) 
+통과 athena/silver_day            S  q4_label_usage             warm 1.281s / 1.255s (2.1%) 
+통과 athena/silver_day            S  q5_one_day                 cold 2.584s / 2.133s (19.1%) 
+통과 athena/silver_day            S  q5_one_day                 warm 2.354s / 1.924s (20.1%) 
+통과 athena/silver_day            S  q6_one_repo                cold 1.926s / 2.136s (10.3%) 
+실패 athena/silver_day            S  q6_one_repo                warm 1.719s / 2.366s (31.7%) 중앙값 차이 31.7% (0.647초) > 15%
+통과 athena/silver_day            S  q7a_all_columns            cold 4.770s / 4.757s (0.3%) 
+통과 athena/silver_day            S  q7a_all_columns            warm 4.111s / 4.522s (9.5%) 
+통과 athena/silver_day            S  q7b_two_columns            cold 1.498s / 1.494s (0.3%) 
+통과 athena/silver_day            S  q7b_two_columns            warm 1.701s / 1.503s (12.4%) 
+실패 athena/silver_nopart         M  q5_one_day                 cold 2.377s / 3.731s (44.3%) 중앙값 차이 44.3% (1.354초) > 15%
+통과 athena/silver_nopart         M  q5_one_day                 warm 2.574s / 2.142s (18.3%) 
+통과 athena/silver_nopart         S  q5_one_day                 cold 2.813s / 2.326s (18.9%) 
+통과 athena/silver_nopart         S  q5_one_day                 warm 2.158s / 2.161s (0.1%) 
+통과 duckdb/bronze_day            M  q4_label_usage             cold 17.903s / 17.929s (0.1%) 
+통과 duckdb/bronze_day            M  q4_label_usage             warm 2.761s / 2.769s (0.3%) 
+통과 duckdb/bronze_day            S  q4_label_usage             cold 2.590s / 2.589s (0.0%) 
+통과 duckdb/bronze_day            S  q4_label_usage             warm 0.463s / 0.446s (3.7%) 
+통과 duckdb/silver_day            M  q1_trending_repos          cold 3.337s / 3.331s (0.2%) 
+실패 duckdb/silver_day            M  q1_trending_repos          warm 3.050s / 3.250s (6.3%) 중앙값 차이 6.3% (0.200초) > 5%
+통과 duckdb/silver_day            M  q2_contributor_retention   cold 1.235s / 1.249s (1.1%) 
+실패 duckdb/silver_day            M  q2_contributor_retention   warm 1.072s / 1.129s (5.2%) 중앙값 차이 5.2% (0.057초) > 5%
+통과 duckdb/silver_day            M  q3_language_trends         cold 3.080s / 3.031s (1.6%) 
+실패 duckdb/silver_day            M  q3_language_trends         warm 2.760s / 2.912s (5.4%) 중앙값 차이 5.4% (0.152초) > 5%
+통과 duckdb/silver_day            M  q4_label_usage             cold 0.064s / 0.064s (0.0%) 
+통과 duckdb/silver_day            M  q4_label_usage             warm 0.010s / 0.010s (0.0%) 
+통과 duckdb/silver_day            M  q5_one_day                 cold 0.608s / 0.597s (1.8%) 
+통과 duckdb/silver_day            M  q5_one_day                 warm 0.436s / 0.463s (6.0%) 
+통과 duckdb/silver_day            M  q6_one_repo                cold 1.137s / 1.152s (1.3%) 
+통과 duckdb/silver_day            M  q6_one_repo                warm 0.305s / 0.304s (0.3%) 
+통과 duckdb/silver_day            M  q7a_all_columns            cold 5.558s / 5.440s (2.1%) 
+통과 duckdb/silver_day            M  q7a_all_columns            warm 1.920s / 1.950s (1.6%) 
+실패 duckdb/silver_day            M  q7b_two_columns            cold 0.697s / 0.252s (93.8%) 중앙값 차이 93.8% (0.445초) > 5%
+통과 duckdb/silver_day            M  q7b_two_columns            warm 0.174s / 0.175s (0.6%) 
+통과 duckdb/silver_day            S  q1_trending_repos          cold 0.985s / 0.977s (0.8%) 
+통과 duckdb/silver_day            S  q1_trending_repos          warm 0.794s / 0.788s (0.8%) 
+통과 duckdb/silver_day            S  q2_contributor_retention   cold 0.444s / 0.446s (0.4%) 
+통과 duckdb/silver_day            S  q2_contributor_retention   warm 0.298s / 0.299s (0.3%) 
+통과 duckdb/silver_day            S  q3_language_trends         cold 1.200s / 1.181s (1.6%) 
+통과 duckdb/silver_day            S  q3_language_trends         warm 0.919s / 0.918s (0.1%) 
+통과 duckdb/silver_day            S  q4_label_usage             cold 0.058s / 0.059s (1.7%) 
+통과 duckdb/silver_day            S  q4_label_usage             warm 0.006s / 0.006s (0.0%) 
+통과 duckdb/silver_day            S  q5_one_day                 cold 0.613s / 0.606s (1.1%) 
+통과 duckdb/silver_day            S  q5_one_day                 warm 0.432s / 0.438s (1.4%) 
+통과 duckdb/silver_day            S  q6_one_repo                cold 0.269s / 0.267s (0.8%) 
+통과 duckdb/silver_day            S  q6_one_repo                warm 0.100s / 0.101s (1.0%) 
+통과 duckdb/silver_day            S  q7a_all_columns            cold 1.143s / 1.142s (0.1%) 
+통과 duckdb/silver_day            S  q7a_all_columns            warm 0.667s / 0.666s (0.1%) 
+통과 duckdb/silver_day            S  q7b_two_columns            cold 0.123s / 0.124s (0.8%) 
+통과 duckdb/silver_day            S  q7b_two_columns            warm 0.057s / 0.057s (0.0%) 
+통과 duckdb/silver_hourly         M  q1_trending_repos          cold 3.353s / 3.321s (1.0%) 
+통과 duckdb/silver_hourly         M  q1_trending_repos          warm 2.969s / 2.946s (0.8%) 
+통과 duckdb/silver_hourly         M  q2_contributor_retention   cold 1.268s / 1.265s (0.2%) 
+통과 duckdb/silver_hourly         M  q2_contributor_retention   warm 1.008s / 1.007s (0.1%) 
+통과 duckdb/silver_hourly         M  q3_language_trends         cold 2.576s / 2.566s (0.4%) 
+통과 duckdb/silver_hourly         M  q3_language_trends         warm 2.229s / 2.218s (0.5%) 
+통과 duckdb/silver_hourly         S  q1_trending_repos          cold 0.568s / 0.571s (0.5%) 
+통과 duckdb/silver_hourly         S  q1_trending_repos          warm 0.462s / 0.461s (0.2%) 
+통과 duckdb/silver_hourly         S  q2_contributor_retention   cold 0.259s / 0.258s (0.4%) 
+통과 duckdb/silver_hourly         S  q2_contributor_retention   warm 0.165s / 0.164s (0.6%) 
+통과 duckdb/silver_hourly         S  q3_language_trends         cold 0.467s / 0.467s (0.0%) 
+통과 duckdb/silver_hourly         S  q3_language_trends         warm 0.367s / 0.365s (0.5%) 
+통과 duckdb/silver_nopart         M  q5_one_day                 cold 1.964s / 1.977s (0.7%) 
+통과 duckdb/silver_nopart         M  q5_one_day                 warm 0.614s / 0.576s (6.4%) 
+통과 duckdb/silver_nopart         S  q5_one_day                 cold 0.604s / 0.604s (0.0%) 
+통과 duckdb/silver_nopart         S  q5_one_day                 warm 0.438s / 0.433s (1.1%) 
+통과 postgres/silver_day/heap     M  q1_trending_repos          cold 35.876s / 35.700s (0.5%) 
+통과 postgres/silver_day/heap     M  q1_trending_repos          warm 21.865s / 22.904s (4.6%) 
+통과 postgres/silver_day/heap     M  q2_contributor_retention   cold 28.367s / 28.120s (0.9%) 
+통과 postgres/silver_day/heap     M  q2_contributor_retention   warm 11.284s / 11.686s (3.5%) 
+통과 postgres/silver_day/heap     M  q3_language_trends         cold 49.970s / 48.367s (3.3%) 
+통과 postgres/silver_day/heap     M  q3_language_trends         warm 30.382s / 31.657s (4.1%) 
+통과 postgres/silver_day/index    M  q1_trending_repos          cold 211.461s / 220.619s (4.2%) 
+실패 postgres/silver_day/index    M  q1_trending_repos          warm 29.839s / 33.938s (12.8%) 중앙값 차이 12.9% (4.099초) > 5%
+통과 postgres/silver_day/index    M  q2_contributor_retention   cold 28.288s / 29.014s (2.5%) 
+실패 postgres/silver_day/index    M  q2_contributor_retention   warm 11.169s / 12.600s (12.0%) 중앙값 차이 12.0% (1.431초) > 5%
+실패 postgres/silver_day/index    M  q3_language_trends         cold 48.028s / 52.901s (9.7%) 중앙값 차이 9.7% (4.873초) > 5%
+실패 postgres/silver_day/index    M  q3_language_trends         warm 29.427s / 33.683s (13.5%) 중앙값 차이 13.5% (4.256초) > 5%
+
+100칸 중 실패 17칸

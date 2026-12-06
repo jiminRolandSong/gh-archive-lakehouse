@@ -1,0 +1,51 @@
+SET
+                                                                                               QUERY PLAN                                                                                               
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ WindowAgg  (cost=3273976.29..3311934.84 rows=40000 width=60) (actual time=9918.035..9918.122 rows=28 loops=1)
+   Buffers: shared hit=16020 read=384735, temp read=182896 written=312501
+   ->  Incremental Sort  (cost=3273976.29..3311234.84 rows=40000 width=52) (actual time=9918.021..9918.099 rows=28 loops=1)
+         Sort Key: retention.cohort_day, retention.days_since_first
+         Presorted Key: retention.cohort_day
+         Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+         Buffers: shared hit=16020 read=384735, temp read=182896 written=312501
+         ->  Subquery Scan on retention  (cost=3273791.60..3309202.07 rows=40000 width=52) (actual time=9552.946..9918.055 rows=28 loops=1)
+               Buffers: shared hit=16017 read=384735, temp read=182896 written=312501
+               ->  GroupAggregate  (cost=3273791.60..3309202.07 rows=40000 width=52) (actual time=9552.944..9918.041 rows=28 loops=1)
+                     Group Key: cohorts.cohort_day, cohorts.activity_day
+                     Buffers: shared hit=16017 read=384735, temp read=182896 written=312501
+                     ->  Sort  (cost=3273791.60..3280753.69 rows=2784838 width=24) (actual time=9488.122..9713.278 rows=2754112 loops=1)
+                           Sort Key: cohorts.cohort_day, cohorts.activity_day, cohorts.actor_id
+                           Sort Method: external merge  Disk: 91664kB
+                           Buffers: shared hit=16017 read=384735, temp read=182896 written=312501
+                           ->  Subquery Scan on cohorts  (cost=2065415.46..2861460.36 rows=2784838 width=24) (actual time=5889.511..8061.590 rows=2754112 loops=1)
+                                 Buffers: shared hit=16017 read=384735, temp read=159983 written=289539
+                                 ->  WindowAgg  (cost=2065415.46..2833611.98 rows=2784838 width=24) (actual time=5889.509..7866.986 rows=2754112 loops=1)
+                                       Buffers: shared hit=16017 read=384735, temp read=159983 written=289539
+                                       ->  Finalize GroupAggregate  (cost=2065415.46..2791839.41 rows=2784838 width=20) (actual time=5889.495..6980.235 rows=2754112 loops=1)
+                                             Group Key: silver_events.actor_id, ((silver_events.created_at)::date)
+                                             Buffers: shared hit=16017 read=384735, temp read=159983 written=289539
+                                             ->  Gather Merge  (cost=2065415.46..2715256.36 rows=5569676 width=20) (actual time=5889.486..6448.627 rows=4094754 loops=1)
+                                                   Workers Planned: 2
+                                                   Workers Launched: 2
+                                                   Buffers: shared hit=16017 read=384735, temp read=159983 written=289539
+                                                   ->  Sort  (cost=2064415.44..2071377.53 rows=2784838 width=20) (actual time=5880.331..5997.684 rows=1364918 loops=3)
+                                                         Sort Key: silver_events.actor_id, ((silver_events.created_at)::date)
+                                                         Sort Method: external merge  Disk: 39544kB
+                                                         Buffers: shared hit=16017 read=384735, temp read=159983 written=289539
+                                                         Worker 0:  Sort Method: external merge  Disk: 39296kB
+                                                         Worker 1:  Sort Method: external merge  Disk: 57600kB
+                                                         ->  Partial HashAggregate  (cost=1481295.29..1652084.20 rows=2784838 width=20) (actual time=3991.695..5448.488 rows=1364918 loops=3)
+                                                               Group Key: silver_events.actor_id, (silver_events.created_at)::date
+                                                               Planned Partitions: 64  Batches: 65  Memory Usage: 8209kB  Disk Usage: 289816kB
+                                                               Buffers: shared hit=15985 read=384735, temp read=125897 written=255381
+                                                               Worker 0:  Batches: 65  Memory Usage: 8209kB  Disk Usage: 287752kB
+                                                               Worker 1:  Batches: 65  Memory Usage: 8209kB  Disk Usage: 494608kB
+                                                               ->  Parallel Seq Scan on silver_events  (cost=0.00..545763.67 rows=11603493 width=22) (actual time=0.019..1413.159 rows=9283063 loops=3)
+                                                                     Buffers: shared hit=15985 read=384735
+ Settings: search_path = 'silver_day_m_index'
+ Planning:
+   Buffers: shared hit=126 read=9
+ Planning Time: 0.447 ms
+ Execution Time: 9927.903 ms
+(46 rows)
+

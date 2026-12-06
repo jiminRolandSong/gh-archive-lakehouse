@@ -1,0 +1,1067 @@
+== 1. 정합성 (2회차까지)
+M  q1_trending_repos          match     athena/silver_day, duckdb/silver_day, duckdb/silver_hourly, postgres/silver_day/heap, postgres/silver_day/index, snowflake_native
+M  q2_contributor_retention   match     athena/silver_day, duckdb/silver_day, duckdb/silver_hourly, postgres/silver_day/heap, postgres/silver_day/index, snowflake_native
+M  q3_language_trends         match     athena/silver_day, duckdb/silver_day, duckdb/silver_hourly, postgres/silver_day/heap, postgres/silver_day/index, snowflake_native
+M  q4_label_usage             match     athena/silver_day, duckdb/bronze_day, duckdb/silver_day, snowflake_native
+M  q5_one_day                 match     athena/silver_day, athena/silver_nopart, duckdb/silver_day, duckdb/silver_nopart
+M  q6_one_repo                match     athena/silver_day, duckdb/silver_day
+M  q7a_all_columns            match     athena/silver_day, duckdb/silver_day
+M  q7b_two_columns            match     athena/silver_day, duckdb/silver_day
+S  q1_trending_repos          match     athena/silver_day, duckdb/silver_day, duckdb/silver_hourly
+S  q2_contributor_retention   match     athena/silver_day, duckdb/silver_day, duckdb/silver_hourly
+S  q3_language_trends         match     athena/silver_day, duckdb/silver_day, duckdb/silver_hourly
+S  q4_label_usage             match     athena/silver_day, duckdb/bronze_day, duckdb/silver_day
+S  q5_one_day                 match     athena/silver_day, athena/silver_nopart, duckdb/silver_day, duckdb/silver_nopart
+S  q6_one_repo                match     athena/silver_day, duckdb/silver_day
+S  q7a_all_columns            match     athena/silver_day, duckdb/silver_day
+S  q7b_two_columns            match     athena/silver_day, duckdb/silver_day
+
+16개 (규모, 쿼리) 중 무효 0개
+판정 기록: bench/results/consistency_20261206T050418Z.jsonl
+== 2. 재현성 판정 (r1 vs r2)
+실패 athena/silver_day            M  q1_trending_repos          cold 4.147s / 5.477s (27.6%) 중앙값 차이 27.6% (1.330초) > 15%
+실패 athena/silver_day            M  q1_trending_repos          warm 4.140s / 5.482s (27.9%) 중앙값 차이 27.9% (1.342초) > 15%
+통과 athena/silver_day            M  q2_contributor_retention   cold 3.631s / 3.645s (0.4%) 
+통과 athena/silver_day            M  q2_contributor_retention   warm 3.652s / 3.470s (5.1%) 
+통과 athena/silver_day            M  q3_language_trends         cold 3.670s / 3.679s (0.2%) 
+실패 athena/silver_day            M  q3_language_trends         warm 3.912s / 4.746s (19.3%) 중앙값 차이 19.3% (0.834초) > 15%
+통과 athena/silver_day            M  q4_label_usage             cold 1.270s / 1.362s (7.0%) 
+통과 athena/silver_day            M  q4_label_usage             warm 1.282s / 1.280s (0.2%) 
+통과 athena/silver_day            M  q5_one_day                 cold 2.392s / 2.162s (10.1%) 
+실패 athena/silver_day            M  q5_one_day                 warm 2.150s / 2.805s (26.4%) 중앙값 차이 26.4% (0.655초) > 15%
+통과 athena/silver_day            M  q6_one_repo                cold 2.384s / 2.184s (8.8%) 
+실패 athena/silver_day            M  q6_one_repo                warm 2.574s / 3.233s (22.7%) 중앙값 차이 22.7% (0.659초) > 15%
+통과 athena/silver_day            M  q7a_all_columns            cold 8.245s / 9.556s (14.7%) 
+통과 athena/silver_day            M  q7a_all_columns            warm 9.572s / 8.726s (9.2%) 
+통과 athena/silver_day            M  q7b_two_columns            cold 1.717s / 1.697s (1.2%) 
+실패 athena/silver_day            M  q7b_two_columns            warm 2.998s / 1.724s (54.0%) 중앙값 차이 54.0% (1.274초) > 15%
+통과 athena/silver_day            S  q1_trending_repos          cold 3.041s / 3.228s (6.0%) 
+통과 athena/silver_day            S  q1_trending_repos          warm 3.051s / 3.223s (5.5%) 
+통과 athena/silver_day            S  q2_contributor_retention   cold 3.505s / 3.239s (7.9%) 
+통과 athena/silver_day            S  q2_contributor_retention   warm 2.376s / 2.370s (0.2%) 
+실패 athena/silver_day            S  q3_language_trends         cold 3.942s / 2.824s (33.1%) 중앙값 차이 33.0% (1.118초) > 15%
+실패 athena/silver_day            S  q3_language_trends         warm 2.807s / 3.476s (21.3%) 중앙값 차이 21.3% (0.669초) > 15%
+통과 athena/silver_day            S  q4_label_usage             cold 1.288s / 1.279s (0.7%) 
+통과 athena/silver_day            S  q4_label_usage             warm 1.264s / 1.281s (1.3%) 
+실패 athena/silver_day            S  q5_one_day                 cold 1.985s / 2.584s (26.2%) 중앙값 차이 26.2% (0.599초) > 15%
+통과 athena/silver_day            S  q5_one_day                 warm 2.560s / 2.354s (8.4%) 
+통과 athena/silver_day            S  q6_one_repo                cold 2.138s / 1.926s (10.4%) 
+통과 athena/silver_day            S  q6_one_repo                warm 2.126s / 1.719s (21.2%) 
+통과 athena/silver_day            S  q7a_all_columns            cold 4.325s / 4.770s (9.8%) 
+통과 athena/silver_day            S  q7a_all_columns            warm 4.310s / 4.111s (4.7%) 
+통과 athena/silver_day            S  q7b_two_columns            cold 1.497s / 1.498s (0.1%) 
+통과 athena/silver_day            S  q7b_two_columns            warm 1.504s / 1.701s (12.3%) 
+통과 athena/silver_nopart         M  q5_one_day                 cold 2.356s / 2.377s (0.9%) 
+통과 athena/silver_nopart         M  q5_one_day                 warm 2.601s / 2.574s (1.0%) 
+실패 athena/silver_nopart         S  q5_one_day                 cold 3.443s / 2.813s (20.1%) 중앙값 차이 20.1% (0.630초) > 15%
+실패 athena/silver_nopart         S  q5_one_day                 warm 3.232s / 2.158s (39.9%) 중앙값 차이 39.9% (1.074초) > 15%
+통과 duckdb/bronze_day            M  q4_label_usage             cold 17.933s / 17.903s (0.2%) 
+실패 duckdb/bronze_day            M  q4_label_usage             warm 3.136s / 2.761s (12.7%) 중앙값 차이 12.7% (0.375초) > 5%
+통과 duckdb/bronze_day            S  q4_label_usage             cold 2.615s / 2.590s (1.0%) 
+실패 duckdb/bronze_day            S  q4_label_usage             warm 0.517s / 0.463s (11.0%) 중앙값 차이 11.0% (0.054초) > 5%
+실패 duckdb/silver_day            M  q1_trending_repos          cold 3.671s / 3.337s (9.5%) 중앙값 차이 9.5% (0.334초) > 5%
+실패 duckdb/silver_day            M  q1_trending_repos          warm 3.420s / 3.050s (11.4%) 중앙값 차이 11.4% (0.370초) > 5%
+실패 duckdb/silver_day            M  q2_contributor_retention   cold 1.377s / 1.235s (10.9%) 중앙값 차이 10.9% (0.142초) > 5%
+실패 duckdb/silver_day            M  q2_contributor_retention   warm 1.204s / 1.072s (11.6%) 중앙값 차이 11.6% (0.132초) > 5%
+실패 duckdb/silver_day            M  q3_language_trends         cold 3.386s / 3.080s (9.5%) 중앙값 차이 9.5% (0.306초) > 5%
+실패 duckdb/silver_day            M  q3_language_trends         warm 3.094s / 2.760s (11.4%) 중앙값 차이 11.4% (0.334초) > 5%
+통과 duckdb/silver_day            M  q4_label_usage             cold 0.066s / 0.064s (3.1%) 
+통과 duckdb/silver_day            M  q4_label_usage             warm 0.011s / 0.010s (9.5%) 
+실패 duckdb/silver_day            M  q5_one_day                 cold 0.662s / 0.608s (8.5%) 중앙값 차이 8.5% (0.054초) > 5%
+실패 duckdb/silver_day            M  q5_one_day                 warm 0.490s / 0.436s (11.7%) 중앙값 차이 11.7% (0.054초) > 5%
+통과 duckdb/silver_day            M  q6_one_repo                cold 1.121s / 1.137s (1.4%) 
+통과 duckdb/silver_day            M  q6_one_repo                warm 0.344s / 0.305s (12.0%) 
+통과 duckdb/silver_day            M  q7a_all_columns            cold 5.419s / 5.558s (2.5%) 
+실패 duckdb/silver_day            M  q7a_all_columns            warm 2.203s / 1.920s (13.7%) 중앙값 차이 13.7% (0.283초) > 5%
+실패 duckdb/silver_day            M  q7b_two_columns            cold 0.281s / 0.697s (85.1%) 중앙값 차이 85.1% (0.416초) > 5%
+통과 duckdb/silver_day            M  q7b_two_columns            warm 0.200s / 0.174s (13.9%) 
+실패 duckdb/silver_day            S  q1_trending_repos          cold 1.077s / 0.985s (8.9%) 중앙값 차이 8.9% (0.092초) > 5%
+실패 duckdb/silver_day            S  q1_trending_repos          warm 0.887s / 0.794s (11.1%) 중앙값 차이 11.1% (0.093초) > 5%
+통과 duckdb/silver_day            S  q2_contributor_retention   cold 0.487s / 0.444s (9.2%) 
+통과 duckdb/silver_day            S  q2_contributor_retention   warm 0.340s / 0.298s (13.2%) 
+실패 duckdb/silver_day            S  q3_language_trends         cold 1.314s / 1.200s (9.1%) 중앙값 차이 9.1% (0.114초) > 5%
+실패 duckdb/silver_day            S  q3_language_trends         warm 1.045s / 0.919s (12.8%) 중앙값 차이 12.8% (0.126초) > 5%
+통과 duckdb/silver_day            S  q4_label_usage             cold 0.059s / 0.058s (1.7%) 
+통과 duckdb/silver_day            S  q4_label_usage             warm 0.006s / 0.006s (0.0%) 
+실패 duckdb/silver_day            S  q5_one_day                 cold 0.672s / 0.613s (9.2%) 중앙값 차이 9.2% (0.059초) > 5%
+실패 duckdb/silver_day            S  q5_one_day                 warm 0.494s / 0.432s (13.4%) 중앙값 차이 13.4% (0.062초) > 5%
+통과 duckdb/silver_day            S  q6_one_repo                cold 0.285s / 0.269s (5.8%) 
+통과 duckdb/silver_day            S  q6_one_repo                warm 0.114s / 0.100s (13.1%) 
+실패 duckdb/silver_day            S  q7a_all_columns            cold 1.249s / 1.143s (8.9%) 중앙값 차이 8.9% (0.106초) > 5%
+실패 duckdb/silver_day            S  q7a_all_columns            warm 0.764s / 0.667s (13.6%) 중앙값 차이 13.6% (0.097초) > 5%
+통과 duckdb/silver_day            S  q7b_two_columns            cold 0.134s / 0.123s (8.6%) 
+통과 duckdb/silver_day            S  q7b_two_columns            warm 0.066s / 0.057s (14.6%) 
+실패 duckdb/silver_hourly         M  q1_trending_repos          cold 3.648s / 3.353s (8.4%) 중앙값 차이 8.4% (0.295초) > 5%
+실패 duckdb/silver_hourly         M  q1_trending_repos          warm 3.299s / 2.969s (10.5%) 중앙값 차이 10.5% (0.330초) > 5%
+실패 duckdb/silver_hourly         M  q2_contributor_retention   cold 1.408s / 1.268s (10.5%) 중앙값 차이 10.5% (0.140초) > 5%
+실패 duckdb/silver_hourly         M  q2_contributor_retention   warm 1.143s / 1.008s (12.6%) 중앙값 차이 12.6% (0.135초) > 5%
+실패 duckdb/silver_hourly         M  q3_language_trends         cold 2.839s / 2.576s (9.7%) 중앙값 차이 9.7% (0.263초) > 5%
+실패 duckdb/silver_hourly         M  q3_language_trends         warm 2.488s / 2.229s (11.0%) 중앙값 차이 11.0% (0.259초) > 5%
+실패 duckdb/silver_hourly         S  q1_trending_repos          cold 0.630s / 0.568s (10.3%) 중앙값 차이 10.4% (0.062초) > 5%
+실패 duckdb/silver_hourly         S  q1_trending_repos          warm 0.520s / 0.462s (11.8%) 중앙값 차이 11.8% (0.058초) > 5%
+통과 duckdb/silver_hourly         S  q2_contributor_retention   cold 0.281s / 0.259s (8.2%) 
+통과 duckdb/silver_hourly         S  q2_contributor_retention   warm 0.190s / 0.165s (14.1%) 
+통과 duckdb/silver_hourly         S  q3_language_trends         cold 0.516s / 0.467s (10.0%) 
+통과 duckdb/silver_hourly         S  q3_language_trends         warm 0.412s / 0.367s (11.6%) 
+통과 duckdb/silver_nopart         M  q5_one_day                 cold 2.058s / 1.964s (4.7%) 
+통과 duckdb/silver_nopart         M  q5_one_day                 warm 0.651s / 0.614s (5.9%) 
+실패 duckdb/silver_nopart         S  q5_one_day                 cold 0.661s / 0.604s (9.0%) 중앙값 차이 9.0% (0.057초) > 5%
+실패 duckdb/silver_nopart         S  q5_one_day                 warm 0.492s / 0.438s (11.6%) 중앙값 차이 11.6% (0.054초) > 5%
+실패 postgres/silver_day/heap     M  q1_trending_repos          cold 38.162s / 35.876s (6.2%) 중앙값 차이 6.2% (2.286초) > 5%
+실패 postgres/silver_day/heap     M  q1_trending_repos          warm 24.900s / 21.865s (13.0%) 중앙값 차이 13.0% (3.035초) > 5%
+통과 postgres/silver_day/heap     M  q2_contributor_retention   cold 28.888s / 28.367s (1.8%) 
+실패 postgres/silver_day/heap     M  q2_contributor_retention   warm 13.223s / 11.284s (15.8%) 중앙값 차이 15.8% (1.939초) > 5%
+실패 postgres/silver_day/heap     M  q3_language_trends         cold 54.018s / 49.970s (7.8%) 중앙값 차이 7.8% (4.048초) > 5%
+실패 postgres/silver_day/heap     M  q3_language_trends         warm 35.519s / 30.382s (15.6%) 중앙값 차이 15.6% (5.137초) > 5%
+통과 postgres/silver_day/index    M  q1_trending_repos          cold 216.214s / 211.461s (2.2%) 
+실패 postgres/silver_day/index    M  q1_trending_repos          warm 33.908s / 29.839s (12.8%) 중앙값 차이 12.8% (4.069초) > 5%
+통과 postgres/silver_day/index    M  q2_contributor_retention   cold 28.344s / 28.288s (0.2%) 
+실패 postgres/silver_day/index    M  q2_contributor_retention   warm 11.817s / 11.169s (5.6%) 중앙값 차이 5.6% (0.648초) > 5%
+통과 postgres/silver_day/index    M  q3_language_trends         cold 49.744s / 48.028s (3.5%) 
+통과 postgres/silver_day/index    M  q3_language_trends         warm 30.403s / 29.427s (3.3%) 
+
+100칸 중 실패 48칸
+판정 기록: bench/results/repro_20261206T050418Z.jsonl
+== 3. PG 기본값 + EXPLAIN
+shared_buffers = 128MB
+effective_cache_size = 4GB
+work_mem = 4MB
+maintenance_work_mem = 64MB
+max_parallel_workers_per_gather = 2
+random_page_cost = 4
+effective_io_concurrency = 1
+cold #1 q2_contributor_retention     30.795s  rows 28
+cold #1 q1_trending_repos            37.648s  rows 736
+cold #1 q3_language_trends           44.727s  rows 63
+cold #2 q2_contributor_retention     30.699s  rows 28
+cold #2 q3_language_trends           44.203s  rows 63
+cold #2 q1_trending_repos            37.611s  rows 736
+cold #3 q1_trending_repos            37.980s  rows 736
+cold #3 q3_language_trends           44.543s  rows 63
+cold #3 q2_contributor_retention     30.793s  rows 28
+cold #4 q2_contributor_retention     30.687s  rows 28
+cold #4 q3_language_trends           44.392s  rows 63
+cold #4 q1_trending_repos            37.551s  rows 736
+cold #5 q1_trending_repos            37.695s  rows 736
+cold #5 q2_contributor_retention     31.071s  rows 28
+cold #5 q3_language_trends           44.879s  rows 63
+warm #1 q2_contributor_retention      8.314s  rows 28
+warm #1 q1_trending_repos            15.784s  rows 736
+warm #1 q3_language_trends           30.356s  rows 63
+warm #2 q3_language_trends           30.392s  rows 63
+warm #2 q1_trending_repos            16.007s  rows 736
+warm #2 q2_contributor_retention      8.304s  rows 28
+warm #3 q3_language_trends           29.887s  rows 63
+warm #3 q2_contributor_retention      8.403s  rows 28
+warm #3 q1_trending_repos            16.064s  rows 736
+warm #4 q2_contributor_retention      8.442s  rows 28
+warm #4 q3_language_trends           30.134s  rows 63
+warm #4 q1_trending_repos            16.220s  rows 736
+warm #5 q2_contributor_retention      8.335s  rows 28
+warm #5 q3_language_trends           30.494s  rows 63
+warm #5 q1_trending_repos            16.508s  rows 736
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q1_trending_repos          cold 37.648s (37.551~37.980), 해시 1개
+q1_trending_repos          warm 16.064s (15.784~16.508), 해시 1개
+q2_contributor_retention   cold 30.793s (30.687~31.071), 해시 1개
+q2_contributor_retention   warm 8.335s (8.304~8.442), 해시 1개
+q3_language_trends         cold 44.543s (44.203~44.879), 해시 1개
+q3_language_trends         warm 30.356s (29.887~30.494), 해시 1개
+
+결과: /home/ssm-user/gh-archive-lakehouse/bench/results/postgres_silver_day_m_heap_default_20261206T050419Z.jsonl
+cold #1 q3_language_trends           45.475s  rows 63
+cold #1 q2_contributor_retention     30.893s  rows 28
+cold #1 q1_trending_repos           243.166s  rows 736
+cold #2 q2_contributor_retention     30.912s  rows 28
+cold #2 q3_language_trends           45.436s  rows 63
+cold #2 q1_trending_repos           245.855s  rows 736
+cold #3 q2_contributor_retention     31.140s  rows 28
+cold #3 q1_trending_repos           249.365s  rows 736
+cold #3 q3_language_trends           45.314s  rows 63
+cold #4 q2_contributor_retention     31.268s  rows 28
+cold #4 q3_language_trends           47.754s  rows 63
+cold #4 q1_trending_repos           247.789s  rows 736
+cold #5 q1_trending_repos           242.394s  rows 736
+cold #5 q2_contributor_retention     30.787s  rows 28
+cold #5 q3_language_trends           44.455s  rows 63
+warm #1 q1_trending_repos            61.403s  rows 736
+warm #1 q3_language_trends           29.625s  rows 63
+warm #1 q2_contributor_retention      8.347s  rows 28
+warm #2 q2_contributor_retention      8.334s  rows 28
+warm #2 q1_trending_repos            61.238s  rows 736
+warm #2 q3_language_trends           29.738s  rows 63
+warm #3 q1_trending_repos            60.630s  rows 736
+warm #3 q3_language_trends           30.354s  rows 63
+warm #3 q2_contributor_retention      8.286s  rows 28
+warm #4 q1_trending_repos            61.024s  rows 736
+warm #4 q3_language_trends           30.413s  rows 63
+warm #4 q2_contributor_retention      8.233s  rows 28
+warm #5 q1_trending_repos            61.545s  rows 736
+warm #5 q2_contributor_retention      8.283s  rows 28
+warm #5 q3_language_trends           30.351s  rows 63
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q1_trending_repos          cold 245.855s (242.394~249.365), 해시 1개
+q1_trending_repos          warm 61.238s (60.630~61.545), 해시 1개
+q2_contributor_retention   cold 30.912s (30.787~31.268), 해시 1개
+q2_contributor_retention   warm 8.286s (8.233~8.347), 해시 1개
+q3_language_trends         cold 45.436s (44.455~47.754), 해시 1개
+q3_language_trends         warm 30.351s (29.625~30.413), 해시 1개
+
+결과: /home/ssm-user/gh-archive-lakehouse/bench/results/postgres_silver_day_m_index_default_20261206T051918Z.jsonl
+EXPLAIN: bench/results/explain_pg_q1_silver_day_m_heap_default_20261206T055616Z.txt
+EXPLAIN: bench/results/explain_pg_q1_silver_day_m_index_default_20261206T055658Z.txt
+EXPLAIN: bench/results/explain_pg_q2_silver_day_m_heap_default_20261206T055805Z.txt
+EXPLAIN: bench/results/explain_pg_q2_silver_day_m_index_default_20261206T055814Z.txt
+EXPLAIN: bench/results/explain_pg_q3_silver_day_m_heap_default_20261206T055824Z.txt
+EXPLAIN: bench/results/explain_pg_q3_silver_day_m_index_default_20261206T055857Z.txt
+shared_buffers = 4GB
+effective_cache_size = 12GB
+work_mem = 256MB
+maintenance_work_mem = 1GB
+max_parallel_workers_per_gather = 4
+random_page_cost = 1.1
+effective_io_concurrency = 200
+EXPLAIN: bench/results/explain_pg_q1_silver_day_m_heap_tuned_20261206T055931Z.txt
+EXPLAIN: bench/results/explain_pg_q1_silver_day_m_index_tuned_20261206T055956Z.txt
+EXPLAIN: bench/results/explain_pg_q2_silver_day_m_heap_tuned_20261206T060033Z.txt
+EXPLAIN: bench/results/explain_pg_q2_silver_day_m_index_tuned_20261206T060047Z.txt
+EXPLAIN: bench/results/explain_pg_q3_silver_day_m_heap_tuned_20261206T060101Z.txt
+EXPLAIN: bench/results/explain_pg_q3_silver_day_m_index_tuned_20261206T060133Z.txt
+== 4. 근거 기록 (M 파일 구조·프로파일)
+
+silver_events: 파일 7개, 행 그룹 7개, 794,883,518 바이트 (스냅샷 1593588239951527266)
+  created_at_day=2026-07-20    rg0    3,968,948행   112,144,662B  created_at 2026-07-20 00:00:01 ~ 2026-07-20 23:59:59
+  created_at_day=2026-07-21    rg0    3,958,927행   112,670,578B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:59
+  created_at_day=2026-07-22    rg0    3,927,554행   116,635,361B  created_at 2026-07-22 00:00:00 ~ 2026-07-22 23:59:57
+  created_at_day=2026-07-23    rg0    3,881,678행   113,001,517B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:59:59
+  created_at_day=2026-07-24    rg0    3,983,981행   114,069,178B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59
+  created_at_day=2026-07-25    rg0    4,063,884행   112,414,007B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:59:59
+  created_at_day=2026-07-26    rg0    4,064,217행   113,940,989B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:59:59
+  칸별 압축 바이트:
+    repo_name        292,548,669
+    actor_login      153,540,409
+    event_id         120,015,691
+    repo_id           93,799,978
+    actor_id          86,644,696
+    created_at        45,827,056
+    event_type         2,499,793
+
+silver_pr_labels: 파일 7개, 행 그룹 7개, 693,021 바이트 (스냅샷 2635039960876848086)
+  created_at_day=2026-07-20    rg0        4,077행        94,589B  created_at 2026-07-20 00:04:31 ~ 2026-07-20 23:57:44
+  created_at_day=2026-07-21    rg0        3,039행        72,732B  created_at 2026-07-21 00:01:38 ~ 2026-07-21 23:59:59
+  created_at_day=2026-07-22    rg0        4,542행       103,538B  created_at 2026-07-22 00:00:11 ~ 2026-07-22 23:57:58
+  created_at_day=2026-07-23    rg0        5,088행       115,611B  created_at 2026-07-23 00:00:58 ~ 2026-07-23 23:57:00
+  created_at_day=2026-07-24    rg0        5,431행       126,586B  created_at 2026-07-24 00:01:28 ~ 2026-07-24 23:59:42
+  created_at_day=2026-07-25    rg0        4,373행       101,768B  created_at 2026-07-25 00:00:12 ~ 2026-07-25 23:58:29
+  created_at_day=2026-07-26    rg0        3,088행        70,826B  created_at 2026-07-26 00:03:45 ~ 2026-07-26 23:58:25
+  칸별 압축 바이트:
+    repo_name            211,353
+    event_id              98,829
+    created_at            96,582
+    label_name            87,591
+    repo_id               85,346
+    pr_number             49,392
+    label_color           35,236
+    actor_id              21,321
+
+기록: /home/ssm-user/gh-archive-lakehouse/bench/results/files_silver_day_m_20261206T060205Z.jsonl
+
+q1_trending_repos: rows 736
+  total_bytes_written: 0
+  total_bytes_read: 266805
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 2582887460
+  rows_returned: 736
+  wal_replay_entry_count: 0
+  result_set_size: 79488
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.02
+  cpu_time: 11.2404635
+  extra_info: {}
+  total_memory_allocated: 5381554176
+  cumulative_cardinality: 80497852
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 3.256670295
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 27849189, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id", "repo_id"], "Estimated Cardinality": "27849189", "Total Files Read": "7", "Filename(s)": "data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-20/20261129_064000_00124_evgcx-02744668-6625-4a91-a42f-11f0985fe966.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-21/20261129_064000_00124_evgcx-8bafe039-2e26-4c76-b81b-dc6a6fd9a5c9.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-25/20261129_064000_00124_evgcx-af58a114-b0cc-4307-94a1-1f69ec6ec7e4.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-26/20261129_064000_00124_evgcx-8ea79376-a59b-4900-ae2a-72b501c9f7b9.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-23/20261129_064000_00124_evgcx-c8420de0-2f34-437a-a583-de1b3c72a78c.parquet, ..."}
+
+q2_contributor_retention: rows 28
+  total_bytes_written: 0
+  total_bytes_read: 209973
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 1038392356
+  rows_returned: 28
+  wal_replay_entry_count: 0
+  result_set_size: 1344
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.1
+  cpu_time: 3.731305488000002
+  extra_info: {}
+  total_memory_allocated: 1489240064
+  cumulative_cardinality: 66714938
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 1.099774869
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 27849189, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id"], "Estimated Cardinality": "27849189", "Total Files Read": "7", "Filename(s)": "data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-20/20261129_064000_00124_evgcx-02744668-6625-4a91-a42f-11f0985fe966.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-21/20261129_064000_00124_evgcx-8bafe039-2e26-4c76-b81b-dc6a6fd9a5c9.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-25/20261129_064000_00124_evgcx-af58a114-b0cc-4307-94a1-1f69ec6ec7e4.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-26/20261129_064000_00124_evgcx-8ea79376-a59b-4900-ae2a-72b501c9f7b9.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-23/20261129_064000_00124_evgcx-c8420de0-2f34-437a-a583-de1b3c72a78c.parquet, ..."}
+
+q3_language_trends: rows 63
+  total_bytes_written: 0
+  total_bytes_read: 371253
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 2144387194
+  rows_returned: 63
+  wal_replay_entry_count: 0
+  result_set_size: 3276
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 9.159245659000009
+  extra_info: {}
+  total_memory_allocated: 2600730624
+  cumulative_cardinality: 111397008
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 2.885530984
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 27849189, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id", "repo_name"], "Estimated Cardinality": "27849189", "Total Files Read": "7", "Filename(s)": "data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-20/20261129_064000_00124_evgcx-02744668-6625-4a91-a42f-11f0985fe966.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-21/20261129_064000_00124_evgcx-8bafe039-2e26-4c76-b81b-dc6a6fd9a5c9.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-25/20261129_064000_00124_evgcx-af58a114-b0cc-4307-94a1-1f69ec6ec7e4.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-26/20261129_064000_00124_evgcx-8ea79376-a59b-4900-ae2a-72b501c9f7b9.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-23/20261129_064000_00124_evgcx-c8420de0-2f34-437a-a583-de1b3c72a78c.parquet, ..."}
+
+q4_label_usage: rows 145
+  total_bytes_written: 0
+  total_bytes_read: 21679
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 37802032
+  rows_returned: 145
+  wal_replay_entry_count: 0
+  result_set_size: 6380
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 0.03211875299999999
+  extra_info: {}
+  total_memory_allocated: 53215232
+  cumulative_cardinality: 81432
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 118552
+  write_to_wal_latency: 0.0
+  latency: 0.016298778
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 29638, rows_scanned 118552 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["created_at", "repo_id", "pr_number", "label_name"], "Estimated Cardinality": "29638", "Total Files Read": "7", "Filename(s)": "data/bench/silver_day_m/silver_pr_labels/data/created_at_day=2026-07-22/20261129_064034_00034_4vutx-5147e7d6-5215-45b4-87a8-5698804329ad.parquet, data/bench/silver_day_m/silver_pr_labels/data/created_at_day=2026-07-25/20261129_064034_00034_4vutx-e3350543-ee15-480e-91cb-0083e653e32e.parquet, data/bench/silver_day_m/silver_pr_labels/data/created_at_day=2026-07-23/20261129_064034_00034_4vutx-f9dab701-6b76-45f4-afd0-594ffe7c75c1.parquet, data/bench/silver_day_m/silver_pr_labels/data/created_at_day=2026-07-21/20261129_064034_00034_4vutx-5c8d9599-c9f1-49bf-94ba-944571cc3412.parquet, data/bench/silver_day_m/silver_pr_labels/data/created_at_day=2026-07-20/20261129_064034_00034_4vutx-5a68aa10-813f-45cc-9609-f659abe0f11a.parquet, ..."}
+
+q5_one_day: rows 16
+  total_bytes_written: 0
+  total_bytes_read: 37309
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 344965732
+  rows_returned: 16
+  wal_replay_entry_count: 0
+  result_set_size: 640
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 0.39991631300000013
+  extra_info: {}
+  total_memory_allocated: 297533440
+  cumulative_cardinality: 7855124
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 0.440035316
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 3927554, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "actor_id", "repo_id"], "Filters": "created_at>='2026-07-22 00:00:00'::TIMESTAMP AND created_at<'2026-07-23 00:00:00'::TIMESTAMP", "Estimated Cardinality": "5569837", "Total Files Read": "1", "Filename(s)": "data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-22/20261129_064000_00124_evgcx-ce5df994-4817-4134-ab6a-343576973c0b.parquet"}
+
+q6_one_repo: rows 7
+  total_bytes_written: 0
+  total_bytes_read: 266805
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 51153328
+  rows_returned: 7
+  wal_replay_entry_count: 0
+  result_set_size: 252
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 1.0054620359999988
+  extra_info: {}
+  total_memory_allocated: 7077888
+  cumulative_cardinality: 83169
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 0.305561242
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 41581, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id"], "Filters": "repo_id=1196782692", "Estimated Cardinality": "5569837", "Total Files Read": "7", "Filename(s)": "data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-20/20261129_064000_00124_evgcx-02744668-6625-4a91-a42f-11f0985fe966.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-21/20261129_064000_00124_evgcx-8bafe039-2e26-4c76-b81b-dc6a6fd9a5c9.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-25/20261129_064000_00124_evgcx-af58a114-b0cc-4307-94a1-1f69ec6ec7e4.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-26/20261129_064000_00124_evgcx-8ea79376-a59b-4900-ae2a-72b501c9f7b9.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-23/20261129_064000_00124_evgcx-c8420de0-2f34-437a-a583-de1b3c72a78c.parquet, ..."}
+
+q7a_all_columns: rows 1
+  total_bytes_written: 0
+  total_bytes_read: 625461
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 137364792
+  rows_returned: 1
+  wal_replay_entry_count: 0
+  result_set_size: 112
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 7.272159637999998
+  extra_info: {}
+  total_memory_allocated: 0
+  cumulative_cardinality: 55698379
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 2.14142659
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 27849189, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_id", "event_type", "created_at", "actor_id", "actor_login", "repo_id", "repo_name"], "Estimated Cardinality": "27849189", "Total Files Read": "7", "Filename(s)": "data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-20/20261129_064000_00124_evgcx-02744668-6625-4a91-a42f-11f0985fe966.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-21/20261129_064000_00124_evgcx-8bafe039-2e26-4c76-b81b-dc6a6fd9a5c9.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-25/20261129_064000_00124_evgcx-af58a114-b0cc-4307-94a1-1f69ec6ec7e4.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-26/20261129_064000_00124_evgcx-8ea79376-a59b-4900-ae2a-72b501c9f7b9.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-23/20261129_064000_00124_evgcx-c8420de0-2f34-437a-a583-de1b3c72a78c.parquet, ..."}
+
+q7b_two_columns: rows 1
+  total_bytes_written: 0
+  total_bytes_read: 153141
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 20816978
+  rows_returned: 1
+  wal_replay_entry_count: 0
+  result_set_size: 32
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 0.5973996809999998
+  extra_info: {}
+  total_memory_allocated: 0
+  cumulative_cardinality: 55698379
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 0.178144534
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 27849189, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "repo_id"], "Estimated Cardinality": "27849189", "Total Files Read": "7", "Filename(s)": "data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-20/20261129_064000_00124_evgcx-02744668-6625-4a91-a42f-11f0985fe966.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-21/20261129_064000_00124_evgcx-8bafe039-2e26-4c76-b81b-dc6a6fd9a5c9.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-25/20261129_064000_00124_evgcx-af58a114-b0cc-4307-94a1-1f69ec6ec7e4.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-26/20261129_064000_00124_evgcx-8ea79376-a59b-4900-ae2a-72b501c9f7b9.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-23/20261129_064000_00124_evgcx-c8420de0-2f34-437a-a583-de1b3c72a78c.parquet, ..."}
+
+기록: /home/ssm-user/gh-archive-lakehouse/bench/results/explain_duckdb_silver_day_m_20261206T060206Z.jsonl
+
+silver_events: 파일 4개, 행 그룹 8개, 873,173,654 바이트 (스냅샷 4987402353633921517)
+  (파티션 없음)                     rg0    4,254,851행   133,499,715B  created_at 2026-07-20 00:00:02 ~ 2026-07-26 23:59:44
+  (파티션 없음)                     rg1    2,586,215행    80,708,220B  created_at 2026-07-20 00:01:26 ~ 2026-07-26 23:59:59
+  (파티션 없음)                     rg0    4,252,890행   133,749,215B  created_at 2026-07-20 00:00:02 ~ 2026-07-26 23:59:45
+  (파티션 없음)                     rg1    2,895,872행    90,161,691B  created_at 2026-07-20 00:00:09 ~ 2026-07-26 23:59:59
+  (파티션 없음)                     rg0    4,256,099행   133,576,590B  created_at 2026-07-20 00:00:01 ~ 2026-07-26 23:59:59
+  (파티션 없음)                     rg1    2,343,700행    73,623,719B  created_at 2026-07-20 00:00:07 ~ 2026-07-26 23:59:59
+  (파티션 없음)                     rg0    4,250,937행   133,839,212B  created_at 2026-07-20 00:00:02 ~ 2026-07-26 23:59:47
+  (파티션 없음)                     rg1    3,008,625행    94,007,887B  created_at 2026-07-20 00:00:07 ~ 2026-07-26 23:59:59
+  칸별 압축 바이트:
+    repo_name        320,016,078
+    actor_login      170,234,631
+    event_id         120,292,497
+    repo_id           98,997,149
+    actor_id          94,786,427
+    created_at        66,335,784
+    event_type         2,503,683
+
+기록: /home/ssm-user/gh-archive-lakehouse/bench/results/files_silver_nopart_m_20261206T060217Z.jsonl
+
+q5_one_day: rows 16
+  total_bytes_written: 0
+  total_bytes_read: 264357
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 765990544
+  rows_returned: 16
+  wal_replay_entry_count: 0
+  result_set_size: 640
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 3.3591734770000006
+  extra_info: {}
+  total_memory_allocated: 609222656
+  cumulative_cardinality: 7855124
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 1.07083293
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 3927554, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "actor_id", "repo_id"], "Filters": "created_at>='2026-07-22 00:00:00'::TIMESTAMP AND created_at<'2026-07-23 00:00:00'::TIMESTAMP", "Estimated Cardinality": "5569837", "Total Files Read": "4", "Filename(s)": "data/bench/silver_nopart_m/silver_events/data/20261206_005541_00133_tqywe-0d8c8647-c608-43cf-8df5-ec3b246e2a2a.parquet, data/bench/silver_nopart_m/silver_events/data/20261206_005541_00133_tqywe-5e16e831-f38a-4a1a-b3fe-1464a27d42c1.parquet, data/bench/silver_nopart_m/silver_events/data/20261206_005541_00133_tqywe-5a918485-f9f0-4f23-8120-b3dfc294adfc.parquet, data/bench/silver_nopart_m/silver_events/data/20261206_005541_00133_tqywe-a3a07251-31ee-4035-8869-fa731505598b.parquet"}
+
+기록: /home/ssm-user/gh-archive-lakehouse/bench/results/explain_duckdb_silver_nopart_m_20261206T060217Z.jsonl
+
+silver_events: 파일 168개, 행 그룹 168개, 579,048,508 바이트 (스냅샷 4045527257703416960)
+  created_at_day=2026-07-20    rg0      165,572행     3,865,084B  created_at 2026-07-20 17:00:00 ~ 2026-07-20 17:59:59
+  created_at_day=2026-07-23    rg0      160,284행     3,214,165B  created_at 2026-07-23 12:00:00 ~ 2026-07-23 12:59:59
+  created_at_day=2026-07-23    rg0      164,954행     4,393,016B  created_at 2026-07-23 02:00:01 ~ 2026-07-23 02:59:59
+  created_at_day=2026-07-21    rg0      167,086행     3,000,230B  created_at 2026-07-21 06:00:00 ~ 2026-07-21 06:59:59
+  created_at_day=2026-07-24    rg0      164,277행     3,348,615B  created_at 2026-07-24 14:00:00 ~ 2026-07-24 14:59:59
+  created_at_day=2026-07-24    rg0      173,520행     4,031,304B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 00:59:59
+  created_at_day=2026-07-23    rg0      158,182행     3,532,843B  created_at 2026-07-23 14:00:00 ~ 2026-07-23 14:59:59
+  created_at_day=2026-07-20    rg0      162,180행     3,073,772B  created_at 2026-07-20 12:00:00 ~ 2026-07-20 12:59:57
+  created_at_day=2026-07-26    rg0      163,496행     3,645,859B  created_at 2026-07-26 20:00:00 ~ 2026-07-26 20:59:59
+  created_at_day=2026-07-23    rg0      165,170행     3,871,118B  created_at 2026-07-23 20:00:00 ~ 2026-07-23 20:59:56
+  created_at_day=2026-07-21    rg0      164,186행     3,006,145B  created_at 2026-07-21 04:00:02 ~ 2026-07-21 04:59:59
+  created_at_day=2026-07-26    rg0      172,385행     2,961,967B  created_at 2026-07-26 09:00:01 ~ 2026-07-26 09:59:59
+  created_at_day=2026-07-20    rg0      159,481행     3,392,291B  created_at 2026-07-20 13:00:01 ~ 2026-07-20 13:59:57
+  created_at_day=2026-07-21    rg0      166,383행     3,683,223B  created_at 2026-07-21 17:00:00 ~ 2026-07-21 17:59:55
+  created_at_day=2026-07-22    rg0      165,788행     3,163,970B  created_at 2026-07-22 13:00:00 ~ 2026-07-22 13:59:58
+  created_at_day=2026-07-26    rg0      170,575행     3,104,802B  created_at 2026-07-26 13:00:00 ~ 2026-07-26 13:59:59
+  created_at_day=2026-07-22    rg0      165,892행     2,900,584B  created_at 2026-07-22 05:00:00 ~ 2026-07-22 05:59:59
+  created_at_day=2026-07-25    rg0      167,373행     3,742,014B  created_at 2026-07-25 17:00:00 ~ 2026-07-25 17:59:59
+  created_at_day=2026-07-22    rg0      163,760행     3,979,639B  created_at 2026-07-22 21:00:00 ~ 2026-07-22 21:59:59
+  created_at_day=2026-07-20    rg0      170,481행     3,108,322B  created_at 2026-07-20 08:00:00 ~ 2026-07-20 08:59:59
+  created_at_day=2026-07-25    rg0      172,972행     3,799,095B  created_at 2026-07-25 22:00:00 ~ 2026-07-25 22:59:58
+  created_at_day=2026-07-23    rg0      164,479행     3,791,390B  created_at 2026-07-23 18:00:01 ~ 2026-07-23 18:59:57
+  created_at_day=2026-07-20    rg0      161,577행     3,107,335B  created_at 2026-07-20 11:00:00 ~ 2026-07-20 11:59:59
+  created_at_day=2026-07-24    rg0      166,479행     3,828,107B  created_at 2026-07-24 18:00:02 ~ 2026-07-24 18:59:59
+  created_at_day=2026-07-26    rg0      173,580행     3,498,415B  created_at 2026-07-26 15:00:02 ~ 2026-07-26 15:59:59
+  created_at_day=2026-07-21    rg0      164,487행     3,781,233B  created_at 2026-07-21 19:00:01 ~ 2026-07-21 19:59:58
+  created_at_day=2026-07-23    rg0      165,757행     3,990,227B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 00:59:59
+  created_at_day=2026-07-22    rg0      167,392행     3,671,732B  created_at 2026-07-22 02:00:00 ~ 2026-07-22 02:59:59
+  created_at_day=2026-07-26    rg0      168,903행     3,643,779B  created_at 2026-07-26 16:00:00 ~ 2026-07-26 16:59:59
+  created_at_day=2026-07-20    rg0      168,873행     3,250,479B  created_at 2026-07-20 05:00:00 ~ 2026-07-20 05:59:59
+  created_at_day=2026-07-26    rg0      170,129행     2,909,849B  created_at 2026-07-26 08:00:00 ~ 2026-07-26 08:59:58
+  created_at_day=2026-07-20    rg0      163,967행     3,896,326B  created_at 2026-07-20 20:00:01 ~ 2026-07-20 20:59:59
+  created_at_day=2026-07-25    rg0      168,133행     3,381,470B  created_at 2026-07-25 16:00:00 ~ 2026-07-25 16:59:59
+  created_at_day=2026-07-22    rg0      166,083행     2,953,697B  created_at 2026-07-22 07:00:01 ~ 2026-07-22 07:59:59
+  created_at_day=2026-07-26    rg0      169,587행     3,001,975B  created_at 2026-07-26 10:00:00 ~ 2026-07-26 10:59:59
+  created_at_day=2026-07-25    rg0      170,678행     3,136,715B  created_at 2026-07-25 14:00:00 ~ 2026-07-25 14:59:59
+  created_at_day=2026-07-22    rg0      167,688행     2,956,286B  created_at 2026-07-22 03:00:00 ~ 2026-07-22 03:59:59
+  created_at_day=2026-07-24    rg0      166,258행     3,817,437B  created_at 2026-07-24 23:00:00 ~ 2026-07-24 23:59:59
+  created_at_day=2026-07-25    rg0      166,959행     3,813,492B  created_at 2026-07-25 01:00:00 ~ 2026-07-25 01:59:59
+  created_at_day=2026-07-24    rg0      168,343행     3,970,914B  created_at 2026-07-24 19:00:00 ~ 2026-07-24 19:59:59
+  created_at_day=2026-07-22    rg0      160,180행     4,030,544B  created_at 2026-07-22 01:00:00 ~ 2026-07-22 01:59:59
+  created_at_day=2026-07-22    rg0      149,589행     3,542,343B  created_at 2026-07-22 00:00:00 ~ 2026-07-22 00:59:59
+  created_at_day=2026-07-23    rg0      165,565행     3,850,195B  created_at 2026-07-23 17:00:00 ~ 2026-07-23 17:59:58
+  created_at_day=2026-07-21    rg0      168,190행     3,111,031B  created_at 2026-07-21 08:00:00 ~ 2026-07-21 08:59:59
+  created_at_day=2026-07-24    rg0      166,160행     3,899,026B  created_at 2026-07-24 22:00:00 ~ 2026-07-24 22:59:59
+  created_at_day=2026-07-24    rg0      168,870행     3,132,809B  created_at 2026-07-24 07:00:00 ~ 2026-07-24 07:59:59
+  created_at_day=2026-07-26    rg0      168,057행     2,885,435B  created_at 2026-07-26 04:00:03 ~ 2026-07-26 04:59:59
+  created_at_day=2026-07-21    rg0      160,882행     3,108,927B  created_at 2026-07-21 03:00:00 ~ 2026-07-21 03:59:59
+  created_at_day=2026-07-23    rg0      142,025행     2,720,837B  created_at 2026-07-23 09:00:00 ~ 2026-07-23 09:59:57
+  created_at_day=2026-07-21    rg0      164,974행     3,270,328B  created_at 2026-07-21 10:00:01 ~ 2026-07-21 10:59:59
+  created_at_day=2026-07-20    rg0      168,169행     3,765,298B  created_at 2026-07-20 01:00:00 ~ 2026-07-20 01:59:58
+  created_at_day=2026-07-20    rg0      166,760행     3,847,319B  created_at 2026-07-20 23:00:01 ~ 2026-07-20 23:59:59
+  created_at_day=2026-07-26    rg0      171,982행     2,998,088B  created_at 2026-07-26 12:00:00 ~ 2026-07-26 12:59:58
+  created_at_day=2026-07-21    rg0      167,128행     3,012,708B  created_at 2026-07-21 12:00:05 ~ 2026-07-21 12:59:56
+  created_at_day=2026-07-24    rg0      165,260행     3,934,298B  created_at 2026-07-24 21:00:01 ~ 2026-07-24 21:59:58
+  created_at_day=2026-07-22    rg0      165,671행     2,959,347B  created_at 2026-07-22 06:00:01 ~ 2026-07-22 06:59:59
+  created_at_day=2026-07-25    rg0      169,278행     2,901,921B  created_at 2026-07-25 08:00:00 ~ 2026-07-25 08:59:58
+  created_at_day=2026-07-22    rg0      165,083행     3,322,377B  created_at 2026-07-22 10:00:01 ~ 2026-07-22 10:59:59
+  created_at_day=2026-07-24    rg0      167,593행     3,243,964B  created_at 2026-07-24 03:00:00 ~ 2026-07-24 03:59:58
+  created_at_day=2026-07-20    rg0      172,477행     3,519,379B  created_at 2026-07-20 03:00:02 ~ 2026-07-20 03:59:59
+  created_at_day=2026-07-20    rg0      163,172행     3,841,359B  created_at 2026-07-20 18:00:00 ~ 2026-07-20 18:59:59
+  created_at_day=2026-07-20    rg0      171,499행     3,560,803B  created_at 2026-07-20 00:00:01 ~ 2026-07-20 00:59:59
+  created_at_day=2026-07-20    rg0      167,891행     3,095,635B  created_at 2026-07-20 04:00:00 ~ 2026-07-20 04:59:56
+  created_at_day=2026-07-25    rg0      171,168행     2,934,460B  created_at 2026-07-25 05:00:00 ~ 2026-07-25 05:59:59
+  created_at_day=2026-07-22    rg0      167,366행     3,088,903B  created_at 2026-07-22 09:00:00 ~ 2026-07-22 09:59:59
+  created_at_day=2026-07-22    rg0      173,986행     3,242,039B  created_at 2026-07-22 12:00:02 ~ 2026-07-22 12:59:59
+  created_at_day=2026-07-22    rg0      160,369행     4,034,658B  created_at 2026-07-22 18:00:01 ~ 2026-07-22 18:59:56
+  created_at_day=2026-07-20    rg0      169,973행     4,066,941B  created_at 2026-07-20 19:00:00 ~ 2026-07-20 19:59:58
+  created_at_day=2026-07-21    rg0      162,067행     3,673,776B  created_at 2026-07-21 16:00:01 ~ 2026-07-21 16:59:57
+  created_at_day=2026-07-23    rg0      165,766행     3,124,505B  created_at 2026-07-23 06:00:00 ~ 2026-07-23 06:59:59
+  created_at_day=2026-07-25    rg0      173,172행     2,933,782B  created_at 2026-07-25 04:00:02 ~ 2026-07-25 04:59:58
+  created_at_day=2026-07-21    rg0      165,770행     3,867,781B  created_at 2026-07-21 22:00:04 ~ 2026-07-21 22:59:59
+  created_at_day=2026-07-22    rg0      160,219행     3,966,185B  created_at 2026-07-22 17:00:00 ~ 2026-07-22 17:59:58
+  created_at_day=2026-07-21    rg0      166,086행     3,640,461B  created_at 2026-07-21 15:00:00 ~ 2026-07-21 15:59:59
+  created_at_day=2026-07-24    rg0      166,488행     4,025,206B  created_at 2026-07-24 01:00:00 ~ 2026-07-24 01:59:59
+  created_at_day=2026-07-24    rg0      167,393행     3,089,441B  created_at 2026-07-24 04:00:00 ~ 2026-07-24 04:59:59
+  created_at_day=2026-07-26    rg0      168,767행     3,729,163B  created_at 2026-07-26 21:00:00 ~ 2026-07-26 21:59:59
+  created_at_day=2026-07-26    rg0      169,283행     3,022,281B  created_at 2026-07-26 11:00:00 ~ 2026-07-26 11:59:59
+  created_at_day=2026-07-20    rg0      161,288행     3,602,276B  created_at 2026-07-20 14:00:00 ~ 2026-07-20 14:59:59
+  created_at_day=2026-07-25    rg0      167,565행     2,925,191B  created_at 2026-07-25 06:00:00 ~ 2026-07-25 06:59:59
+  created_at_day=2026-07-21    rg0      169,288행     3,037,788B  created_at 2026-07-21 05:00:00 ~ 2026-07-21 05:59:59
+  created_at_day=2026-07-25    rg0      168,684행     3,084,009B  created_at 2026-07-25 13:00:01 ~ 2026-07-25 13:59:59
+  created_at_day=2026-07-20    rg0      164,273행     3,760,531B  created_at 2026-07-20 22:00:03 ~ 2026-07-20 22:59:58
+  created_at_day=2026-07-24    rg0      166,785행     3,321,267B  created_at 2026-07-24 13:00:00 ~ 2026-07-24 13:59:59
+  created_at_day=2026-07-24    rg0      168,188행     3,084,077B  created_at 2026-07-24 09:00:00 ~ 2026-07-24 09:59:59
+  created_at_day=2026-07-21    rg0      165,175행     3,724,293B  created_at 2026-07-21 18:00:00 ~ 2026-07-21 18:59:59
+  created_at_day=2026-07-25    rg0      173,678행     3,110,100B  created_at 2026-07-25 11:00:00 ~ 2026-07-25 11:59:59
+  created_at_day=2026-07-20    rg0      161,384행     2,980,855B  created_at 2026-07-20 09:00:00 ~ 2026-07-20 09:59:59
+  created_at_day=2026-07-23    rg0      149,345행     2,814,962B  created_at 2026-07-23 08:00:00 ~ 2026-07-23 08:59:54
+  created_at_day=2026-07-20    rg0      168,865행     3,918,855B  created_at 2026-07-20 21:00:00 ~ 2026-07-20 21:59:58
+  created_at_day=2026-07-20    rg0      168,385행     3,382,871B  created_at 2026-07-20 10:00:00 ~ 2026-07-20 10:59:59
+  created_at_day=2026-07-25    rg0      172,286행     3,811,827B  created_at 2026-07-25 18:00:00 ~ 2026-07-25 18:59:59
+  created_at_day=2026-07-23    rg0      167,790행     3,055,805B  created_at 2026-07-23 05:00:00 ~ 2026-07-23 05:59:59
+  created_at_day=2026-07-26    rg0      164,972행     3,779,720B  created_at 2026-07-26 17:00:00 ~ 2026-07-26 17:59:58
+  created_at_day=2026-07-26    rg0      170,155행     3,757,963B  created_at 2026-07-26 01:00:01 ~ 2026-07-26 01:59:59
+  created_at_day=2026-07-22    rg0      164,671행     4,375,170B  created_at 2026-07-22 19:00:02 ~ 2026-07-22 19:59:59
+  created_at_day=2026-07-24    rg0      169,075행     3,113,237B  created_at 2026-07-24 08:00:00 ~ 2026-07-24 08:59:59
+  created_at_day=2026-07-24    rg0      167,368행     3,075,700B  created_at 2026-07-24 05:00:00 ~ 2026-07-24 05:59:59
+  created_at_day=2026-07-23    rg0      166,049행     3,766,124B  created_at 2026-07-23 23:00:00 ~ 2026-07-23 23:59:59
+  created_at_day=2026-07-24    rg0      170,656행     4,048,114B  created_at 2026-07-24 20:00:00 ~ 2026-07-24 20:59:58
+  created_at_day=2026-07-25    rg0      168,666행     3,786,007B  created_at 2026-07-25 20:00:00 ~ 2026-07-25 20:59:59
+  created_at_day=2026-07-26    rg0      167,561행     3,564,769B  created_at 2026-07-26 02:00:00 ~ 2026-07-26 02:59:58
+  created_at_day=2026-07-21    rg0      161,070행     3,267,634B  created_at 2026-07-21 14:00:00 ~ 2026-07-21 14:59:59
+  created_at_day=2026-07-26    rg0      172,680행     3,063,522B  created_at 2026-07-26 06:00:00 ~ 2026-07-26 06:59:59
+  created_at_day=2026-07-21    rg0      162,234행     3,240,427B  created_at 2026-07-21 13:00:00 ~ 2026-07-21 13:59:58
+  created_at_day=2026-07-21    rg0      167,375행     3,923,477B  created_at 2026-07-21 01:00:00 ~ 2026-07-21 01:59:59
+  created_at_day=2026-07-23    rg0      162,682행     3,476,387B  created_at 2026-07-23 03:00:01 ~ 2026-07-23 03:59:57
+  created_at_day=2026-07-23    rg0      162,875행     3,671,105B  created_at 2026-07-23 16:00:02 ~ 2026-07-23 16:59:58
+  created_at_day=2026-07-21    rg0      166,282행     3,890,461B  created_at 2026-07-21 02:00:03 ~ 2026-07-21 02:59:59
+  created_at_day=2026-07-23    rg0      160,178행     3,091,299B  created_at 2026-07-23 11:00:00 ~ 2026-07-23 11:59:59
+  created_at_day=2026-07-26    rg0      166,876행     3,441,467B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 00:59:59
+  created_at_day=2026-07-20    rg0      167,080행     3,077,911B  created_at 2026-07-20 06:00:00 ~ 2026-07-20 06:59:57
+  created_at_day=2026-07-25    rg0      167,280행     3,271,841B  created_at 2026-07-25 15:00:01 ~ 2026-07-25 15:59:59
+  created_at_day=2026-07-23    rg0      161,379행     3,546,212B  created_at 2026-07-23 13:00:00 ~ 2026-07-23 13:59:59
+  created_at_day=2026-07-23    rg0      170,276행     3,091,607B  created_at 2026-07-23 04:00:00 ~ 2026-07-23 04:59:59
+  created_at_day=2026-07-25    rg0      170,842행     2,917,035B  created_at 2026-07-25 07:00:00 ~ 2026-07-25 07:59:59
+  created_at_day=2026-07-22    rg0      155,680행     3,778,976B  created_at 2026-07-22 16:00:00 ~ 2026-07-22 16:59:58
+  created_at_day=2026-07-22    rg0      166,982행     3,007,599B  created_at 2026-07-22 08:00:00 ~ 2026-07-22 08:59:59
+  created_at_day=2026-07-26    rg0      165,673행     3,682,846B  created_at 2026-07-26 19:00:02 ~ 2026-07-26 19:59:59
+  created_at_day=2026-07-22    rg0      157,356행     4,119,613B  created_at 2026-07-22 20:00:01 ~ 2026-07-22 20:59:59
+  created_at_day=2026-07-26    rg0      170,072행     3,704,820B  created_at 2026-07-26 23:00:00 ~ 2026-07-26 23:59:59
+  created_at_day=2026-07-21    rg0      166,377행     3,031,588B  created_at 2026-07-21 07:00:00 ~ 2026-07-21 07:59:59
+  created_at_day=2026-07-22    rg0      165,773행     3,369,313B  created_at 2026-07-22 14:00:01 ~ 2026-07-22 14:59:59
+  created_at_day=2026-07-22    rg0      164,187행     3,320,431B  created_at 2026-07-22 11:00:02 ~ 2026-07-22 11:59:59
+  created_at_day=2026-07-23    rg0      160,510행     3,578,169B  created_at 2026-07-23 15:00:00 ~ 2026-07-23 15:59:58
+  created_at_day=2026-07-23    rg0      166,050행     3,827,648B  created_at 2026-07-23 22:00:00 ~ 2026-07-23 22:59:58
+  created_at_day=2026-07-22    rg0      166,658행     3,909,728B  created_at 2026-07-22 23:00:00 ~ 2026-07-22 23:59:57
+  created_at_day=2026-07-26    rg0      169,278행     3,668,530B  created_at 2026-07-26 22:00:00 ~ 2026-07-26 22:59:59
+  created_at_day=2026-07-26    rg0      167,173행     3,136,181B  created_at 2026-07-26 14:00:00 ~ 2026-07-26 14:59:56
+  created_at_day=2026-07-21    rg0      166,867행     3,810,466B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 00:59:59
+  created_at_day=2026-07-24    rg0      165,904행     3,617,226B  created_at 2026-07-24 15:00:00 ~ 2026-07-24 15:59:59
+  created_at_day=2026-07-24    rg0      170,981행     3,218,702B  created_at 2026-07-24 10:00:00 ~ 2026-07-24 10:59:59
+  created_at_day=2026-07-24    rg0      170,861행     3,209,514B  created_at 2026-07-24 12:00:00 ~ 2026-07-24 12:59:59
+  created_at_day=2026-07-24    rg0      168,558행     3,159,152B  created_at 2026-07-24 06:00:00 ~ 2026-07-24 06:59:59
+  created_at_day=2026-07-24    rg0      139,191행     3,279,644B  created_at 2026-07-24 17:00:00 ~ 2026-07-24 17:59:59
+  created_at_day=2026-07-26    rg0      172,581행     2,903,080B  created_at 2026-07-26 07:00:01 ~ 2026-07-26 07:59:59
+  created_at_day=2026-07-24    rg0      168,160행     3,329,216B  created_at 2026-07-24 11:00:01 ~ 2026-07-24 11:59:58
+  created_at_day=2026-07-25    rg0      166,865행     3,711,126B  created_at 2026-07-25 19:00:00 ~ 2026-07-25 19:59:56
+  created_at_day=2026-07-22    rg0      166,458행     2,922,358B  created_at 2026-07-22 04:00:01 ~ 2026-07-22 04:59:59
+  created_at_day=2026-07-23    rg0      166,654행     3,124,780B  created_at 2026-07-23 07:00:00 ~ 2026-07-23 07:59:57
+  created_at_day=2026-07-22    rg0      162,867행     3,574,409B  created_at 2026-07-22 15:00:00 ~ 2026-07-22 15:59:55
+  created_at_day=2026-07-23    rg0      140,464행     2,756,461B  created_at 2026-07-23 10:00:00 ~ 2026-07-23 10:59:58
+  created_at_day=2026-07-25    rg0      167,963행     3,719,016B  created_at 2026-07-25 02:00:00 ~ 2026-07-25 02:59:57
+  created_at_day=2026-07-25    rg0      163,047행     3,729,284B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 00:59:59
+  created_at_day=2026-07-26    rg0      172,413행     2,998,305B  created_at 2026-07-26 05:00:00 ~ 2026-07-26 05:59:59
+  created_at_day=2026-07-22    rg0      157,856행     3,835,094B  created_at 2026-07-22 22:00:00 ~ 2026-07-22 22:59:59
+  created_at_day=2026-07-23    rg0      168,556행     3,893,968B  created_at 2026-07-23 21:00:01 ~ 2026-07-23 21:59:59
+  created_at_day=2026-07-23    rg0      164,033행     4,296,602B  created_at 2026-07-23 01:00:00 ~ 2026-07-23 01:59:59
+  created_at_day=2026-07-20    rg0      157,978행     3,567,907B  created_at 2026-07-20 16:00:00 ~ 2026-07-20 16:59:59
+  created_at_day=2026-07-21    rg0      160,085행     3,762,796B  created_at 2026-07-21 23:00:00 ~ 2026-07-21 23:59:59
+  created_at_day=2026-07-21    rg0      163,480행     3,778,030B  created_at 2026-07-21 20:00:00 ~ 2026-07-21 20:59:58
+  created_at_day=2026-07-25    rg0      169,265행     2,976,701B  created_at 2026-07-25 03:00:02 ~ 2026-07-25 03:59:57
+  created_at_day=2026-07-23    rg0      162,655행     3,760,423B  created_at 2026-07-23 19:00:00 ~ 2026-07-23 19:59:59
+  created_at_day=2026-07-21    rg0      165,986행     3,139,377B  created_at 2026-07-21 11:00:00 ~ 2026-07-21 11:59:58
+  created_at_day=2026-07-25    rg0      171,990행     3,048,808B  created_at 2026-07-25 12:00:00 ~ 2026-07-25 12:59:59
+  created_at_day=2026-07-21    rg0      167,080행     3,868,209B  created_at 2026-07-21 21:00:00 ~ 2026-07-21 21:59:58
+  created_at_day=2026-07-20    rg0      163,688행     2,954,576B  created_at 2026-07-20 07:00:00 ~ 2026-07-20 07:59:57
+  created_at_day=2026-07-26    rg0      169,066행     3,289,325B  created_at 2026-07-26 03:00:00 ~ 2026-07-26 03:59:59
+  created_at_day=2026-07-20    rg0      155,483행     3,544,607B  created_at 2026-07-20 15:00:00 ~ 2026-07-20 15:59:59
+  created_at_day=2026-07-25    rg0      163,371행     3,556,085B  created_at 2026-07-25 23:00:00 ~ 2026-07-25 23:59:59
+  created_at_day=2026-07-21    rg0      160,389행     2,956,842B  created_at 2026-07-21 09:00:00 ~ 2026-07-21 09:59:55
+  created_at_day=2026-07-25    rg0      174,171행     3,879,574B  created_at 2026-07-25 21:00:00 ~ 2026-07-25 21:59:58
+  created_at_day=2026-07-24    rg0      166,746행     3,793,252B  created_at 2026-07-24 02:00:00 ~ 2026-07-24 02:59:59
+  created_at_day=2026-07-25    rg0      165,487행     2,808,813B  created_at 2026-07-25 09:00:00 ~ 2026-07-25 09:59:59
+  created_at_day=2026-07-25    rg0      172,991행     3,033,676B  created_at 2026-07-25 10:00:00 ~ 2026-07-25 10:59:59
+  created_at_day=2026-07-20    rg0      168,452행     3,650,365B  created_at 2026-07-20 02:00:00 ~ 2026-07-20 02:59:59
+  created_at_day=2026-07-26    rg0      168,973행     3,723,537B  created_at 2026-07-26 18:00:00 ~ 2026-07-26 18:59:56
+  created_at_day=2026-07-24    rg0      150,867행     3,503,046B  created_at 2026-07-24 16:00:00 ~ 2026-07-24 16:59:59
+  칸별 압축 바이트:
+    repo_name        186,479,118
+    event_id         113,593,953
+    actor_login       91,926,846
+    repo_id           81,720,965
+    actor_id          72,031,744
+    created_at        30,611,024
+    event_type         2,520,509
+
+기록: /home/ssm-user/gh-archive-lakehouse/bench/results/files_silver_hourly_m_20261206T060219Z.jsonl
+
+q1_trending_repos: rows 736
+  total_bytes_written: 0
+  total_bytes_read: 703295
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 2856892784
+  rows_returned: 736
+  wal_replay_entry_count: 0
+  result_set_size: 79488
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.08
+  cpu_time: 11.995867284
+  extra_info: {}
+  total_memory_allocated: 5688262656
+  cumulative_cardinality: 80497852
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 3.22741386
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 27849189, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id", "repo_id"], "Estimated Cardinality": "27849189", "Total Files Read": "168", "Filename(s)": "data/bench/silver_hourly_m/silver_events/data/iVTNPw/created_at_day=2026-07-26/20261206_012641_00025_vqq3r-2787a775-7eee-45a4-8e42-8ebbdfa3949a.parquet, data/bench/silver_hourly_m/silver_events/data/mQHf9A/created_at_day=2026-07-26/20261206_012635_00223_tafph-7c3362ba-b37c-4a6d-9eed-32ac15609920.parquet, data/bench/silver_hourly_m/silver_events/data/S2lMhA/created_at_day=2026-07-26/20261206_012630_00025_redm5-4058b4a5-366b-430c-b99d-c0e47541fe97.parquet, data/bench/silver_hourly_m/silver_events/data/3awbKw/created_at_day=2026-07-26/20261206_012624_00358_meqa8-c45b96d6-6417-42e8-812d-63f5288b0fae.parquet, data/bench/silver_hourly_m/silver_events/data/i1R_Qg/created_at_day=2026-07-26/20261206_012618_00025_5r2py-63b0367f-bbd4-4acf-81cd-1d1047d35e0e.parquet, ..."}
+
+q2_contributor_retention: rows 28
+  total_bytes_written: 0
+  total_bytes_read: 574271
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 1097685360
+  rows_returned: 28
+  wal_replay_entry_count: 0
+  result_set_size: 1344
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.04
+  cpu_time: 3.7375541110000015
+  extra_info: {}
+  total_memory_allocated: 1832124416
+  cumulative_cardinality: 66714938
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 1.01447169
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 27849189, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id"], "Estimated Cardinality": "27849189", "Total Files Read": "168", "Filename(s)": "data/bench/silver_hourly_m/silver_events/data/iVTNPw/created_at_day=2026-07-26/20261206_012641_00025_vqq3r-2787a775-7eee-45a4-8e42-8ebbdfa3949a.parquet, data/bench/silver_hourly_m/silver_events/data/mQHf9A/created_at_day=2026-07-26/20261206_012635_00223_tafph-7c3362ba-b37c-4a6d-9eed-32ac15609920.parquet, data/bench/silver_hourly_m/silver_events/data/S2lMhA/created_at_day=2026-07-26/20261206_012630_00025_redm5-4058b4a5-366b-430c-b99d-c0e47541fe97.parquet, data/bench/silver_hourly_m/silver_events/data/3awbKw/created_at_day=2026-07-26/20261206_012624_00358_meqa8-c45b96d6-6417-42e8-812d-63f5288b0fae.parquet, data/bench/silver_hourly_m/silver_events/data/i1R_Qg/created_at_day=2026-07-26/20261206_012618_00025_5r2py-63b0367f-bbd4-4acf-81cd-1d1047d35e0e.parquet, ..."}
+
+q3_language_trends: rows 63
+  total_bytes_written: 0
+  total_bytes_read: 790079
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 2176544120
+  rows_returned: 63
+  wal_replay_entry_count: 0
+  result_set_size: 3276
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 7.8518158630000014
+  extra_info: {}
+  total_memory_allocated: 2713452544
+  cumulative_cardinality: 111397008
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 2.293981784
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 27849189, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id", "repo_name"], "Estimated Cardinality": "27849189", "Total Files Read": "168", "Filename(s)": "data/bench/silver_hourly_m/silver_events/data/iVTNPw/created_at_day=2026-07-26/20261206_012641_00025_vqq3r-2787a775-7eee-45a4-8e42-8ebbdfa3949a.parquet, data/bench/silver_hourly_m/silver_events/data/mQHf9A/created_at_day=2026-07-26/20261206_012635_00223_tafph-7c3362ba-b37c-4a6d-9eed-32ac15609920.parquet, data/bench/silver_hourly_m/silver_events/data/S2lMhA/created_at_day=2026-07-26/20261206_012630_00025_redm5-4058b4a5-366b-430c-b99d-c0e47541fe97.parquet, data/bench/silver_hourly_m/silver_events/data/3awbKw/created_at_day=2026-07-26/20261206_012624_00358_meqa8-c45b96d6-6417-42e8-812d-63f5288b0fae.parquet, data/bench/silver_hourly_m/silver_events/data/i1R_Qg/created_at_day=2026-07-26/20261206_012618_00025_5r2py-63b0367f-bbd4-4acf-81cd-1d1047d35e0e.parquet, ..."}
+
+기록: /home/ssm-user/gh-archive-lakehouse/bench/results/explain_duckdb_silver_hourly_m_20261206T060219Z.jsonl
+
+bronze_events: 파일 7개, 행 그룹 28개, 3,033,526,128 바이트 (스냅샷 4933079315653187832)
+  created_at_day=2026-07-20    rg0    1,224,228행   132,111,192B  created_at 2026-07-20 00:00:01 ~ 2026-07-20 23:57:46
+  created_at_day=2026-07-20    rg1    1,226,752행   132,097,919B  created_at 2026-07-20 00:01:26 ~ 2026-07-20 23:58:40
+  created_at_day=2026-07-20    rg2    1,225,728행   132,086,856B  created_at 2026-07-20 00:03:53 ~ 2026-07-20 23:55:30
+  created_at_day=2026-07-20    rg3      292,240행    31,564,742B  created_at 2026-07-20 00:09:23 ~ 2026-07-20 23:59:59
+  created_at_day=2026-07-21    rg0    1,226,947행   131,908,830B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:59
+  created_at_day=2026-07-21    rg1    1,232,896행   131,893,393B  created_at 2026-07-21 00:01:53 ~ 2026-07-21 23:59:01
+  created_at_day=2026-07-21    rg2    1,227,776행   131,609,282B  created_at 2026-07-21 00:06:26 ~ 2026-07-21 23:56:08
+  created_at_day=2026-07-21    rg3      271,308행    28,987,536B  created_at 2026-07-21 00:07:02 ~ 2026-07-21 23:43:22
+  created_at_day=2026-07-22    rg0    1,193,384행   131,704,800B  created_at 2026-07-22 00:00:00 ~ 2026-07-22 23:59:10
+  created_at_day=2026-07-22    rg1    1,184,768행   131,312,126B  created_at 2026-07-22 00:00:04 ~ 2026-07-22 23:59:51
+  created_at_day=2026-07-22    rg2    1,190,912행   131,690,579B  created_at 2026-07-22 00:02:33 ~ 2026-07-22 23:59:57
+  created_at_day=2026-07-22    rg3      358,490행    39,440,018B  created_at 2026-07-22 00:07:36 ~ 2026-07-22 23:46:54
+  created_at_day=2026-07-23    rg0    1,176,572행   130,211,026B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:57:13
+  created_at_day=2026-07-23    rg1    1,175,262행   130,417,723B  created_at 2026-07-23 00:00:11 ~ 2026-07-23 23:57:55
+  created_at_day=2026-07-23    rg2    1,186,746행   131,122,199B  created_at 2026-07-23 00:03:57 ~ 2026-07-23 23:59:59
+  created_at_day=2026-07-23    rg3      343,109행    38,108,922B  created_at 2026-07-23 00:19:56 ~ 2026-07-23 23:49:04
+  created_at_day=2026-07-24    rg0    1,197,052행   131,067,938B  created_at 2026-07-24 00:03:47 ~ 2026-07-24 23:59:18
+  created_at_day=2026-07-24    rg1    1,194,766행   131,330,824B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59
+  created_at_day=2026-07-24    rg2    1,213,474행   132,606,080B  created_at 2026-07-24 00:00:04 ~ 2026-07-24 23:57:30
+  created_at_day=2026-07-24    rg3      378,690행    41,242,301B  created_at 2026-07-24 00:00:36 ~ 2026-07-24 23:50:22
+  created_at_day=2026-07-25    rg0    1,225,724행   132,372,608B  created_at 2026-07-25 00:00:11 ~ 2026-07-25 23:59:59
+  created_at_day=2026-07-25    rg1    1,225,227행   132,352,129B  created_at 2026-07-25 00:00:06 ~ 2026-07-25 23:57:51
+  created_at_day=2026-07-25    rg2    1,225,728행   132,550,280B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:55:20
+  created_at_day=2026-07-25    rg3      387,205행    41,691,502B  created_at 2026-07-25 00:17:14 ~ 2026-07-25 23:46:36
+  created_at_day=2026-07-26    rg0    1,215,519행   132,189,414B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:54:50
+  created_at_day=2026-07-26    rg1    1,212,416행   132,009,778B  created_at 2026-07-26 00:00:05 ~ 2026-07-26 23:59:47
+  created_at_day=2026-07-26    rg2    1,221,632행   132,703,727B  created_at 2026-07-26 00:00:22 ~ 2026-07-26 23:50:54
+  created_at_day=2026-07-26    rg3      414,650행    45,079,931B  created_at 2026-07-26 00:01:46 ~ 2026-07-26 23:59:59
+  칸별 압축 바이트:
+    payload        1,770,061,681
+    actor            597,328,547
+    repo             579,123,514
+    event_id          79,335,207
+    created_at         5,173,127
+    event_type         2,441,579
+
+기록: /home/ssm-user/gh-archive-lakehouse/bench/results/files_bronze_day_m_20261206T060226Z.jsonl
+
+q4_label_usage: rows 145
+  total_bytes_written: 0
+  total_bytes_read: 2136073
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 577611760
+  rows_returned: 145
+  wal_replay_entry_count: 0
+  result_set_size: 6380
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.12
+  cpu_time: 66.69667626700004
+  extra_info: {}
+  total_memory_allocated: 55574528
+  cumulative_cardinality: 165834
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396804
+  write_to_wal_latency: 0.0
+  latency: 17.072698388
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 42031, rows_scanned 111396804 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["created_at", "repo", "payload"], "Filters": "event_type='PullRequestEvent'", "Estimated Cardinality": "5569840", "Total Files Read": "7", "Filename(s)": "data/bench/bronze_day_m/bronze_events/data/created_at_day=2026-07-20/20261206_012813_00007_3x5gr-7c2da6b8-9aa9-47aa-8886-deb0f7c36609.parquet, data/bench/bronze_day_m/bronze_events/data/created_at_day=2026-07-23/20261206_012813_00007_3x5gr-dbd40223-54b0-4bb8-a6cc-f1ce691a5fef.parquet, data/bench/bronze_day_m/bronze_events/data/created_at_day=2026-07-22/20261206_012813_00007_3x5gr-52f9ec17-e092-46f4-9d75-b6303927d339.parquet, data/bench/bronze_day_m/bronze_events/data/created_at_day=2026-07-26/20261206_012813_00007_3x5gr-b6aeba7b-c4af-4071-923a-dc821d61e224.parquet, data/bench/bronze_day_m/bronze_events/data/created_at_day=2026-07-24/20261206_012813_00007_3x5gr-d3615927-ac13-4660-b9a8-5e4ece69e111.parquet, ..."}
+
+기록: /home/ssm-user/gh-archive-lakehouse/bench/results/explain_duckdb_bronze_day_m_20261206T060227Z.jsonl
+== 5. PG 물리 순서 상관 (BRIN 근거)
+ERROR:  syntax error at or near "\"
+LINE 1: ...on, n_distinct from pg_stats where schemaname in (\x27silver...
+                                                             ^
+== 6. DuckDB 로컬 vs S3
+cold #1 q6_one_repo                   0.868s  rows 1
+cold #1 q3_language_trends            1.923s  rows 9
+cold #1 q1_trending_repos             1.463s  rows 111
+cold #1 q7b_two_columns               0.503s  rows 1
+cold #1 q4_label_usage                0.266s  rows 20
+cold #1 q7a_all_columns               2.291s  rows 1
+cold #1 q2_contributor_retention      0.756s  rows 1
+cold #1 q5_one_day                    1.123s  rows 16
+cold #2 q5_one_day                    1.113s  rows 16
+cold #2 q3_language_trends            1.800s  rows 9
+cold #2 q7a_all_columns               2.146s  rows 1
+cold #2 q4_label_usage                0.258s  rows 20
+cold #2 q1_trending_repos             1.420s  rows 111
+cold #2 q2_contributor_retention      0.740s  rows 1
+cold #2 q7b_two_columns               0.463s  rows 1
+cold #2 q6_one_repo                   0.640s  rows 1
+cold #3 q6_one_repo                   0.755s  rows 1
+cold #3 q7a_all_columns               2.141s  rows 1
+cold #3 q4_label_usage                0.224s  rows 20
+cold #3 q2_contributor_retention      0.727s  rows 1
+cold #3 q3_language_trends            1.771s  rows 9
+cold #3 q7b_two_columns               0.423s  rows 1
+cold #3 q5_one_day                    1.093s  rows 16
+cold #3 q1_trending_repos             1.370s  rows 111
+cold #4 q7b_two_columns               0.387s  rows 1
+cold #4 q6_one_repo                   0.655s  rows 1
+cold #4 q4_label_usage                0.238s  rows 20
+cold #4 q5_one_day                    1.066s  rows 16
+cold #4 q3_language_trends            1.832s  rows 9
+cold #4 q2_contributor_retention      0.784s  rows 1
+cold #4 q7a_all_columns               2.132s  rows 1
+cold #4 q1_trending_repos             1.368s  rows 111
+cold #5 q7a_all_columns               2.129s  rows 1
+cold #5 q6_one_repo                   0.630s  rows 1
+cold #5 q4_label_usage                0.230s  rows 20
+cold #5 q7b_two_columns               0.433s  rows 1
+cold #5 q2_contributor_retention      0.689s  rows 1
+cold #5 q3_language_trends            1.790s  rows 9
+cold #5 q1_trending_repos             1.400s  rows 111
+cold #5 q5_one_day                    1.049s  rows 16
+warm #1 q5_one_day                    1.004s  rows 16
+warm #1 q6_one_repo                   0.557s  rows 1
+warm #1 q2_contributor_retention      0.609s  rows 1
+warm #1 q1_trending_repos             1.256s  rows 111
+warm #1 q3_language_trends            2.150s  rows 9
+warm #1 q7a_all_columns               2.124s  rows 1
+warm #1 q7b_two_columns               0.351s  rows 1
+warm #1 q4_label_usage                0.181s  rows 20
+warm #2 q7b_two_columns               0.409s  rows 1
+warm #2 q3_language_trends            1.733s  rows 9
+warm #2 q6_one_repo                   0.596s  rows 1
+warm #2 q4_label_usage                0.190s  rows 20
+warm #2 q2_contributor_retention      0.639s  rows 1
+warm #2 q1_trending_repos             1.279s  rows 111
+warm #2 q5_one_day                    0.920s  rows 16
+warm #2 q7a_all_columns               2.128s  rows 1
+warm #3 q7a_all_columns               2.133s  rows 1
+warm #3 q3_language_trends            1.723s  rows 9
+warm #3 q6_one_repo                   0.584s  rows 1
+warm #3 q1_trending_repos             1.277s  rows 111
+warm #3 q7b_two_columns               0.382s  rows 1
+warm #3 q2_contributor_retention      0.638s  rows 1
+warm #3 q5_one_day                    1.026s  rows 16
+warm #3 q4_label_usage                0.151s  rows 20
+warm #4 q2_contributor_retention      0.633s  rows 1
+warm #4 q7a_all_columns               2.127s  rows 1
+warm #4 q5_one_day                    0.937s  rows 16
+warm #4 q7b_two_columns               0.377s  rows 1
+warm #4 q4_label_usage                0.183s  rows 20
+warm #4 q3_language_trends            1.748s  rows 9
+warm #4 q1_trending_repos             1.262s  rows 111
+warm #4 q6_one_repo                   0.577s  rows 1
+warm #5 q1_trending_repos             1.271s  rows 111
+warm #5 q6_one_repo                   0.577s  rows 1
+warm #5 q7a_all_columns               2.138s  rows 1
+warm #5 q5_one_day                    0.964s  rows 16
+warm #5 q7b_two_columns               0.358s  rows 1
+warm #5 q3_language_trends            1.751s  rows 9
+warm #5 q4_label_usage                0.233s  rows 20
+warm #5 q2_contributor_retention      0.622s  rows 1
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q1_trending_repos          cold 1.400s (1.368~1.463), 해시 1개
+q1_trending_repos          warm 1.271s (1.256~1.279), 해시 1개
+q2_contributor_retention   cold 0.740s (0.689~0.784), 해시 1개
+q2_contributor_retention   warm 0.633s (0.609~0.639), 해시 1개
+q3_language_trends         cold 1.800s (1.771~1.923), 해시 1개
+q3_language_trends         warm 1.748s (1.723~2.150), 해시 1개
+q4_label_usage             cold 0.238s (0.224~0.266), 해시 1개
+q4_label_usage             warm 0.183s (0.151~0.233), 해시 1개
+q5_one_day                 cold 1.093s (1.049~1.123), 해시 1개
+q5_one_day                 warm 0.964s (0.920~1.026), 해시 1개
+q6_one_repo                cold 0.655s (0.630~0.868), 해시 1개
+q6_one_repo                warm 0.577s (0.557~0.596), 해시 1개
+q7a_all_columns            cold 2.141s (2.129~2.291), 해시 1개
+q7a_all_columns            warm 2.128s (2.124~2.138), 해시 1개
+q7b_two_columns            cold 0.433s (0.387~0.503), 해시 1개
+q7b_two_columns            warm 0.377s (0.351~0.409), 해시 1개
+
+결과: /home/ssm-user/gh-archive-lakehouse/bench/results/duckdb_s3_silver_day_s_20261206T060244Z.jsonl
+cold #1 q4_label_usage                0.556s  rows 145
+cold #1 q7a_all_columns               5.003s  rows 1
+cold #1 q3_language_trends            4.474s  rows 63
+cold #1 q5_one_day                    1.297s  rows 16
+cold #1 q1_trending_repos             4.448s  rows 736
+cold #1 q7b_two_columns               1.154s  rows 1
+cold #1 q2_contributor_retention      1.961s  rows 28
+cold #1 q6_one_repo                   1.697s  rows 7
+cold #2 q7a_all_columns               4.801s  rows 1
+cold #2 q1_trending_repos             4.423s  rows 736
+cold #2 q7b_two_columns               1.003s  rows 1
+cold #2 q6_one_repo                   1.551s  rows 7
+cold #2 q3_language_trends            4.466s  rows 63
+cold #2 q2_contributor_retention      1.861s  rows 28
+cold #2 q4_label_usage                0.334s  rows 145
+cold #2 q5_one_day                    1.123s  rows 16
+cold #3 q4_label_usage                0.365s  rows 145
+cold #3 q7b_two_columns               1.073s  rows 1
+cold #3 q2_contributor_retention      1.932s  rows 28
+cold #3 q7a_all_columns               4.910s  rows 1
+cold #3 q6_one_repo                   1.561s  rows 7
+cold #3 q1_trending_repos             4.419s  rows 736
+cold #3 q3_language_trends            4.496s  rows 63
+cold #3 q5_one_day                    1.044s  rows 16
+cold #4 q1_trending_repos             4.262s  rows 736
+cold #4 q4_label_usage                0.352s  rows 145
+cold #4 q7a_all_columns               4.862s  rows 1
+cold #4 q6_one_repo                   1.617s  rows 7
+cold #4 q7b_two_columns               0.944s  rows 1
+cold #4 q2_contributor_retention      1.805s  rows 28
+cold #4 q3_language_trends            4.436s  rows 63
+cold #4 q5_one_day                    1.098s  rows 16
+cold #5 q1_trending_repos             4.283s  rows 736
+cold #5 q2_contributor_retention      1.834s  rows 28
+cold #5 q6_one_repo                   1.584s  rows 7
+cold #5 q7b_two_columns               0.891s  rows 1
+cold #5 q7a_all_columns               4.983s  rows 1
+cold #5 q5_one_day                    1.093s  rows 16
+cold #5 q3_language_trends            4.480s  rows 63
+cold #5 q4_label_usage                0.354s  rows 145
+warm #1 q4_label_usage                0.315s  rows 145
+warm #1 q2_contributor_retention      1.797s  rows 28
+warm #1 q7b_two_columns               0.890s  rows 1
+warm #1 q5_one_day                    1.018s  rows 16
+warm #1 q7a_all_columns               4.801s  rows 1
+warm #1 q3_language_trends            4.439s  rows 63
+warm #1 q1_trending_repos             4.300s  rows 736
+warm #1 q6_one_repo                   1.399s  rows 7
+warm #2 q7a_all_columns               4.926s  rows 1
+warm #2 q3_language_trends            4.292s  rows 63
+warm #2 q7b_two_columns               0.841s  rows 1
+warm #2 q4_label_usage                0.348s  rows 145
+warm #2 q1_trending_repos             4.280s  rows 736
+warm #2 q6_one_repo                   1.437s  rows 7
+warm #2 q5_one_day                    0.942s  rows 16
+warm #2 q2_contributor_retention      1.754s  rows 28
+warm #3 q7a_all_columns               4.976s  rows 1
+warm #3 q4_label_usage                0.350s  rows 145
+warm #3 q7b_two_columns               0.865s  rows 1
+warm #3 q5_one_day                    0.957s  rows 16
+warm #3 q6_one_repo                   1.417s  rows 7
+warm #3 q1_trending_repos             4.100s  rows 736
+warm #3 q3_language_trends            4.339s  rows 63
+warm #3 q2_contributor_retention      1.692s  rows 28
+warm #4 q6_one_repo                   1.371s  rows 7
+warm #4 q7a_all_columns               4.971s  rows 1
+warm #4 q1_trending_repos             4.223s  rows 736
+warm #4 q3_language_trends            4.314s  rows 63
+warm #4 q2_contributor_retention      1.990s  rows 28
+warm #4 q7b_two_columns               0.838s  rows 1
+warm #4 q5_one_day                    0.992s  rows 16
+warm #4 q4_label_usage                0.323s  rows 145
+warm #5 q3_language_trends            4.423s  rows 63
+warm #5 q7b_two_columns               0.800s  rows 1
+warm #5 q6_one_repo                   1.281s  rows 7
+warm #5 q1_trending_repos             4.034s  rows 736
+warm #5 q7a_all_columns               4.850s  rows 1
+warm #5 q4_label_usage                0.343s  rows 145
+warm #5 q2_contributor_retention      1.722s  rows 28
+warm #5 q5_one_day                    0.980s  rows 16
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q1_trending_repos          cold 4.419s (4.262~4.448), 해시 1개
+q1_trending_repos          warm 4.223s (4.034~4.300), 해시 1개
+q2_contributor_retention   cold 1.861s (1.805~1.961), 해시 1개
+q2_contributor_retention   warm 1.754s (1.692~1.990), 해시 1개
+q3_language_trends         cold 4.474s (4.436~4.496), 해시 1개
+q3_language_trends         warm 4.339s (4.292~4.439), 해시 1개
+q4_label_usage             cold 0.354s (0.334~0.556), 해시 1개
+q4_label_usage             warm 0.343s (0.315~0.350), 해시 1개
+q5_one_day                 cold 1.098s (1.044~1.297), 해시 1개
+q5_one_day                 warm 0.980s (0.942~1.018), 해시 1개
+q6_one_repo                cold 1.584s (1.551~1.697), 해시 1개
+q6_one_repo                warm 1.399s (1.281~1.437), 해시 1개
+q7a_all_columns            cold 4.910s (4.801~5.003), 해시 1개
+q7a_all_columns            warm 4.926s (4.801~4.976), 해시 1개
+q7b_two_columns            cold 1.003s (0.891~1.154), 해시 1개
+q7b_two_columns            warm 0.841s (0.800~0.890), 해시 1개
+
+결과: /home/ssm-user/gh-archive-lakehouse/bench/results/duckdb_s3_silver_day_m_20261206T060604Z.jsonl
+Traceback (most recent call last):
+  File "/home/ssm-user/gh-archive-lakehouse/bench/check_consistency.py", line 140, in <module>
+    main()
+  File "/home/ssm-user/gh-archive-lakehouse/bench/check_consistency.py", line 90, in main
+    groups = group_runs(read_result_rows(args.paths))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ssm-user/gh-archive-lakehouse/bench/check_consistency.py", line 50, in group_runs
+    run = (run_label(row), row["run_id"], row["_file"])
+           ^^^^^^^^^^^^^^
+  File "/home/ssm-user/gh-archive-lakehouse/bench/check_consistency.py", line 33, in run_label
+    parts = [row["engine"]]
+             ~~~^^^^^^^^^^
+KeyError: 'engine'
+== 7. 정합성 (S3 포함)
+M  q1_trending_repos          match     athena/silver_day, duckdb/silver_day, duckdb/silver_day/s3, duckdb/silver_hourly, postgres/silver_day/heap, postgres/silver_day/index, snowflake_native
+M  q2_contributor_retention   match     athena/silver_day, duckdb/silver_day, duckdb/silver_day/s3, duckdb/silver_hourly, postgres/silver_day/heap, postgres/silver_day/index, snowflake_native
+M  q3_language_trends         match     athena/silver_day, duckdb/silver_day, duckdb/silver_day/s3, duckdb/silver_hourly, postgres/silver_day/heap, postgres/silver_day/index, snowflake_native
+M  q4_label_usage             match     athena/silver_day, duckdb/bronze_day, duckdb/silver_day, duckdb/silver_day/s3, snowflake_native
+M  q5_one_day                 match     athena/silver_day, athena/silver_nopart, duckdb/silver_day, duckdb/silver_day/s3, duckdb/silver_nopart
+M  q6_one_repo                match     athena/silver_day, duckdb/silver_day, duckdb/silver_day/s3
+M  q7a_all_columns            match     athena/silver_day, duckdb/silver_day, duckdb/silver_day/s3
+M  q7b_two_columns            match     athena/silver_day, duckdb/silver_day, duckdb/silver_day/s3
+S  q1_trending_repos          match     athena/silver_day, duckdb/silver_day, duckdb/silver_day/s3, duckdb/silver_hourly
+S  q2_contributor_retention   match     athena/silver_day, duckdb/silver_day, duckdb/silver_day/s3, duckdb/silver_hourly
+S  q3_language_trends         match     athena/silver_day, duckdb/silver_day, duckdb/silver_day/s3, duckdb/silver_hourly
+S  q4_label_usage             match     athena/silver_day, duckdb/bronze_day, duckdb/silver_day, duckdb/silver_day/s3
+S  q5_one_day                 match     athena/silver_day, athena/silver_nopart, duckdb/silver_day, duckdb/silver_day/s3, duckdb/silver_nopart
+S  q6_one_repo                match     athena/silver_day, duckdb/silver_day, duckdb/silver_day/s3
+S  q7a_all_columns            match     athena/silver_day, duckdb/silver_day, duckdb/silver_day/s3
+S  q7b_two_columns            match     athena/silver_day, duckdb/silver_day, duckdb/silver_day/s3
+
+16개 (규모, 쿼리) 중 무효 0개
+판정 기록: bench/results/consistency_20261206T061126Z.jsonl
+== 끝

@@ -1,0 +1,100 @@
+2026-12-06 03:10:15.261 UTC [52597] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 03:10:15.283 UTC [52597] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.011 s, sync=0.003 s, total=0.025 s; sync files=2, longest=0.003 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C03B8, redo lsn=1/4B7C03B8
+2026-12-06 03:15:15.486 UTC [52629] LOG:  checkpoint starting: time
+2026-12-06 03:15:15.509 UTC [52629] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.011 s, sync=0.001 s, total=0.023 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C04A0, redo lsn=1/4B7C0468
+2026-12-06 03:18:28.684 UTC [52629] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 03:18:28.700 UTC [52629] LOG:  checkpoint complete: wrote 1 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.006 s, sync=0.003 s, total=0.021 s; sync files=1, longest=0.003 s, average=0.003 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C0550, redo lsn=1/4B7C0550
+2026-12-06 03:18:58.341 UTC [53042] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 03:18:58.364 UTC [53042] LOG:  checkpoint complete: wrote 6 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.011 s, sync=0.004 s, total=0.025 s; sync files=4, longest=0.002 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C0818, redo lsn=1/4B7C0818
+2026-12-06 03:19:52.942 UTC [53076] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 03:19:52.965 UTC [53076] LOG:  checkpoint complete: wrote 6 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.011 s, sync=0.004 s, total=0.025 s; sync files=4, longest=0.003 s, average=0.001 s; distance=1 kB, estimate=1 kB; lsn=1/4B7C0E40, redo lsn=1/4B7C0E40
+2026-12-06 03:23:36.569 UTC [53172] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 03:23:36.597 UTC [53172] LOG:  checkpoint complete: wrote 5 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.012 s, sync=0.005 s, total=0.031 s; sync files=4, longest=0.003 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C0EF0, redo lsn=1/4B7C0EF0
+2026-12-06 03:27:17.925 UTC [53337] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 03:27:17.951 UTC [53337] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.011 s, sync=0.004 s, total=0.029 s; sync files=2, longest=0.003 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C0FA0, redo lsn=1/4B7C0FA0
+2026-12-06 03:28:10.026 UTC [53501] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 03:28:10.045 UTC [53501] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.009 s, sync=0.002 s, total=0.021 s; sync files=2, longest=0.002 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C1050, redo lsn=1/4B7C1050
+2026-12-06 03:28:39.641 UTC [53598] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 03:28:39.655 UTC [53598] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.010 s, sync=0.001 s, total=0.015 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C1100, redo lsn=1/4B7C1100
+2026-12-06 03:32:16.001 UTC [53632] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 03:32:16.023 UTC [53632] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.012 s, sync=0.003 s, total=0.025 s; sync files=2, longest=0.002 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C11B0, redo lsn=1/4B7C11B0
+2026-12-06 03:32:45.244 UTC [53794] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 03:32:45.262 UTC [53794] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.009 s, sync=0.002 s, total=0.019 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C1260, redo lsn=1/4B7C1260
+2026-12-06 03:33:34.647 UTC [53826] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 03:33:34.666 UTC [53826] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.009 s, sync=0.003 s, total=0.022 s; sync files=2, longest=0.002 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C1310, redo lsn=1/4B7C1310
+2026-12-06 03:34:03.406 UTC [53922] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 03:34:03.427 UTC [53922] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.009 s, sync=0.003 s, total=0.023 s; sync files=2, longest=0.002 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C13C0, redo lsn=1/4B7C13C0
+2026-12-06 03:34:53.688 UTC [53958] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 03:34:53.708 UTC [53958] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.009 s, sync=0.003 s, total=0.022 s; sync files=2, longest=0.002 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C1470, redo lsn=1/4B7C1470
+2026-12-06 03:38:27.752 UTC [54053] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 03:38:27.778 UTC [54053] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.011 s, sync=0.004 s, total=0.029 s; sync files=2, longest=0.003 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C1520, redo lsn=1/4B7C1520
+2026-12-06 03:38:56.954 UTC [54213] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 03:38:56.976 UTC [54213] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.008 s, sync=0.003 s, total=0.024 s; sync files=2, longest=0.002 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C15D0, redo lsn=1/4B7C15D0
+2026-12-06 03:39:46.434 UTC [54249] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 03:39:46.455 UTC [54249] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.009 s, sync=0.003 s, total=0.023 s; sync files=2, longest=0.003 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C1680, redo lsn=1/4B7C1680
+2026-12-06 03:44:46.689 UTC [54348] LOG:  checkpoint starting: time
+2026-12-06 03:44:46.721 UTC [54348] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.023 s, sync=0.003 s, total=0.033 s; sync files=2, longest=0.002 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C1768, redo lsn=1/4B7C1730
+2026-12-06 04:13:27.647 UTC [54348] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:13:27.662 UTC [54348] LOG:  checkpoint complete: wrote 0 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.007 s, sync=0.001 s, total=0.018 s; sync files=0, longest=0.000 s, average=0.000 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C1818, redo lsn=1/4B7C1818
+2026-12-06 04:13:56.669 UTC [76104] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:13:56.691 UTC [76104] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.010 s, sync=0.004 s, total=0.025 s; sync files=2, longest=0.003 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C18C8, redo lsn=1/4B7C18C8
+2026-12-06 04:14:33.134 UTC [76138] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:14:33.162 UTC [76138] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.011 s, sync=0.005 s, total=0.032 s; sync files=2, longest=0.003 s, average=0.003 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C1978, redo lsn=1/4B7C1978
+2026-12-06 04:15:23.746 UTC [76230] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:15:23.766 UTC [76230] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.008 s, sync=0.003 s, total=0.023 s; sync files=2, longest=0.002 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C1A28, redo lsn=1/4B7C1A28
+2026-12-06 04:16:00.160 UTC [76274] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:16:00.186 UTC [76274] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.012 s, sync=0.004 s, total=0.030 s; sync files=2, longest=0.003 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C1AD8, redo lsn=1/4B7C1AD8
+2026-12-06 04:16:29.180 UTC [76363] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:16:29.201 UTC [76363] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.009 s, sync=0.003 s, total=0.024 s; sync files=2, longest=0.002 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C1B88, redo lsn=1/4B7C1B88
+2026-12-06 04:17:19.201 UTC [76395] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:17:19.222 UTC [76395] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.010 s, sync=0.004 s, total=0.023 s; sync files=2, longest=0.003 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C1C38, redo lsn=1/4B7C1C38
+2026-12-06 04:18:09.070 UTC [76489] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:18:09.091 UTC [76489] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.010 s, sync=0.004 s, total=0.024 s; sync files=2, longest=0.002 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C1CE8, redo lsn=1/4B7C1CE8
+2026-12-06 04:18:45.468 UTC [76583] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:18:45.487 UTC [76583] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.011 s, sync=0.002 s, total=0.020 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C1D98, redo lsn=1/4B7C1D98
+2026-12-06 04:19:14.546 UTC [76615] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:19:14.562 UTC [76615] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.009 s, sync=0.002 s, total=0.017 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C1E48, redo lsn=1/4B7C1E48
+2026-12-06 04:20:05.019 UTC [76705] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:20:05.034 UTC [76705] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.009 s, sync=0.002 s, total=0.017 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C1EF8, redo lsn=1/4B7C1EF8
+2026-12-06 04:20:34.047 UTC [76744] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:20:34.069 UTC [76744] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.009 s, sync=0.003 s, total=0.024 s; sync files=2, longest=0.003 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C1FA8, redo lsn=1/4B7C1FA8
+2026-12-06 04:21:11.024 UTC [76837] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:21:11.044 UTC [76837] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.011 s, sync=0.003 s, total=0.022 s; sync files=2, longest=0.002 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C2070, redo lsn=1/4B7C2070
+2026-12-06 04:22:01.683 UTC [76871] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:22:01.704 UTC [76871] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.009 s, sync=0.003 s, total=0.023 s; sync files=2, longest=0.002 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C2120, redo lsn=1/4B7C2120
+2026-12-06 04:22:30.501 UTC [76966] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:22:30.520 UTC [76966] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.009 s, sync=0.003 s, total=0.021 s; sync files=2, longest=0.002 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C21D0, redo lsn=1/4B7C21D0
+2026-12-06 04:27:30.706 UTC [77055] LOG:  checkpoint starting: time
+2026-12-06 04:27:30.727 UTC [77055] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.010 s, sync=0.003 s, total=0.022 s; sync files=2, longest=0.002 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C22B8, redo lsn=1/4B7C2280
+2026-12-06 04:29:32.962 UTC [77055] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:29:32.972 UTC [77055] LOG:  checkpoint complete: wrote 0 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.006 s, sync=0.001 s, total=0.012 s; sync files=0, longest=0.000 s, average=0.000 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C2368, redo lsn=1/4B7C2368
+2026-12-06 04:30:01.741 UTC [77399] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:30:01.756 UTC [77399] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.009 s, sync=0.002 s, total=0.016 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C2418, redo lsn=1/4B7C2418
+2026-12-06 04:33:33.251 UTC [77435] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:33:33.272 UTC [77435] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.010 s, sync=0.003 s, total=0.023 s; sync files=2, longest=0.003 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C24C8, redo lsn=1/4B7C24C8
+2026-12-06 04:34:21.896 UTC [77600] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:34:21.918 UTC [77600] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.009 s, sync=0.004 s, total=0.025 s; sync files=2, longest=0.003 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C2578, redo lsn=1/4B7C2578
+2026-12-06 04:37:53.838 UTC [77696] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:37:53.854 UTC [77696] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.011 s, sync=0.002 s, total=0.017 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C2628, redo lsn=1/4B7C2628
+2026-12-06 04:38:22.886 UTC [77860] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:38:22.907 UTC [77860] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.008 s, sync=0.003 s, total=0.022 s; sync files=2, longest=0.002 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C26D8, redo lsn=1/4B7C26D8
+2026-12-06 04:39:11.942 UTC [77895] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:39:11.962 UTC [77895] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.010 s, sync=0.003 s, total=0.022 s; sync files=2, longest=0.002 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C2788, redo lsn=1/4B7C2788
+2026-12-06 04:39:40.505 UTC [77989] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:39:40.526 UTC [77989] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.008 s, sync=0.003 s, total=0.024 s; sync files=2, longest=0.002 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C2838, redo lsn=1/4B7C2838
+2026-12-06 04:40:28.844 UTC [78024] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:40:28.864 UTC [78024] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.009 s, sync=0.003 s, total=0.022 s; sync files=2, longest=0.002 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C28E8, redo lsn=1/4B7C28E8
+2026-12-06 04:44:02.804 UTC [78119] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:44:02.831 UTC [78119] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.011 s, sync=0.005 s, total=0.030 s; sync files=2, longest=0.003 s, average=0.003 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C2998, redo lsn=1/4B7C2998
+2026-12-06 04:44:53.382 UTC [78283] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:44:53.397 UTC [78283] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.009 s, sync=0.001 s, total=0.016 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C2A48, redo lsn=1/4B7C2A48
+2026-12-06 04:48:29.351 UTC [78324] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:48:29.373 UTC [78324] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.011 s, sync=0.003 s, total=0.025 s; sync files=2, longest=0.003 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C2AF8, redo lsn=1/4B7C2AF8
+2026-12-06 04:48:58.707 UTC [78488] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:48:58.728 UTC [78488] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.009 s, sync=0.003 s, total=0.023 s; sync files=2, longest=0.002 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C2BA8, redo lsn=1/4B7C2BA8
+2026-12-06 04:49:27.568 UTC [78520] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:49:27.588 UTC [78520] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.009 s, sync=0.004 s, total=0.023 s; sync files=2, longest=0.003 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C2C58, redo lsn=1/4B7C2C58
+2026-12-06 04:52:59.036 UTC [78610] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 04:52:59.062 UTC [78610] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.011 s, sync=0.005 s, total=0.029 s; sync files=2, longest=0.003 s, average=0.003 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C2D08, redo lsn=1/4B7C2D08
+2026-12-06 04:57:59.426 UTC [78774] LOG:  checkpoint starting: time
+2026-12-06 04:57:59.446 UTC [78774] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.009 s, sync=0.003 s, total=0.020 s; sync files=2, longest=0.002 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=1/4B7C2DF0, redo lsn=1/4B7C2DB8

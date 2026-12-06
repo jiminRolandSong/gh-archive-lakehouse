@@ -77,6 +77,7 @@ bench/
   check_repro.py   같은 설정 두 회차의 중앙값 비교 (로컬 5% / Athena 15%, ADR-028), 판정을 repro_<시각>.jsonl로 기록
   ec2/             측정용 EC2 절차: setup.sh(PG 16 설정·M 적재), run_round.sh(회차 측정), pg_default_q1.sh, README.md
   check_consistency.py  결과 파일에서 같은 규모·쿼리의 엔진 간 결과 해시 비교, 판정을 consistency_<시각>.jsonl로 기록 (불일치면 종료 코드 1)
+  insert_hourly.py E2 변형 테이블 silver_hourly를 1시간 구간씩 INSERT로 채운다 (ADR-031, --allow-cloud, 사람이 실행)
   pg_load.py       로컬 사본을 PostgreSQL 스키마 <레이아웃>_<규모>_<heap|index>에 적재, 적재·인덱스 시간과 크기 기록
   results/         측정 결과 JSONL (추가만, 수정·삭제 금지)
   report/          결과 → 표/그래프
@@ -154,6 +155,7 @@ make bench ENGINE=athena LAYOUT=silver_day SCALE=s ARGS=--allow-cloud   # Athena
 python bench/check_consistency.py data/bench_dev_results   # 엔진 간 결과 해시 비교 (정식: bench/results --write bench/results)
 python bench/pg_load.py --layout silver_day --scale s --pg-layout heap   # PG 적재 (index도 따로). 접속은 PGHOST·PGUSER·PGPASSWORD·PGDATABASE 환경 변수
 make bench ENGINE=postgres LAYOUT=silver_day SCALE=s ARGS="--pg-layout heap"   # 1차 정식은 M × Q1~Q3: --queries q1_trending_repos q2_contributor_retention q3_language_trends
+python bench/insert_hourly.py --scale s --allow-cloud   # E2 silver_hourly 채우기 (Athena 비용, 사람이 실행. 빈 테이블은 bench/layouts/silver_hourly/<규모>.sql 1/4)
 make report
 make lint test
 pip install -r requirements-dev.txt && ruff check . && ruff format --check . && pytest   # CI의 python 작업과 같음 (v1 파일 6개는 pyproject.toml에서 제외)

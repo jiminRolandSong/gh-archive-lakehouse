@@ -20,7 +20,8 @@ resource "aws_glue_catalog_database" "layer" {
 }
 
 # 벤치마크용 Glue 데이터베이스: 레이아웃 × 규모마다 하나 (ADR-029).
-# 이름 = gh_archive_bench_<레이아웃>_<규모>, 안의 테이블 이름은 항상 silver_events·silver_pr_labels다.
+# 이름 = gh_archive_bench_<레이아웃>_<규모>. 안의 테이블 이름은 silver와 같다 (silver_events·silver_pr_labels,
+# bronze_day는 bronze_events). 변형 테이블은 실험이 읽는 테이블만 담는다 (ADR-031).
 # 벤치마크 SQL은 테이블 이름만 쓰고, 실행기가 어느 데이터베이스를 읽을지 고른다.
 # 테이블은 bench/layouts/<레이아웃>/의 CTAS로 사람이 한 번 만들고 고정한다 (Terraform은 데이터베이스만).
 # 위의 layer와 다른 리소스로 둔다: 매일 작업 역할(pipeline_mwaa.tf)이 이 데이터베이스에 권한을 받지 않고,
@@ -28,7 +29,9 @@ resource "aws_glue_catalog_database" "layer" {
 # 5단계 레이아웃 실험의 변형 테이블은 bench_layouts에 레이아웃을 추가해서 만든다. L 규모는 2차 (ADR-015).
 
 locals {
-  bench_layouts = ["silver_day"]
+  # silver_day = 규모별 고정 테이블 (ADR-029). 나머지는 5단계 레이아웃 실험 변형 테이블 (ADR-031):
+  # silver_nopart = E1 파티션 없음, silver_hourly = E2 1시간씩 INSERT, bronze_day = E5 bronze 사본
+  bench_layouts = ["silver_day", "silver_nopart", "silver_hourly", "bronze_day"]
   bench_scales  = ["xs", "s", "m"]
   bench_databases = {
     for pair in setproduct(local.bench_layouts, local.bench_scales) :

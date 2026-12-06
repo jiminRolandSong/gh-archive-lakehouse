@@ -88,7 +88,7 @@ bench/
   pg_load.py       Loads a local copy into the PostgreSQL schema <layout>_<scale>_<heap|index> and records load and index times and sizes
   results/         Measurement result JSONL (append-only, never edit or delete)
   report/          Results → tables/charts. direction.py = confirms the direction of unstable cells (ADR-032). layout_report.py (phase 5, calculations in layout_calc.py) → report/output/phase5_layout.md, phase5_<experiment>.png,
-                   engine_report.py (phase 6, calculations in engine_calc.py, table fragments in engine_markdown.py) → report/output/phase6_engines.md, phase6_<scale>.png
+                   engine_report.py (phase 6, calculations in engine_calc.py, table fragments in engine_markdown.py) → report/output/phase6_engines.md, phase6_<scale>.png (warm), phase6_<scale>_cold.png. Break-even assumptions in config/breakeven.toml
   CACHES.md        Per-engine caches and how to make a cold state (only what was actually verified)
 infra/terraform/   AWS resources (including the benchmark EC2 module)
   bootstrap/       Terraform state bucket (local state, applied once, ADR-020)

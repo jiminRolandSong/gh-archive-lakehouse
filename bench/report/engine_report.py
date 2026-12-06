@@ -3,7 +3,8 @@
 bench/results/의 결과 파일만 읽어 bench/report/output/에 쓴다. 손으로 고치지 않고 다시 만든다.
 - phase6_engines.md: 조건 칸, 주 엔진 비교(DuckDB·Athena·PG 힙·인덱스), Snowflake 기준값(이전 구조, 따로),
   PG 기본값 vs ADR-028 설정, DuckDB 로컬 vs S3(네트워크 몫), PG 적재·인덱스, PG EXPLAIN 파일 목록
-- phase6_<규모>.png: 쿼리별 엔진 웜 중앙값 (로그 축, 최소~최대)
+  손익분기(계속 켜 둔 EC2 vs Athena, 가정은 bench/config/breakeven.toml)
+- phase6_<규모>.png: 쿼리별 엔진 웜 중앙값, phase6_<규모>_cold.png: 콜드 중앙값 (로그 축, 최소~최대)
 계산은 engine_calc.py (칸·판정은 layout_calc.py와 같다), 표 조각은 engine_markdown.py.
 
 사용법:
@@ -15,6 +16,7 @@ bench/results/의 결과 파일만 읽어 bench/report/output/에 쓴다. 손으
 
 import argparse
 import subprocess
+import tomllib
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -23,6 +25,7 @@ from engine_calc import (
     MAIN_RUNS,
     PG_PAIRS,
     S3_PAIRS,
+    breakeven_table,
     conditions,
     engine_rows,
     latest_engine_runs,
@@ -31,6 +34,7 @@ from engine_calc import (
     pg_load_summary,
 )
 from engine_markdown import (
+    breakeven_section,
     conditions_section,
     main_section,
     pair_section,
@@ -42,6 +46,7 @@ from layout_calc import invalid_marks, read_jsonl, unstable_marks
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RESULTS_DIR = REPO_ROOT / "bench" / "results"
 OUTPUT_DIR = REPO_ROOT / "bench" / "report" / "output"
+BREAKEVEN_CONFIG = REPO_ROOT / "bench" / "config" / "breakeven.toml"
 # 엔진 색: dataviz 기준 팔레트 1~4번 (색약 구분 통과. 2~4번은 흰 바탕 대비가 3:1 미만이라 범례와 표로 보완)
 COLORS = dict(zip(MAIN_RUNS, ["#257de0", "#f47230", "#00b894", "#f2a600"], strict=True))
 TEXT_COLOR = "#191919"
@@ -51,16 +56,14 @@ MUTED_COLOR = "#666666"
 # ---------- 그래프 ----------
 
 
-def draw_scale(scale: str, lines: list[dict], out: Path) -> None:
-    """한 규모의 웜 중앙값: 쿼리마다 엔진 막대 (로그 축, 오차 막대 = 최소~최대)."""
+def draw_scale(scale: str, mode: str, lines: list[dict], out: Path) -> None:
+    """한 규모·모드의 중앙값: 쿼리마다 엔진 막대 (로그 축, 오차 막대 = 최소~최대)."""
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    picked = [
-        line for line in lines if line["scale"] == scale and line["mode"] == "warm"
-    ]
+    picked = [line for line in lines if line["scale"] == scale and line["mode"] == mode]
     fig, ax = plt.subplots(figsize=(max(6, 1.3 * len(picked)), 4))
     width = 0.8 / len(MAIN_RUNS)
     for index, name in enumerate(MAIN_RUNS):
@@ -84,8 +87,10 @@ def draw_scale(scale: str, lines: list[dict], out: Path) -> None:
         fontsize=8,
         color=TEXT_COLOR,
     )
-    ax.set_ylabel("seconds, warm median (log)", fontsize=8, color=MUTED_COLOR)
-    ax.set_title(f"engines on silver_day · {scale}", fontsize=10, color=TEXT_COLOR)
+    ax.set_ylabel(f"seconds, {mode} median (log)", fontsize=8, color=MUTED_COLOR)
+    ax.set_title(
+        f"engines on silver_day · {scale} · {mode}", fontsize=10, color=TEXT_COLOR
+    )
     ax.spines[["top", "right"]].set_visible(False)
     ax.grid(axis="y", color="#e5e5e5", lw=0.6)
     ax.set_axisbelow(True)
@@ -161,6 +166,8 @@ def main() -> None:
         pair_table(runs, S3_PAIRS, "duckdb"),
         True,
     )
+    breakeven = tomllib.loads(BREAKEVEN_CONFIG.read_text(encoding="utf-8"))
+    out += breakeven_section(breakeven_table(lines, breakeven), breakeven)
     out += pg_load_section(
         pg_load_summary(read_jsonl(files("postgres_load_"))),
         [p.name for p in files("explain_pg_", ".txt")],
@@ -170,7 +177,8 @@ def main() -> None:
     report = args.out / "phase6_engines.md"
     report.write_text("\n".join(out) + "\n", encoding="utf-8")
     for scale in sorted({line["scale"] for line in lines}):
-        draw_scale(scale, lines, args.out / f"phase6_{scale}.png")
+        draw_scale(scale, "warm", lines, args.out / f"phase6_{scale}.png")
+        draw_scale(scale, "cold", lines, args.out / f"phase6_{scale}_cold.png")
     print(f"{report} (엔진 비교 {len(lines)}줄)")
 
 

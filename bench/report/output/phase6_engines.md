@@ -1,6 +1,6 @@
 # 6단계 엔진 비교 결과
 
-> 자동 생성 (`bench/report/engine_report.py`, 2026-12-06 08:12 UTC, git `63c4e10`, until 20261206T061858Z). 손으로 고치지 않는다.
+> 자동 생성 (`bench/report/engine_report.py`, 2026-12-06 11:11 UTC, git `4737ae5`, until 20261206T061858Z). 손으로 고치지 않는다.
 
 - 테이블 고정(silver_day), 엔진만 바꿈 (CLAUDE.md §5-9). 실행 이름·규모마다 가장 최근 실행, 대표값 = 중앙값.
 - 판정: 차이가 재현성 임계값(로컬 5% 또는 0.05초, Athena 15% 또는 0.5초) 안이면 **차이 없음** (ADR-030).
@@ -35,7 +35,7 @@
 | q7a_all_columns | 1.143 (1.138~1.148) · $0.000064 **불안정** | 4.770 (4.102~5.426) · $0.000534 · 116.6MB | - | - | `duckdb/silver_day` · 방향 확정 3.46~4.17× |
 | q7b_two_columns | 0.123 (0.123~0.124) · $0.000007 | 1.498 (1.290~1.708) · $0.000067 · 13.9MB | - | - | `duckdb/silver_day` · 방향 확정 11.17~12.18× |
 
-
+![S cold](phase6_S_cold.png)
 
 ### S · warm
 
@@ -50,7 +50,7 @@
 | q7a_all_columns | 0.667 (0.664~0.716) · $0.000037 **불안정** | 4.111 (3.872~5.829) · $0.000534 · 116.6MB | - | - | `duckdb/silver_day` · 방향 확정 5.64~6.79× |
 | q7b_two_columns | 0.057 (0.057~0.072) · $0.000003 | 1.701 (1.479~3.659) · $0.000067 · 13.9MB | - | - | `duckdb/silver_day` · 방향 확정 22.79~29.84× |
 
-![S](phase6_S.png)
+![S warm](phase6_S.png)
 
 ### M · cold
 
@@ -65,7 +65,7 @@
 | q7a_all_columns | 5.558 (5.429~5.582) · $0.000311 | 9.556 (8.908~10.002) · $0.003619 · 794.9MB | - | - | `duckdb/silver_day` · 방향 확정 1.52~1.72× |
 | q7b_two_columns | 0.697 (0.235~0.726) · $0.000039 **불안정** | 1.697 (1.481~2.596) · $0.000439 · 96.3MB | - | - | `duckdb/silver_day` · 방향 확정 2.43~7.58× |
 
-
+![M cold](phase6_M_cold.png)
 
 ### M · warm
 
@@ -80,7 +80,7 @@
 | q7a_all_columns | 1.920 (1.906~1.923) · $0.000108 **불안정** | 8.726 (8.229~10.424) · $0.003619 · 794.9MB | - | - | `duckdb/silver_day` · 방향 확정 4.34~4.54× |
 | q7b_two_columns | 0.174 (0.173~0.175) · $0.000010 | 1.724 (1.491~2.351) · $0.000439 · 96.3MB **불안정** | - | - | `duckdb/silver_day` · 방향 확정 9.91~14.99× |
 
-![M](phase6_M.png)
+![M warm](phase6_M.png)
 
 ## 이전 구조: Snowflake 네이티브 기준값 (엔진 비교 표와 따로, CLAUDE.md §5-13)
 
@@ -150,6 +150,39 @@
 | `duckdb/silver_day` | `duckdb/silver_day/s3` | M | q7a_all_columns | warm | 1.920 | 4.926 | 2.57× | 비교가 느림 | 61% |
 | `duckdb/silver_day` | `duckdb/silver_day/s3` | M | q7b_two_columns | cold | 0.697 | 1.003 | 1.44× | 비교가 느림 | 31% |
 | `duckdb/silver_day` | `duckdb/silver_day/s3` | M | q7b_two_columns | warm | 0.174 | 0.841 | 4.83× | 비교가 느림 | 79% |
+
+## 손익분기: 계속 켜 둔 EC2 vs Athena (웜, 쿼리 하나만 반복한다고 볼 때)
+
+- EC2 고정 비용 = 인스턴스 $0.2016/시간 + gp3 50GB ($0.08/GB·월) = **$0.2071/시간, 월 $151** (On-Demand, 할인 없음, 2026-12-06 조회, `bench/config/breakeven.toml`)
+- 손익분기 = EC2 시간당 고정 비용 / Athena 쿼리당 비용. 한 시간에 이보다 많이 돌리면 EC2가 싸다.
+- 처리 한도 = 3600초 / 그 엔진의 웜 중앙값 (한 번에 하나씩. 동시 실행은 재지 않았다). **닿음** = 처리 한도가 손익분기 이상이라 EC2 한 대로 손익분기를 넘길 수 있다.
+- 불안정 표시는 처리 한도(실행 시간)에만 걸린다. Athena 쿼리당 비용은 스캔 바이트로 정해져 회차마다 같다.
+- 빠진 것: S3 저장 비용(두 방식 모두 같음), 사본을 받는 시간, EC2 운영 인력, Athena 동시 실행 한도.
+
+| 규모 | 쿼리 | EC2 엔진 | Athena 쿼리당 | 손익분기 (쿼리/시간) | 하루로 | 처리 한도 (쿼리/시간) | 닿음 |
+|---|---|---|---|---|---|---|---|
+| S | q1_trending_repos | `duckdb/silver_day` | $0.000153 | 1,357 | 32,570 | 4,534 | 예 **불안정** |
+| S | q2_contributor_retention | `duckdb/silver_day` | $0.000091 | 2,286 | 54,855 | 12,081 | 예 |
+| S | q3_language_trends | `duckdb/silver_day` | $0.000291 | 712 | 17,086 | 3,917 | 예 **불안정** |
+| S | q4_label_usage | `duckdb/silver_day` | $0.000048 | 4,343 | 104,235 | 600,000 | 예 |
+| S | q5_one_day | `duckdb/silver_day` | $0.000124 | 1,670 | 40,086 | 8,333 | 예 **불안정** |
+| S | q6_one_repo | `duckdb/silver_day` | $0.000153 | 1,357 | 32,570 | 36,000 | 예 |
+| S | q7a_all_columns | `duckdb/silver_day` | $0.000534 | 388 | 9,306 | 5,397 | 예 **불안정** |
+| S | q7b_two_columns | `duckdb/silver_day` | $0.000067 | 3,102 | 74,444 | 63,158 | 예 |
+| M | q1_trending_repos | `duckdb/silver_day` | $0.001044 | 198 | 4,759 | 1,180 | 예 **불안정** |
+| M | q1_trending_repos | `postgres/silver_day/heap` | $0.001044 | 198 | 4,759 | 165 | 아니오 **불안정** |
+| M | q1_trending_repos | `postgres/silver_day/index` | $0.001044 | 198 | 4,759 | 121 | 아니오 **불안정** |
+| M | q2_contributor_retention | `duckdb/silver_day` | $0.000615 | 337 | 8,080 | 3,358 | 예 **불안정** |
+| M | q2_contributor_retention | `postgres/silver_day/heap` | $0.000615 | 337 | 8,080 | 319 | 아니오 **불안정** |
+| M | q2_contributor_retention | `postgres/silver_day/index` | $0.000615 | 337 | 8,080 | 322 | 아니오 **불안정** |
+| M | q3_language_trends | `duckdb/silver_day` | $0.001945 | 106 | 2,555 | 1,304 | 예 **불안정** |
+| M | q3_language_trends | `postgres/silver_day/heap` | $0.001945 | 106 | 2,555 | 118 | 예 **불안정** |
+| M | q3_language_trends | `postgres/silver_day/index` | $0.001945 | 106 | 2,555 | 122 | 예 **불안정** |
+| M | q4_label_usage | `duckdb/silver_day` | $0.000048 | 4,343 | 104,235 | 360,000 | 예 |
+| M | q5_one_day | `duckdb/silver_day` | $0.000124 | 1,670 | 40,086 | 8,257 | 예 **불안정** |
+| M | q6_one_repo | `duckdb/silver_day` | $0.001044 | 198 | 4,759 | 11,803 | 예 **불안정** |
+| M | q7a_all_columns | `duckdb/silver_day` | $0.003619 | 57 | 1,373 | 1,875 | 예 **불안정** |
+| M | q7b_two_columns | `duckdb/silver_day` | $0.000439 | 472 | 11,329 | 20,690 | 예 **불안정** |
 
 ## PostgreSQL 적재·인덱스 (CLAUDE.md §5-12)
 

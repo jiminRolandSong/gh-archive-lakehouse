@@ -1,0 +1,15 @@
+# 손익분기 계산의 가정 (bench/report/engine_report.py, 6단계 리포트의 "손익분기" 표)
+# 질문: 쿼리를 한 시간에 몇 개 넘게 돌리면, 측정용과 같은 EC2를 계속 켜 두고 DuckDB·PG로 돌리는 편이 Athena보다 싸지나?
+# 측정 결과 파일에는 아무것도 쓰지 않는다. 가정을 바꾸면 리포트만 다시 만든다.
+
+# EC2를 하루 24시간 켜 둔다고 본다 (On-Demand, 예약·Savings Plans 할인 없음)
+# 출처: AWS Price List API (GetProducts, AmazonEC2, us-east-1, Linux, Shared) 2026-12-06 조회
+ec2_hourly_usd = 0.2016
+
+# 데이터 사본을 둘 디스크: 측정용 EC2와 같은 gp3 50GB. 3,000 IOPS·125MB/s는 gp3 기본 성능이라 추가 요금 없음
+# 출처: AWS Price List API (EBS:VolumeUsage.gp3, us-east-1) 2026-12-06 조회
+ebs_gb = 50
+ebs_gb_month_usd = 0.08
+hours_per_month = 730
+
+price_checked = "2026-12-06"

@@ -6,6 +6,8 @@
 
 import pytest
 from engine_calc import (
+    breakeven_table,
+    ec2_fixed_hourly,
     engine_rows,
     engine_run_name,
     latest_engine_runs,
@@ -172,3 +174,48 @@ def test_pg_load_summary_latest_per_target():
         ("brin", 2.6),
         ("btree", 20.7),
     ]
+
+
+ASSUMPTIONS = {
+    "ec2_hourly_usd": 0.2,
+    "ebs_gb": 73,
+    "ebs_gb_month_usd": 0.1,
+    "hours_per_month": 730,
+}
+
+
+def test_ec2_fixed_hourly_adds_disk():
+    assert ec2_fixed_hourly(ASSUMPTIONS) == pytest.approx(0.21)
+
+
+def test_breakeven_uses_warm_athena_cost_and_engine_capacity():
+    def c(median, cost, marks=()):
+        return {"median": median, "cost_usd": cost, "marks": list(marks)}
+
+    lines = [
+        {
+            "scale": "M",
+            "query": "q1",
+            "mode": "warm",
+            "cells": {
+                "athena/silver_day": c(5.0, 0.001),
+                "duckdb/silver_day": c(2.0, 0.0001, ["불안정"]),
+                "postgres/silver_day/heap": c(36.0, 0.002),
+            },
+        },
+        {"scale": "M", "query": "q1", "mode": "cold", "cells": {}},  # 콜드는 건너뜀
+        {  # Athena 칸이 없으면 비교할 수 없다
+            "scale": "M",
+            "query": "q2",
+            "mode": "warm",
+            "cells": {"duckdb/silver_day": c(1.0, 0.0)},
+        },
+    ]
+    got = breakeven_table(lines, ASSUMPTIONS)
+    assert [g["run"] for g in got] == ["duckdb/silver_day", "postgres/silver_day/heap"]
+    duck, pg = got
+    assert duck["breakeven_per_hour"] == pytest.approx(210)  # 0.21 / 0.001
+    assert duck["capacity_per_hour"] == pytest.approx(1800)  # 3600 / 2
+    assert duck["reachable"] and duck["marks"] == ["불안정"]
+    assert pg["capacity_per_hour"] == pytest.approx(100)  # 3600 / 36 < 210
+    assert not pg["reachable"]

@@ -52,6 +52,7 @@ Both fit in the 16 GB of memory on the test machine, so these results describe d
    because Athena reads with many servers while DuckDB is limited by one EC2 disk (125 MB/s) and 4 vCPUs. With data larger than one machine's memory and disk, the order could change; that was not measured.
 
 Other results:
+- **Cost break-even:** an always-on EC2 ($151/month) running DuckDB is cheaper than Athena only above 57 (full scan) to 4,343 (tiny query) runs per hour on M, depending on the query. Below that, Athena is cheaper ([details](docs/phase6-engine-results.en.md#break-even-an-always-on-ec2-vs-athena)).
 - Parsing raw JSON (`payload` string) instead of reading the pre-flattened table made Q4 **45× (S) to 280× (M) slower**.
 - Reading Iceberg directly from S3 instead of a local copy cost 24–40% on large scans and up to 97% on tiny ones (request round trips),
   but one large cold scan was faster from S3 than from the EC2 disk.

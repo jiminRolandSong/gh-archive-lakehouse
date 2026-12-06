@@ -41,7 +41,7 @@ Both fit in the 16 GB of memory on the test machine, so these results describe d
    The heap is stored in time order, so on a cold run this became random disk reads. Reading the table once and sorting it was much faster.
    An index helps when a query selects few rows; Q1–Q3 read the whole week.
 5. **Raising `work_mem` (4 MB → 256 MB) made warm queries slower** (heap Q1 warm 16.1 s → 21.9 s, Q2 8.3 s → 11.3 s; the default settings were measured once, as a reference).
-   *Why:* with more memory the planner stopped using parallel workers (sorts no longer spilled to disk, so the cost model saw little gain in splitting the work).
+   *Why:* with more memory the planner stopped using parallel workers (with that much memory, the cost model saw little gain in splitting the work).
    When the data is already in memory the CPU is the bottleneck, so the serial plan lost to the default plan that used 3 cores.
    PostgreSQL also stores the M data as a 3.28 GB heap, about 4× the 795 MB of Parquet, which is most of why it was 10–60× slower than DuckDB here.
 

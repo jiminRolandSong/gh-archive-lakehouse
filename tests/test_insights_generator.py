@@ -164,11 +164,19 @@ def test_call_claude_reports_http_errors(monkeypatch):
 def test_call_claude_fails_without_text(monkeypatch):
     def fake_urlopen(request, timeout):
         return FakeResponse(
-            json.dumps({"content": [], "stop_reason": "max_tokens"}).encode()
+            json.dumps(
+                {
+                    "content": [{"type": "thinking", "thinking": "..."}],
+                    "stop_reason": "max_tokens",
+                    "usage": {"output_tokens": 4096},
+                }
+            ).encode()
         )
 
     monkeypatch.setattr(ig.urllib.request, "urlopen", fake_urlopen)
-    with pytest.raises(RuntimeError, match="no text"):
+    with pytest.raises(
+        RuntimeError, match=r"no text.*block_types=\['thinking'\].*output_tokens"
+    ):
         ig.call_claude("k", "m", "prompt")
 
 

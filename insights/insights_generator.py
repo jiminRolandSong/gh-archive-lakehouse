@@ -27,7 +27,8 @@ DEFAULT_MODEL = "claude-sonnet-5-5"
 API_KEY_PARAMETER = "/gh-archive/anthropic-api-key"
 API_URL = "https://api.anthropic.com/v1/messages"
 API_VERSION = "2023-06-01"
-MAX_TOKENS = 1024
+# 2026-12-06 예약 실행이 1024에서 글 없이 끝났다 (stop_reason=max_tokens). 인사이트 글보다 넉넉하게 둔다.
+MAX_TOKENS = 4096
 EXPORT_PREFIX = "exports/insights"
 
 QUERIES = {
@@ -185,8 +186,11 @@ def call_claude(key: str, model: str, prompt: str, timeout: int = 120) -> dict:
         if block.get("type") == "text"
     ).strip()
     if not text:
+        # 다음에 같은 일이 생기면 무엇이 토큰을 썼는지 보이게 블록 종류와 사용량을 남긴다 (본문은 남기지 않음).
+        block_types = [block.get("type") for block in payload.get("content", [])]
         raise RuntimeError(
             f"Claude API returned no text: stop_reason={payload.get('stop_reason')}"
+            f" block_types={block_types} usage={payload.get('usage', {})}"
         )
     return {
         "text": text,

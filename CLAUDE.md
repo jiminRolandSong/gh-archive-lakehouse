@@ -85,7 +85,7 @@ bench/
   pg_load.py       로컬 사본을 PostgreSQL 스키마 <레이아웃>_<규모>_<heap|index>에 적재, 적재·인덱스 시간과 크기 기록
   results/         측정 결과 JSONL (추가만, 수정·삭제 금지)
   report/          결과 → 표/그래프. direction.py = 불안정 칸 방향 확정(ADR-032). layout_report.py(5단계, 계산은 layout_calc.py) → report/output/phase5_layout.md·phase5_<실험>.png,
-                   engine_report.py(6단계, 계산은 engine_calc.py) → report/output/phase6_engines.md·phase6_<규모>.png
+                   engine_report.py(6단계, 계산은 engine_calc.py, 표 조각은 engine_markdown.py) → report/output/phase6_engines.md·phase6_<규모>.png
   CACHES.md        엔진별 캐시와 콜드 상태 만드는 방법 (실제 확인한 내용만)
 infra/terraform/   AWS 리소스 (측정용 EC2 모듈 포함)
   bootstrap/       Terraform state 버킷 (로컬 state, 한 번만 apply, ADR-020)

@@ -162,13 +162,18 @@ def test_file_structure_and_profile_summaries():
             "query": "q5_one_day",
             "profiled_at": "t",
             "scans": [
-                {"extra_info": {"Total Files Read": "1"}, "operator_rows_scanned": 100},
-                {"extra_info": {}, "operator_rows_scanned": 5},
+                {
+                    "extra_info": {"Total Files Read": "1"},
+                    "operator_cardinality": 100,
+                    "operator_rows_scanned": 1800,
+                },
+                {"extra_info": {}, "operator_cardinality": 5},
             ],
         }
     ]
     [p] = profile_summary(profiles)
-    assert (p["scans"], p["files_read"], p["rows_scanned"]) == (2, 1, 105)
+    # 읽은 행(operator_rows_scanned)은 iceberg_scan에서 18배로 나와 쓰지 않는다
+    assert (p["scans"], p["files_read"], p["rows_out"]) == (2, 1, 105)
 
 
 def test_layout_experiments_ignore_s3_direct_reads():

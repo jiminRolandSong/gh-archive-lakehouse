@@ -1,6 +1,7 @@
 """DuckDB 벤치마크 실행기 (4단계, CLAUDE.md §5, ADR-010·017·028·029).
 
 규모별 고정 테이블의 로컬 사본(bench/fetch_tables.py로 받은 것)을 읽는다.
+레이아웃마다 담은 테이블과 재는 쿼리는 common.LAYOUTS에 있다 (5단계 변형 테이블, ADR-031).
 - 측정 한 번 = 새 프로세스 하나 (bench/CACHES.md). DuckDB 자체 버퍼가 남지 않는다.
 - 콜드: OS 페이지 캐시를 비운 뒤 실행 (Linux, sudo 필요). 웜: 캐시를 두고 실행, 쿼리마다 웜업 1회를 버린다.
 - 쿼리 순서는 라운드마다 섞는다. 결과 캐시 기능은 DuckDB에 없다.
@@ -13,6 +14,7 @@
 사용법:
     python bench/engines/duckdb_engine.py --layout silver_day --scale s            # 개발
     python bench/engines/duckdb_engine.py --layout silver_day --scale m --official # EC2
+    python bench/engines/duckdb_engine.py --layout bronze_day --scale s            # E5 (bronze Q4)
     make bench ENGINE=duckdb LAYOUT=silver_day SCALE=m ARGS=--official
 """
 
@@ -28,23 +30,22 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from common import (
-    QUERIES,
+    LAYOUTS,
     REPO_ROOT,
     append_result,
     git_info,
     instance_type,
     official_problems,
     print_summary,
+    query_path,
     result_fingerprint,
     round_orders,
 )
 
-QUERY_DIR = REPO_ROOT / "bench" / "queries" / "v1" / "duckdb"
 CONFIG_PATH = REPO_ROOT / "bench" / "config" / "duckdb.toml"
 DATA_DIR = REPO_ROOT / "data" / "bench"
 RESULTS_DIR = REPO_ROOT / "bench" / "results"
 DEV_RESULTS_DIR = REPO_ROOT / "data" / "bench_dev_results"
-TABLES = ["silver_events", "silver_pr_labels"]
 
 
 # ---------- 계산 (DuckDB·디스크 없이 테스트한다) ----------
@@ -139,7 +140,7 @@ def drop_os_cache() -> bool:
 def load_tables(layout: str, scale: str) -> dict:
     """로컬 사본의 폴더, Iceberg 버전, 스냅샷 ID (fetch_tables.py가 남긴 _fetched.json)."""
     tables = {}
-    for name in TABLES:
+    for name in LAYOUTS[layout]["tables"]:
         table_dir = DATA_DIR / f"{layout}_{scale}" / name
         fetched_path = table_dir / "_fetched.json"
         if not fetched_path.exists():
@@ -161,6 +162,7 @@ def load_tables(layout: str, scale: str) -> dict:
 
 def base_metadata(config, layout, scale, tables, official, run_id, seed) -> dict:
     """결과 행마다 붙는 공통 칸 (CLAUDE.md §5-3). 버킷 이름(계정 ID)은 남기지 않는다."""
+    first_table = next(iter(tables.values()))
     if official:
         hardware = f"EC2 {config['instance_type']}, {config['disk']}"
     else:
@@ -171,10 +173,11 @@ def base_metadata(config, layout, scale, tables, official, run_id, seed) -> dict
         "official": official,
         "hardware": hardware,
         "client": f"{platform.system()} {platform.release()}, Python {platform.python_version()}",
-        "data_location": f"local copy of {tables['silver_events']['database']}"
+        "data_location": f"local copy of {first_table['database']}"
         + (" (same-region S3 → EC2, transfer cost 0)" if official else " (dev)"),
         "iceberg_snapshot_id": {n: t["snapshot_id"] for n, t in tables.items()},
         "layout_id": layout,
+        "query_set": LAYOUTS[layout]["query_set"],
         "scale": scale.upper(),
         "shuffle_seed": seed,
         "ec2_hourly_usd": config["ec2_hourly_usd"],
@@ -190,7 +193,7 @@ def measure_one(meta, config, tables, name, mode, repeat) -> dict:
     cache_dropped = drop_os_cache() if mode == "cold" else None
     if meta["official"] and mode == "cold" and not cache_dropped:
         raise RuntimeError("OS 캐시 비우기 실패: 콜드 측정이 성립하지 않아 멈춥니다.")
-    run = run_in_new_process(QUERY_DIR / f"{name}.sql", tables)
+    run = run_in_new_process(query_path(meta["layout_id"], "duckdb", name), tables)
     return {
         **meta,
         "query": name,
@@ -206,6 +209,7 @@ def measure_one(meta, config, tables, name, mode, repeat) -> dict:
 
 
 def measure(config, tables, meta, out: Path, seed: int) -> list[dict]:
+    queries = LAYOUTS[meta["layout_id"]]["queries"]
     rng = random.Random(seed)
     rows = []
 
@@ -218,16 +222,16 @@ def measure(config, tables, meta, out: Path, seed: int) -> list[dict]:
         )
 
     for repeat, order in enumerate(
-        round_orders(QUERIES, config["cold_repeats"], rng), 1
+        round_orders(queries, config["cold_repeats"], rng), 1
     ):
         for name in order:
             record(measure_one(meta, config, tables, name, "cold", repeat))
 
     for _ in range(config["warm_warmup"]):
-        for name in QUERIES:
-            run_in_new_process(QUERY_DIR / f"{name}.sql", tables)
+        for name in queries:
+            run_in_new_process(query_path(meta["layout_id"], "duckdb", name), tables)
     for repeat, order in enumerate(
-        round_orders(QUERIES, config["warm_repeats"], rng), 1
+        round_orders(queries, config["warm_repeats"], rng), 1
     ):
         for name in order:
             record(measure_one(meta, config, tables, name, "warm", repeat))
@@ -240,7 +244,7 @@ def main() -> None:
         return
 
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--layout", default="silver_day")
+    parser.add_argument("--layout", default="silver_day", choices=sorted(LAYOUTS))
     parser.add_argument("--scale", required=True, help="xs, s, m (대소문자 무관)")
     parser.add_argument(
         "--official",
@@ -276,7 +280,7 @@ def main() -> None:
         config, args.layout, scale, tables, args.official, run_id, seed
     )
     rows = measure(config, tables, meta, out, seed)
-    print_summary(rows, QUERIES)
+    print_summary(rows, LAYOUTS[args.layout]["queries"])
     print(f"\n결과: {out}")
 
 

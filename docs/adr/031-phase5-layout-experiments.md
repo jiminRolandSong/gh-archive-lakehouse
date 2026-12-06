@@ -30,7 +30,8 @@
 - 비용(추정): `silver_hourly` M은 INSERT 168회가 각각 하루 파티션(약 113MB)을 읽을 수 있어 최대 약 19GB ≈ $0.10. `bronze_day` M은 bronze 7일(약 2.4GB) 한 번 ≈ $0.012. 나머지는 1센트 미만. workgroup 쿼리당 스캔 상한(10GB)에 걸리지 않는다.
 
 ## 결정 2: E5 bronze 쿼리는 `bench/queries/e5/`에 두고 함께 동결한다
-- 파일: `bench/queries/e5/duckdb/q4_label_usage_bronze.sql`. v1 Q4와 같은 질문(라벨별 라벨이 붙은 PR 수 일별 Top 20, ADR-016)을 `bronze_events`의 payload JSON을 파싱해서 답한다.
+- 파일: `bench/queries/e5/duckdb/q4_label_usage.sql`. v1 Q4와 같은 질문(라벨별 라벨이 붙은 PR 수 일별 Top 20, ADR-016)을 `bronze_events`의 payload JSON을 파싱해서 답한다.
+  - 2026-12-06 보완 (5단계 PR 3): 처음에는 파일 이름을 `q4_label_usage_bronze.sql`로 적었으나, 쿼리 이름을 v1과 같게 두고 폴더(쿼리 세트 `e5`)로 구분하기로 했다. 결과 행의 `query`가 `q4_label_usage`로 같아서 `check_consistency.py`가 silver Q4와 bronze Q4의 해시를 고치지 않고 비교한다. 결과 행의 `query_set`(v1 / e5)과 `layout_id`로 둘을 구분한다. 레이아웃별 쿼리 세트는 `bench/engines/common.py`의 `LAYOUTS`.
 - v1은 건드리지 않는다. 새 파일의 해시도 동결 목록에 넣어 테스트가 지킨다. v2를 만들지 않는 이유: v1 전체를 복사하면 같은 쿼리의 사본이 생기고 엔진 비교 결과와 쿼리 버전이 갈린다.
 - **정합성**: 같은 규모에서 bronze Q4와 silver Q4(v1)의 결과 해시가 같아야 E5 측정이 유효하다. 다르면 무효로 표시하고 원인을 조사한다 (CLAUDE.md §5-7).
 - E5는 DuckDB 로컬 사본으로만 잰다. Athena로 bronze를 벤치마크하지 않는다 (CLAUDE.md §6, ADR-004).

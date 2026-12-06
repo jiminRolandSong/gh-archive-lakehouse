@@ -10,6 +10,7 @@ DuckDB는 이 사본을 `iceberg_scan(<테이블 폴더>, allow_moved_paths=true
 사용법:
     python bench/fetch_tables.py --layout silver_day --scale s
     → data/bench/silver_day_s/silver_events/, data/bench/silver_day_s/silver_pr_labels/
+    레이아웃마다 받는 테이블은 common.LAYOUTS에 있다 (예: bronze_day는 bronze_events만, ADR-031).
 
 비용: EC2(us-east-1)에서 받으면 전송 요금 0. 노트북으로 받으면 인터넷 전송 요금(약 0.09달러/GB)이 든다.
 노트북에서는 XS·S만 받는다 (S 약 0.12GB). M은 EC2에서만 받는다.
@@ -22,9 +23,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
+from engines.common import LAYOUTS
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = REPO_ROOT / "data" / "bench"
-TABLES = ["silver_events", "silver_pr_labels"]
 REGION = "us-east-1"
 
 
@@ -86,7 +88,7 @@ def download_table(s3, location: str, table_dir: Path) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--layout", default="silver_day")
+    parser.add_argument("--layout", default="silver_day", choices=sorted(LAYOUTS))
     parser.add_argument("--scale", required=True, help="xs, s, m (대소문자 무관)")
     args = parser.parse_args()
 
@@ -98,7 +100,7 @@ def main() -> None:
     glue = boto3.client("glue", region_name=REGION)
     s3 = boto3.client("s3", region_name=REGION)
 
-    for table in TABLES:
+    for table in LAYOUTS[args.layout]["tables"]:
         info = glue_table(glue, database, table)
         table_dir = DATA_DIR / f"{args.layout}_{scale}" / table
         counts = download_table(s3, info["location"], table_dir)

@@ -1,6 +1,7 @@
 """Athena 벤치마크 실행기 (4단계, CLAUDE.md §5·§6, ADR-010·017·029).
 
 규모별 고정 테이블(Glue DB gh_archive_bench_<레이아웃>_<규모>)을 S3에서 바로 읽는다.
+레이아웃은 silver_day와 E1 silver_nopart만 (ATHENA_LAYOUTS, ADR-031). 재는 쿼리는 common.LAYOUTS.
 - 비용이 드는 실행이라 --allow-cloud 없이는 실행되지 않는다 (CLAUDE.md §6).
 - 결과 재사용(Reuse query results)은 요청마다 명시적으로 끈다 (CLAUDE.md §5-4, bench/CACHES.md).
 - 사용자가 비울 수 있는 데이터 캐시가 없어 콜드·웜을 같은 방법으로 실행하고 차이는 기록만 한다.
@@ -29,22 +30,24 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from common import (
-    QUERIES,
+    LAYOUTS,
     REPO_ROOT,
     append_result,
     git_info,
     instance_type,
     official_problems,
     print_summary,
+    query_path,
     result_fingerprint,
     round_orders,
 )
 
-QUERY_DIR = REPO_ROOT / "bench" / "queries" / "v1" / "athena"
 CONFIG_PATH = REPO_ROOT / "bench" / "config" / "athena.toml"
 RESULTS_DIR = REPO_ROOT / "bench" / "results"
 DEV_RESULTS_DIR = REPO_ROOT / "data" / "bench_dev_results"
-TABLES = ["silver_events", "silver_pr_labels"]
+# Athena로 재는 레이아웃 (ADR-031): 기준 silver_day(엔진 비교·E4), E1 silver_nopart.
+# E2 silver_hourly는 DuckDB만, bronze_day는 Athena로 읽지 않는다 (CLAUDE.md §6: bronze 스캔 비용).
+ATHENA_LAYOUTS = ["silver_day", "silver_nopart"]
 
 
 # ---------- 계산 (AWS 없이 테스트한다) ----------
@@ -131,10 +134,10 @@ def run_query(athena, config: dict, sql: str, database: str) -> dict:
     }
 
 
-def snapshot_ids(glue, s3, database: str) -> dict:
+def snapshot_ids(glue, s3, database: str, tables: list[str]) -> dict:
     """Glue가 가리키는 현재 메타데이터 파일에서 테이블별 스냅샷 ID를 읽는다."""
     ids = {}
-    for table in TABLES:
+    for table in tables:
         parameters = glue.get_table(DatabaseName=database, Name=table)["Table"][
             "Parameters"
         ]
@@ -166,6 +169,7 @@ def base_metadata(
         "data_location": f"s3 {config['region']} (gh_archive_bench_{layout}_{scale})",
         "iceberg_snapshot_id": snapshots,
         "layout_id": layout,
+        "query_set": LAYOUTS[layout]["query_set"],
         "scale": scale.upper(),
         "shuffle_seed": seed,
         "price_per_tb_usd": config["price_per_tb_usd"],
@@ -178,6 +182,7 @@ def base_metadata(
 
 
 def measure(athena, config, sqls, database, meta, out: Path, seed: int) -> list[dict]:
+    queries = list(sqls)
     rng = random.Random(seed)
     rows = []
 
@@ -204,15 +209,15 @@ def measure(athena, config, sqls, database, meta, out: Path, seed: int) -> list[
         )
 
     for repeat, order in enumerate(
-        round_orders(QUERIES, config["cold_repeats"], rng), 1
+        round_orders(queries, config["cold_repeats"], rng), 1
     ):
         for name in order:
             record(name, "cold", repeat)
     for _ in range(config["warm_warmup"]):
-        for name in QUERIES:
+        for name in queries:
             run_query(athena, config, sqls[name], database)
     for repeat, order in enumerate(
-        round_orders(QUERIES, config["warm_repeats"], rng), 1
+        round_orders(queries, config["warm_repeats"], rng), 1
     ):
         for name in order:
             record(name, "warm", repeat)
@@ -221,7 +226,7 @@ def measure(athena, config, sqls, database, meta, out: Path, seed: int) -> list[
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--layout", default="silver_day")
+    parser.add_argument("--layout", default="silver_day", choices=ATHENA_LAYOUTS)
     parser.add_argument("--scale", required=True, help="xs, s, m (대소문자 무관)")
     parser.add_argument(
         "--allow-cloud",
@@ -258,8 +263,8 @@ def main() -> None:
 
     database = f"gh_archive_bench_{args.layout}_{scale}"
     sqls = {
-        name: (QUERY_DIR / f"{name}.sql").read_text(encoding="utf-8")
-        for name in QUERIES
+        name: query_path(args.layout, "athena", name).read_text(encoding="utf-8")
+        for name in LAYOUTS[args.layout]["queries"]
     }
     run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     seed = random.SystemRandom().randrange(2**31)
@@ -272,13 +277,13 @@ def main() -> None:
         args.layout,
         scale,
         engine_version(athena, config["workgroup"]),
-        snapshot_ids(glue, s3, database),
+        snapshot_ids(glue, s3, database, LAYOUTS[args.layout]["tables"]),
         args.official,
         run_id,
         seed,
     )
     rows = measure(athena, config, sqls, database, meta, out, seed)
-    print_summary(rows, QUERIES)
+    print_summary(rows, list(sqls))
     print(f"\n결과: {out}")
 
 

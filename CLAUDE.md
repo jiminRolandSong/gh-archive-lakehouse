@@ -49,6 +49,7 @@ GH Archive ─(EventBridge 매시)→ Lambda ─→ S3 raw/year=/month=/day=/hou
 - 고정 기간은 **2026년 7월**: XS = 07-22 14시, S = 07-22, M = 07-20~26, L = 07-01~30 (ADR-016)
 - PostgreSQL은 서버 크기 기준 설정 한 벌로 측정한다 (`shared_buffers` 4GB, `work_mem` 256MB 등, 쿼리별 조정 없음, 실제 값을 결과에 기록). 재현성 임계값은 로컬 엔진 5% / Athena 15%, 짧은 쿼리는 차이 0.05초 / 0.5초 이하면 통과 (ADR-028). PG 주 결과는 ADR-028 설정, 6단계에서 기본값도 Q1~Q3 × 힙·인덱스로 함께 잰다 (ADR-030)
 - 벤치마크는 규모별 고정 테이블을 읽는다: Glue DB `gh_archive_bench_<레이아웃>_<규모>` 안의 `silver_events`·`silver_pr_labels` (silver에서 CTAS로 복사, 만든 뒤 변경 금지). SQL은 테이블 이름만 쓰고 실행기가 DB(Athena)·뷰(DuckDB)·스키마(PG)를 고른다. 실행기 파일은 `<엔진>_engine.py` (ADR-029)
+- 5단계 변형 테이블(ADR-031): `silver_nopart`(E1, 파티션 없음)·`silver_hourly`(E2, 1시간씩 INSERT)는 `silver_day`에서, `bronze_day`(E5)는 운영 bronze에서 만든다. 실험이 읽는 테이블만 담는다. E5 bronze 쿼리는 `bench/queries/e5/`(동결, silver Q4와 해시가 같아야 유효). DuckDB 읽은 파일 수·바이트는 측정과 따로 1회 기록
 - Q4는 라벨별 "라벨이 붙은 PR 수"(`count(distinct repo_id, pr_number)`) 일별 Top 20 (ADR-016)
 - Q1 순위는 7일 이동 고유 기여자 합(`rolling_7d_contributors`). Q2는 첫 활동 날 코호트, Q3는 전날 비교 (벤치마크 쿼리만, gold 마트는 월 코호트·7일 전 비교 그대로). 벤치마크 쿼리 결과는 정수·날짜·문자열 칸만, ORDER BY 없음 (ADR-021)
 - 개발·기능 확인은 노트북(XS·S), `bench/results/`에 남기는 정식 측정은 EC2 m7i.xlarge On-Demand(us-east-1)에서만 한다 (ADR-017)

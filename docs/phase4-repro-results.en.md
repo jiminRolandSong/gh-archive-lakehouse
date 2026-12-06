@@ -27,7 +27,7 @@ This is a translation of the Korean original; if the two differ, the Korean vers
 What happened during the run (needed to read the results)
 - In r1, the first PG index run (`postgres_silver_day_m_index_tuned_20261205T041212Z`) stopped partway because the SSM session timed out.
   Only the index run was repeated on the same EC2 with the same settings and code, and that run went into r1 (`..._043559Z`). The stopped file was not deleted, only left out of the round list.
-  Later measurements were detached from the session and run in the background (`bench/ec2/README.md`).
+  Later measurements were detached from the session and run in the background ([`bench/ec2/README.en.md`](../bench/ec2/README.en.md)).
 - The setup script stopped once because the `USER` variable is not set in an SSM shell. The variable was filled in the shell and the script re-run; the script was fixed in the same PR.
 
 ## Consistency: all equal
@@ -89,5 +89,5 @@ Keep the results as they are, raise cold repetitions to 5, and re-check in the f
 
 ## Related rules and decisions
 
-- Repository rules: [CLAUDE.md](../CLAUDE.md) §5-8 (numbers are never copied by hand; tables and charts are generated from result files). CLAUDE.md is in Korean.
+- Repository rules: [CLAUDE.md](../CLAUDE.en.md) §5-8 (numbers are never copied by hand; tables and charts are generated from result files).
 - Decisions: [ADR-028](adr/028-phase4-pg-settings-and-reproducibility.en.md), [ADR-030](adr/030-reproducibility-and-pg-settings-revisited.en.md)

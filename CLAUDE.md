@@ -77,7 +77,7 @@ bench/
   config/          실행 설정 (규모, 반복, 콜드/웜, 비용 환산 기준)
   fetch_tables.py  규모별 고정 테이블을 S3에서 data/bench/로 받는다 (DuckDB 로컬 사본·PG 적재용)
   check_repro.py   같은 설정 두 회차의 중앙값 비교 (로컬 5% / Athena 15%, ADR-028), 판정을 repro_<시각>.jsonl로 기록
-  ec2/             측정용 EC2 절차 (5·6단계 한 세션): setup.sh(레이아웃 4개 × S·M 사본, PG 설정·M 적재), run_round.sh(회차 측정), pg_default.sh(PG 기본값 Q1~Q3 + EXPLAIN), evidence.sh(M 구조·프로파일), README.md
+  ec2/             측정용 EC2 절차 (5·6단계 한 세션): setup.sh(레이아웃 4개 × S·M 사본, PG 설정·M 적재), run_round.sh(회차 측정), pg_default.sh(PG 기본값 Q1~Q3 + EXPLAIN), evidence.sh(M 구조·프로파일), s3_compare.sh(DuckDB 로컬 vs S3 1회, ADR-011), README.md
   check_consistency.py  결과 파일에서 같은 규모·쿼리의 엔진 간 결과 해시 비교, 판정을 consistency_<시각>.jsonl로 기록 (불일치면 종료 코드 1)
   make_layout_tables.py  5단계 변형 테이블을 bench/layouts/<레이아웃>/<규모>.sql 순서대로 한 번에 만들고 결과를 data/layout_records/에 (--allow-cloud, 사람이 실행)
   insert_hourly.py E2 변형 테이블 silver_hourly를 1시간 구간씩 INSERT로 채운다 (ADR-031, --allow-cloud, 사람이 실행)
@@ -164,6 +164,7 @@ python bench/make_layout_tables.py --layouts silver_hourly bronze_day --scales s
 python bench/insert_hourly.py --scale s --allow-cloud   # E2 silver_hourly 채우기 (Athena 비용, 사람이 실행. 빈 테이블은 bench/layouts/silver_hourly/<규모>.sql 1/4)
 python bench/inspect_files.py --layout silver_hourly --scale s --write   # 파일·행 그룹 구조 기록 (사본을 먼저 fetch)
 python bench/engines/duckdb_profile.py --layout silver_nopart --scale s --write   # 쿼리가 실제로 읽은 파일·행 (프로파일 1회)
+python bench/engines/duckdb_engine.py --layout silver_day --scale xs --data-location s3 --allow-cloud   # S3 직접 읽기 (ADR-011 로컬 vs S3, 결과 duckdb_s3_*)
 make report   # = python bench/report/layout_report.py [--since <run_id>]. 결과 파일에서 5단계 표·그래프를 다시 만든다
 make lint test
 pip install -r requirements-dev.txt && ruff check . && ruff format --check . && pytest   # CI의 python 작업과 같음 (v1 파일 6개는 pyproject.toml에서 제외)

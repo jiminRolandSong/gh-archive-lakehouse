@@ -66,3 +66,11 @@ def test_run_label_includes_pg_layout_and_skips_repeated_engine_name():
     )
     snowflake = {"engine": "snowflake_native", "layout_id": "snowflake_native"}
     assert run_label(snowflake) == "snowflake_native"
+
+
+def test_run_label_marks_duckdb_s3_direct_read():
+    # ADR-011 "로컬 vs S3": 같은 엔진·레이아웃이라도 S3 직접 읽기는 다른 실행으로 보인다
+    local = {"engine": "duckdb", "layout_id": "silver_day", "data_location_id": "local"}
+    s3 = {**local, "data_location_id": "s3"}
+    assert run_label(local) == "duckdb/silver_day"
+    assert run_label(s3) == "duckdb/silver_day/s3"

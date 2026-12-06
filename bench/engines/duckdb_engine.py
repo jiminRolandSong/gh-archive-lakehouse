@@ -15,6 +15,7 @@
     python bench/engines/duckdb_engine.py --layout silver_day --scale s            # 개발
     python bench/engines/duckdb_engine.py --layout silver_day --scale m --official # EC2
     python bench/engines/duckdb_engine.py --layout bronze_day --scale s            # E5 (bronze Q4)
+    python bench/engines/duckdb_engine.py --layout silver_day --scale m --data-location s3 --allow-cloud --official  # 로컬 vs S3
     make bench ENGINE=duckdb LAYOUT=silver_day SCALE=m ARGS=--official
 """
 
@@ -69,6 +70,24 @@ def query_cost_usd(seconds: float, hourly_usd: float) -> float:
     return seconds * hourly_usd / 3600
 
 
+def view_sql(name: str, table: dict) -> str:
+    """뷰 하나를 만드는 하네스 준비 SQL (벤치마크 SQL은 .sql 파일).
+
+    뷰 정의에는 매개변수를 쓸 수 없어 경로를 넣는다. 경로는 _fetched.json에서 온 값이다.
+    - 로컬 사본: 메타데이터 안 경로가 s3://로 남아 있어 allow_moved_paths가 필요하다 (스파이크 #8)
+    - S3 직접 읽기(ADR-011 "로컬 vs S3" 비교): 원본 테이블 위치를 그대로 읽는다
+    """
+    if "s3_location" in table:
+        return (
+            f"create view {name} as select * from iceberg_scan("
+            f"'{table['s3_location']}', version = '{table['version']}')"
+        )
+    return (
+        f"create view {name} as select * from iceberg_scan("
+        f"'{table['dir']}', allow_moved_paths = true, version = '{table['version']}')"
+    )
+
+
 # ---------- 측정 한 번 (새 프로세스에서 실행) ----------
 
 
@@ -79,12 +98,18 @@ def worker(sql_path: Path, tables: dict) -> dict:
     con = duckdb.connect()
     con.execute("install iceberg")
     con.execute("load iceberg")
-    for name, table in tables.items():
-        # 하네스 준비 SQL이다 (벤치마크 SQL은 .sql 파일). 뷰 정의에는 매개변수를 쓸 수 없어 경로를 넣는다.
+    s3_regions = {t["s3_region"] for t in tables.values() if "s3_location" in t}
+    if s3_regions:
+        # S3 직접 읽기: 접속 정보는 AWS 기본 순서(환경 변수 → 프로필 → EC2 인스턴스 역할)로 찾는다
+        for extension in ("httpfs", "aws"):
+            con.execute(f"install {extension}")
+            con.execute(f"load {extension}")
         con.execute(
-            f"create view {name} as select * from iceberg_scan("
-            f"'{table['dir']}', allow_moved_paths = true, version = '{table['version']}')"
+            "create secret bench_s3 (type s3, provider credential_chain, "
+            f"region '{s3_regions.pop()}')"
         )
+    for name, table in tables.items():
+        con.execute(view_sql(name, table))
     sql = sql_path.read_text(encoding="utf-8")
 
     started = time.perf_counter()
@@ -137,8 +162,12 @@ def drop_os_cache() -> bool:
 # ---------- 준비 ----------
 
 
-def load_tables(layout: str, scale: str) -> dict:
-    """로컬 사본의 폴더, Iceberg 버전, 스냅샷 ID (fetch_tables.py가 남긴 _fetched.json)."""
+def load_tables(layout: str, scale: str, s3_region: str | None = None) -> dict:
+    """로컬 사본의 폴더, Iceberg 버전, 스냅샷 ID (fetch_tables.py가 남긴 _fetched.json).
+
+    s3_region을 주면 S3 직접 읽기: 원본 위치(_fetched.json의 source_location)를 함께 넣는다.
+    로컬 사본의 메타데이터로 스냅샷 ID를 확인하므로 S3에서도 같은 스냅샷을 읽는다 (같은 version 파일).
+    """
     tables = {}
     for name in LAYOUTS[layout]["tables"]:
         table_dir = DATA_DIR / f"{layout}_{scale}" / name
@@ -157,12 +186,23 @@ def load_tables(layout: str, scale: str) -> dict:
             "snapshot_id": current_snapshot_id(metadata),
             "database": fetched["database"],
         }
+        if s3_region:
+            tables[name]["s3_location"] = fetched["source_location"]
+            tables[name]["s3_region"] = s3_region
     return tables
 
 
 def base_metadata(config, layout, scale, tables, official, run_id, seed) -> dict:
     """결과 행마다 붙는 공통 칸 (CLAUDE.md §5-3). 버킷 이름(계정 ID)은 남기지 않는다."""
     first_table = next(iter(tables.values()))
+    reads_s3 = "s3_location" in first_table
+    if reads_s3:
+        location = (
+            f"s3 {first_table['s3_region']} direct read of {first_table['database']}"
+        )
+    else:
+        location = f"local copy of {first_table['database']}"
+        location += " (same-region S3 → EC2, transfer cost 0)" if official else " (dev)"
     if official:
         hardware = f"EC2 {config['instance_type']}, {config['disk']}"
     else:
@@ -173,8 +213,9 @@ def base_metadata(config, layout, scale, tables, official, run_id, seed) -> dict
         "official": official,
         "hardware": hardware,
         "client": f"{platform.system()} {platform.release()}, Python {platform.python_version()}",
-        "data_location": f"local copy of {first_table['database']}"
-        + (" (same-region S3 → EC2, transfer cost 0)" if official else " (dev)"),
+        "data_location": location,
+        # 리포트·판정이 로컬 측정과 섞지 않게 구분한다 (ADR-011 "로컬 vs S3"는 따로 보고)
+        "data_location_id": "s3" if reads_s3 else "local",
         "iceberg_snapshot_id": {n: t["snapshot_id"] for n, t in tables.items()},
         "layout_id": layout,
         "query_set": LAYOUTS[layout]["query_set"],
@@ -251,7 +292,20 @@ def main() -> None:
         action="store_true",
         help="정식 측정. 측정용 EC2에서만 되고 결과를 bench/results/에 쓴다",
     )
+    parser.add_argument(
+        "--data-location",
+        choices=["local", "s3"],
+        default="local",
+        help="s3 = 로컬 사본 대신 S3에서 바로 읽기 (ADR-011 1회 비교). S3 요청·전송 비용이 들어 --allow-cloud 필요",
+    )
+    parser.add_argument(
+        "--allow-cloud",
+        action="store_true",
+        help="S3 직접 읽기의 비용을 허용한다 (CLAUDE.md §6)",
+    )
     args = parser.parse_args()
+    if args.data_location == "s3" and not args.allow_cloud:
+        parser.error("S3에서 읽으면 요청·전송 비용이 듭니다. --allow-cloud를 붙이세요.")
     scale = args.scale.lower()
 
     config = tomllib.loads(CONFIG_PATH.read_text(encoding="utf-8"))
@@ -269,12 +323,14 @@ def main() -> None:
                 "OS 캐시를 비울 수 없습니다 (sudo -n 확인). 콜드 측정이 성립하지 않습니다."
             )
 
-    tables = load_tables(args.layout, scale)
+    s3_region = config["s3_region"] if args.data_location == "s3" else None
+    tables = load_tables(args.layout, scale, s3_region)
     run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     seed = random.SystemRandom().randrange(2**31)
     out_dir = RESULTS_DIR if args.official else DEV_RESULTS_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
-    out = out_dir / f"duckdb_{args.layout}_{scale}_{run_id}.jsonl"
+    prefix = "duckdb_s3" if args.data_location == "s3" else "duckdb"
+    out = out_dir / f"{prefix}_{args.layout}_{scale}_{run_id}.jsonl"
 
     meta = base_metadata(
         config, args.layout, scale, tables, args.official, run_id, seed

@@ -187,7 +187,9 @@ def load_tables(layout: str, scale: str, s3_region: str | None = None) -> dict:
             "database": fetched["database"],
         }
         if s3_region:
-            tables[name]["s3_location"] = fetched["source_location"]
+            # Glue 위치는 '/'로 끝난다. 그대로 두면 DuckDB가 '.../silver_events//metadata/...'를 찾아 실패한다
+            # (S3에서 '//'는 다른 키, 2026-12-06 노트북에서 확인)
+            tables[name]["s3_location"] = fetched["source_location"].rstrip("/")
             tables[name]["s3_region"] = s3_region
     return tables
 

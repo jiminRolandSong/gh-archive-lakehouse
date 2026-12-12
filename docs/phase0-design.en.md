@@ -244,7 +244,7 @@ By the second round, all 3 engines are measured at all 4 scales (first-round sco
 - [x] Orchestration: daily dbt build → VACUUM → insights runs without the laptop (2026-11-29, MWAA Serverless `gh-archive-daily`, OPTIMIZE dropped, ADR-024, 025)
 - [x] The existing Streamlit screens work the same on the new source (no new features. Label screen numbers changed because of the Q4 definition fix) (2026-11-29, S3 export files, generate button removed, ADR-026)
 - [x] All Snowflake code and dependencies removed (in the new repository) (2026-11-29, ADR-027. Baseline measurement code and results kept for the record)
-- [ ] After deploying the new Lambda, mark the archive date in the v1 repository README (ADR-019) — remaining
+- [x] After deploying the new Lambda, mark the archive date in the v1 repository README (ADR-019) — marked archived on 2026-11-29 (gh-archive-dbt PR #1)
 - [x] Confirm that July 2026 raw data is complete in S3 (backfill if needed) (2026-11-28: all of July loaded into bronze, M row count matches the spike)
 
 ### Phase 4: Benchmark harness ✅

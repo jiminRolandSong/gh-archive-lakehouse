@@ -176,6 +176,8 @@ make report ARGS="--until 20261206T061858Z --rounds bench/results/ec2_session_20
 
 The official EC2 session (setup, two rounds, evidence collection) is in [bench/ec2/README.en.md](bench/ec2/README.en.md). It took about 5 hours and cost about $2. A reproduction on a clean EC2 (setup + one round) gave the same answers and conclusions: [docs/phase7-reproduction.en.md](docs/phase7-reproduction.en.md).
 
+**Running the pipeline costs about $10 a month** (Cost Explorer, 2026-12-07–10 average $0.32 a day). The NAT instance (t4g.nano) and its public IPv4 address are about 70% ($0.10 + $0.12 a day), followed by S3 $0.06, the NAT's 8 GB disk $0.02, Athena $0.01 and MWAA Serverless $0.006. Lambda and CloudWatch did not show up on the bill. Benchmark measurements are one-off costs on top of that: about $2 for the official session and about $0.3 for the reproduction.
+
 ## Repository map
 
 ```

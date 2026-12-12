@@ -274,9 +274,9 @@ By the second round, all 3 engines are measured at all 4 scales (first-round sco
 - [x] Summarize the trade-offs of "which engine for which situation"
 
 ### Phase 7: Wrap-up
-- [ ] README: architecture diagram, key numbers table, trade-offs, monthly cost (operations / experiments) — only the monthly operating cost remains (the rest in PRs #47–#52)
+- [x] README: architecture diagram, key numbers table, trade-offs, monthly cost (operations / experiments) — PRs #47–#52, monthly operating cost about $10 (Cost Explorer, 2026-12-12)
 - [x] Reproduce the benchmark on a clean EC2 using only the README (2026-12-06, setup + one round, 0 invalid, `docs/phase7-reproduction.en.md`)
-- [ ] Clean up experiment cloud resources, check for remaining charges — benchmark EC2 deletion confirmed (2026-12-06), billing check remaining
+- [x] Clean up experiment cloud resources, check for remaining charges — benchmark EC2 deletion confirmed (2026-12-06), only daily-job charges since 2026-12-07 (Cost Explorer, 2026-12-12)
 
 ---
 

@@ -12,7 +12,7 @@
 | 수집 | EventBridge가 Lambda를 깨우고, Lambda는 직전 시간의 GH Archive 파일을 받아 `s3://<raw>/year=/month=/day=/hour=/`에 올린다. 업로드만 하고 변환하지 않는다 | 매시 15분 | [002](adr/002-ingestion-eventbridge.md) |
 | bronze | `bronze_events` (Iceberg). 공통 칸 + `payload`는 JSON 문자열 그대로. 다시 내려받지 않고 silver를 다시 만들 수 있다 | 매일 | [004](adr/004-schema-bronze-silver.md) |
 | silver | `silver_events`(벤치마크 쿼리가 쓰는 칸만, `event_id`는 문자열)와 `silver_pr_labels`(라벨 1개 = 1행). `day(created_at)` 파티션 | 매일 | [006](adr/006-silver-schema-and-partition.md) |
-| gold | 마트 4개(인기 저장소, 기여자 잔존, 언어 추세, 라벨 사용)를 최근 90일만 다시 계산 | 매일 | [023](adr/023-gold-window.md) |
+| gold | 마트 4개(인기 저장소, 기여자 잔존, 활동 추세(이벤트 카테고리별), 라벨 사용)를 최근 90일만 다시 계산 | 매일 | [023](adr/023-gold-window.md) |
 | 내보내기 | gold 마트를 JSON으로 `s3://<lake>/exports/gold/`에 쓴다 | 매일 | [026](adr/026-streamlit-reads-exports.md) |
 | 인사이트 | gold 마트를 Claude API에 보내고, 요약을 `exports/insights/latest.json`에 쓴다 | 매일 | [025](adr/025-daily-insights.md) |
 | 대시보드 | Streamlit은 내보낸 파일만 읽는다 | 볼 때 | [026](adr/026-streamlit-reads-exports.md) |

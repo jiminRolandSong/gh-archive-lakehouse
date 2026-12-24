@@ -50,9 +50,9 @@ models:
       - name: retention_rate
         description: "retained_contributors / cohort_size (실수)"
 
-  - name: mart_language_trends
+  - name: mart_activity_trends
     description: >
-      이벤트 분류별 일 집계와 7일 전 비교. 이름과 달리 언어 데이터는 없고 이벤트 분류를 쓴다.
+      활동 추세: 이벤트 카테고리별 일 집계와 7일 전 비교. 예전 이름은 mart_language_trends (ADR-034).
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:

@@ -2,9 +2,7 @@ with events as (
 
     select
         repo_name,
-        -- extract language hint from repo name is not reliable,
-        -- so we use event_category as a proxy for activity type
-        -- (real language data would come from GitHub API enrichment later)
+        -- 이벤트 종류를 활동 분류로 묶는다 (macros/get_event_category.sql). 프로그래밍 언어 데이터는 없다.
         {{ get_event_category('event_type') }} as event_category,
         event_type,
         date_day,

@@ -2,6 +2,7 @@
 
 용도: 1단계 스파이크 크기표, 로컬 벤치마크용 원본 확보.
 이미 같은 크기로 받은 파일은 건너뛰므로, 중간에 끊겨도 다시 실행하면 이어서 받는다.
+실패한 시간이 하나라도 있으면 종료 코드 1.
 
 사용법:
     python ingestion/download_hours.py 2026-07-22
@@ -11,6 +12,7 @@
 import argparse
 import os
 import shutil
+import sys
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
@@ -72,9 +74,13 @@ def main() -> None:
     os.makedirs(args.dest, exist_ok=True)
 
     hours = hours_between(start, end)
+    failed = 0
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         for line in pool.map(lambda hour: download(hour, args.dest), hours):
             print(line)
+            failed += line.startswith("FAIL")
+    print(f"{len(hours) - failed}/{len(hours)} 성공")
+    sys.exit(1 if failed else 0)
 
 
 if __name__ == "__main__":

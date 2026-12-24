@@ -2,6 +2,7 @@
 
 매시 수집이 재시도까지 실패한 시간(실패 알림 메일)이나 꺼져 있던 구간을 채울 때 쓴다.
 Lambda가 같은 S3 키에 덮어쓰므로, 이미 있는 시간을 다시 넣어도 결과가 같다.
+실패한 시간이 하나라도 있으면 종료 코드 1.
 
 사용법 (AWS 자격이 있는 노트북에서, Lambda 실행 비용 발생):
     python ingestion/backfill.py 2026-11-28
@@ -10,6 +11,7 @@ Lambda가 같은 S3 키에 덮어쓰므로, 이미 있는 시간을 다시 넣�
 
 import argparse
 import json
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime, timedelta
 
@@ -68,6 +70,7 @@ def main() -> None:
         print(line)
     failed = sum(line.startswith("FAIL") for line in results)
     print(f"{len(hours) - failed}/{len(hours)} 성공")
+    sys.exit(1 if failed else 0)
 
 
 if __name__ == "__main__":

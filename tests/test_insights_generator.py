@@ -180,6 +180,24 @@ def test_call_claude_fails_without_text(monkeypatch):
         ig.call_claude("k", "m", "prompt")
 
 
+def test_call_claude_fails_when_text_is_cut_off(monkeypatch):
+    # 글이 일부 있어도 길이 제한에서 끊겼으면 저장하지 않게 실패시킨다
+    def fake_urlopen(request, timeout):
+        return FakeResponse(
+            json.dumps(
+                {
+                    "content": [{"type": "text", "text": "Top repos are"}],
+                    "stop_reason": "max_tokens",
+                    "usage": {"output_tokens": 4096},
+                }
+            ).encode()
+        )
+
+    monkeypatch.setattr(ig.urllib.request, "urlopen", fake_urlopen)
+    with pytest.raises(RuntimeError, match=r"cut off.*max_tokens.*output_tokens"):
+        ig.call_claude("k", "m", "prompt")
+
+
 class FakeS3:
     def __init__(self):
         self.objects = {}

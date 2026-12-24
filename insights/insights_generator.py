@@ -192,6 +192,12 @@ def call_claude(key: str, model: str, prompt: str, timeout: int = 120) -> dict:
             f"Claude API returned no text: stop_reason={payload.get('stop_reason')}"
             f" block_types={block_types} usage={payload.get('usage', {})}"
         )
+    if payload.get("stop_reason") == "max_tokens":
+        # 길이 제한에서 끊긴 글은 저장하지 않는다. 작업이 실패하고 latest.json은 직전 글로 남는다.
+        raise RuntimeError(
+            f"Claude API text was cut off: stop_reason=max_tokens"
+            f" max_tokens={MAX_TOKENS} usage={payload.get('usage', {})}"
+        )
     return {
         "text": text,
         "model": payload.get("model", model),

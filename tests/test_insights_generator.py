@@ -64,6 +64,7 @@ def test_queries_read_new_gold_columns():
     assert "labeled_pr_count" in ig.QUERIES["label_usage"]
     assert "label_applied_count" not in ig.QUERIES["label_usage"]
     assert "rolling_7d_contributors" in ig.QUERIES["trending_repos"]
+    assert "mart_activity_trends" in ig.QUERIES["activity_trends"]
     assert all("gh_archive_gold." in sql for sql in ig.QUERIES.values())
 
 

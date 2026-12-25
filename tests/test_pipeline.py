@@ -191,6 +191,8 @@ def test_export_queries_cover_what_streamlit_reads():
     }
     assert "rolling_7d_contributors" in pipeline.GOLD_EXPORTS["trending_repos"]
     assert "labeled_pr_count" in pipeline.GOLD_EXPORTS["label_usage"]
+    # 파일 이름(activity_trends.json)과 마트 이름이 같다 (ADR-034)
+    assert "mart_activity_trends" in pipeline.GOLD_EXPORTS["activity_trends"]
     assert all("gh_archive_gold." in sql for sql in pipeline.GOLD_EXPORTS.values())
 
 

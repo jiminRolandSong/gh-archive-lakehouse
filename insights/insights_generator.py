@@ -44,8 +44,8 @@ QUERIES = {
     # 최신 날짜 포함 7일
     "activity_trends": f"""
         select date_day, event_category, event_count, wow_growth_rate
-        from {GOLD}.mart_language_trends
-        where date_day > (select max(date_day) from {GOLD}.mart_language_trends) - interval '7' day
+        from {GOLD}.mart_activity_trends
+        where date_day > (select max(date_day) from {GOLD}.mart_activity_trends) - interval '7' day
         order by date_day desc, event_count desc
     """,
     # 최신 날짜 Top 10

@@ -193,7 +193,7 @@ with tab_activity:
     trends_df = load_table("activity_trends")
 
     if trends_df.empty:
-        st.info("No data available in mart_language_trends.")
+        st.info("No data available in mart_activity_trends.")
     else:
         trends_df["date_day"] = pd.to_datetime(trends_df["date_day"]).dt.date
         trends_df = trends_df.sort_values(
@@ -370,7 +370,7 @@ with tab_pipeline:
         with m2:
             _node("mart_contributor_retention", "cohort retention", C_DBT)
         with m3:
-            _node("mart_language_trends", "category + WoW", C_DBT)
+            _node("mart_activity_trends", "category + WoW", C_DBT)
         with m4:
             _node("mart_label_usage", "labeled PRs", C_DBT)
 

@@ -61,7 +61,7 @@ bronze_events (Iceberg)         payload = JSON 문자열 그대로
 silver_events (Iceberg, day 파티션)      silver_pr_labels (Iceberg, 라벨 1개 = 1행)
    │  dbt-athena
    ▼
-gold: 기존 마트 4개 (trending, retention, language_trends, label_usage) + daily_insights. 최근 90일만 계산 (ADR-023)
+gold: 기존 마트 4개 (trending, retention, activity_trends, label_usage) + daily_insights. 최근 90일만 계산 (ADR-023)
    │
    ▼
 Streamlit + Claude 인사이트 (기능 추가 없음, 데이터 소스 연결만 변경)
@@ -147,11 +147,13 @@ Streamlit + Claude 인사이트 (기능 추가 없음, 데이터 소스 연결�
 |---|---|---|
 | Q1 | trending_repos: 저장소별 일 집계 → 7일 이동합 → Top 100 (순위 = 고유 기여자, ADR-021) | 엔진 비교, E2 |
 | Q2 | contributor_retention: 첫 활동 날 코호트 → 0\~6일 뒤 잔존 (마트는 월 코호트, ADR-021) | 엔진 비교, E2 |
-| Q3 | language_trends: 일별 카테고리 집계 → 전날 비교 (마트는 7일 전 비교, ADR-021) | 엔진 비교, E2 |
+| Q3 | 활동 추세(이벤트 카테고리별): 일별 카테고리 집계 → 전날 비교 (마트는 7일 전 비교, ADR-021) | 엔진 비교, E2 |
 | Q4 | label_usage: PR 라벨별 "라벨이 붙은 PR 수" 일별 Top 20 (ADR-016) | 엔진 비교, **E5** (bronze vs silver) |
 | Q5 | 특정 하루 조회 | **E1** (파티션 프루닝) |
 | Q6 | 특정 저장소 하나 조회 | **E3** (정렬과 min/max 통계) |
 | Q7 | `SELECT *` vs 필요한 칸만 | **E4** (컬럼 저장) |
+
+Q3의 쿼리 ID는 `q3_language_trends` 그대로다. SQL 파일과 지난 결과가 이 이름으로 동결되어 있다 (마트 이름만 바꿈, ADR-034).
 
 ### 레이아웃 실험 (고정 엔진: DuckDB, E1·E4는 Athena에서도 측정)
 | ID | 비교 | 증명하는 것 |

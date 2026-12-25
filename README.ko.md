@@ -77,8 +77,9 @@ E3(정렬)와 L 규모(한 달)는 2차 범위로 남겨 두었고 재지 않았
 
 ### 쿼리와 데이터
 
-- 동결된 쿼리 7개 ([`bench/queries/v1/`](bench/queries/v1/)): 인기 저장소(Q1), 기여자 잔존(Q2), 언어 추세(Q3),
+- 동결된 쿼리 7개 ([`bench/queries/v1/`](bench/queries/v1/)): 인기 저장소(Q1), 기여자 잔존(Q2), 활동 추세(이벤트 카테고리별, Q3),
   PR 라벨 사용(Q4), 하루 조회(Q5), 저장소 하나 조회(Q6), 모든 칸 vs 두 칸(Q7a/Q7b).
+- Q3의 쿼리 ID는 `q3_language_trends` 그대로입니다. SQL 파일과 지난 결과가 이 이름으로 동결되어 있기 때문입니다 ([ADR-034](docs/adr/034-rename-activity-trends-mart.md)).
 - 고정 기간: 2026년 7월, UTC. S = 07-22, M = 07-20\~26.
 - us-east-1의 EC2 m7i.xlarge 한 대(4 vCPU, 16GB, gp3 125MB/s)에서 측정. 측정할 때만 만들고 끝나면 지웠습니다.
 
@@ -133,7 +134,7 @@ flowchart LR
 
 ### 주요 설계 결정
 
-결정마다 버린 대안과 함께 ADR로 남겼습니다 ([docs/adr/](docs/adr/README.md), 32개).
+결정마다 버린 대안과 함께 ADR로 남겼습니다 ([docs/adr/](docs/adr/README.md), 33개).
 
 | 결정 | 이유 | ADR |
 |---|---|---|

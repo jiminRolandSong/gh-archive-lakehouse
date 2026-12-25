@@ -270,8 +270,8 @@ GOLD_EXPORTS = {
     """,
     "activity_trends": """
         select date_day, event_category, event_count, wow_growth_rate
-        from gh_archive_gold.mart_language_trends
-        where date_day > (select max(date_day) from gh_archive_gold.mart_language_trends)
+        from gh_archive_gold.mart_activity_trends
+        where date_day > (select max(date_day) from gh_archive_gold.mart_activity_trends)
                          - interval '30' day
         order by date_day, event_count desc
     """,

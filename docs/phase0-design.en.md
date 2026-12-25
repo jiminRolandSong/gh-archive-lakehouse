@@ -63,7 +63,7 @@ bronze_events (Iceberg)         payload = JSON string as is
 silver_events (Iceberg, day partitions)      silver_pr_labels (Iceberg, 1 label = 1 row)
    │  dbt-athena
    ▼
-gold: 4 existing marts (trending, retention, language_trends, label_usage) + daily_insights. Only the last 90 days are computed (ADR-023)
+gold: 4 existing marts (trending, retention, activity_trends, label_usage) + daily_insights. Only the last 90 days are computed (ADR-023)
    │
    ▼
 Streamlit + Claude insights (no new features, only the data source connection changes)
@@ -149,11 +149,13 @@ Baseline: Snowflake native tables (measured once before removal)
 |---|---|---|
 | Q1 | trending_repos: daily per-repo totals → 7-day moving sum → Top 100 (rank = distinct contributors, ADR-021) | Engine comparison, E2 |
 | Q2 | contributor_retention: first-activity-day cohort → retention 0–6 days later (the mart uses monthly cohorts, ADR-021) | Engine comparison, E2 |
-| Q3 | language_trends: daily totals per category → change from the previous day (the mart compares with 7 days earlier, ADR-021) | Engine comparison, E2 |
+| Q3 | activity trends (by event category): daily totals per category → change from the previous day (the mart compares with 7 days earlier, ADR-021) | Engine comparison, E2 |
 | Q4 | label_usage: per PR label, "number of PRs with the label", daily Top 20 (ADR-016) | Engine comparison, **E5** (bronze vs silver) |
 | Q5 | One specific day | **E1** (partition pruning) |
 | Q6 | One specific repository | **E3** (sorting and min/max statistics) |
 | Q7 | `SELECT *` vs only the needed columns | **E4** (columnar storage) |
+
+The Q3 query ID stays `q3_language_trends`: the SQL files and past results are frozen under that name (only the mart was renamed, ADR-034).
 
 ### Layout experiments (fixed engine: DuckDB; E1 and E4 also on Athena)
 | ID | Comparison | What it shows |

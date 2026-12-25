@@ -12,7 +12,7 @@ Why each part looks the way it does is in the ADRs linked below.
 | Ingestion | EventBridge triggers a Lambda that downloads the previous hour's GH Archive file and uploads it to `s3://<raw>/year=/month=/day=/hour=/`. Upload only, no transformation | Every hour at :15 | [002](adr/002-ingestion-eventbridge.en.md) |
 | bronze | `bronze_events` (Iceberg). Common columns + `payload` kept as a JSON string, so silver can be rebuilt without downloading again | Daily | [004](adr/004-schema-bronze-silver.en.md) |
 | silver | `silver_events` (only the columns benchmark queries use, `event_id` as string) and `silver_pr_labels` (one row per label). Partitioned by `day(created_at)` | Daily | [006](adr/006-silver-schema-and-partition.en.md) |
-| gold | 4 marts (trending repos, contributor retention, language trends, label usage), recomputed for the latest 90 days | Daily | [023](adr/023-gold-window.en.md) |
+| gold | 4 marts (trending repos, contributor retention, activity trends (by event category), label usage), recomputed for the latest 90 days | Daily | [023](adr/023-gold-window.en.md) |
 | Exports | gold marts written as JSON to `s3://<lake>/exports/gold/` | Daily | [026](adr/026-streamlit-reads-exports.en.md) |
 | Insights | gold marts sent to the Claude API, summary written to `exports/insights/latest.json` | Daily | [025](adr/025-daily-insights.en.md) |
 | Dashboard | Streamlit reads only the export files | On view | [026](adr/026-streamlit-reads-exports.en.md) |

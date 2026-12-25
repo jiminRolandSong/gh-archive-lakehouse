@@ -77,8 +77,9 @@ E3 (sort order) and the L scale (one month) are planned for a second round and w
 
 ### Queries and data
 
-- 7 frozen queries ([`bench/queries/v1/`](bench/queries/v1/)): trending repos (Q1), contributor retention (Q2), language trends (Q3),
+- 7 frozen queries ([`bench/queries/v1/`](bench/queries/v1/)): trending repos (Q1), contributor retention (Q2), activity trends by event category (Q3),
   PR label usage (Q4), one day (Q5), one repo (Q6), all columns vs two columns (Q7a/Q7b).
+- The Q3 query ID stays `q3_language_trends` because the SQL files and past results are frozen under that name ([ADR-034](docs/adr/034-rename-activity-trends-mart.en.md)).
 - Fixed period: July 2026, UTC. S = 07-22, M = 07-20 to 07-26.
 - Measured on one EC2 m7i.xlarge (4 vCPU, 16 GB, gp3 125 MB/s) in us-east-1, created only for the session and destroyed afterwards.
 
@@ -135,7 +136,7 @@ Catalog: AWS Glue. Write engine: Athena. All AWS resources are in Terraform. Det
 
 ### Key design decisions
 
-Each decision has an ADR with the alternatives I rejected ([docs/adr/](docs/adr/README.md), 32 records).
+Each decision has an ADR with the alternatives I rejected ([docs/adr/](docs/adr/README.md), 33 records).
 
 | Decision | Why | ADR |
 |---|---|---|

@@ -12,6 +12,7 @@ bench/results/의 결과 파일만 읽어 bench/report/output/에 쓴다. 손으
     python bench/report/engine_report.py --since 20261210T000000Z   # 한 EC2 세션으로 좁히기 (Snowflake 기준값은 항상 포함)
     python bench/report/engine_report.py --until 20261210T060000Z   # 이 run_id 전까지만 (진단용 추가 회차 빼기)
     python bench/report/engine_report.py --rounds r1.txt r2.txt r3.txt   # 회차 목록으로 "가장 빠름" 방향 확정 판정 (ADR-032)
+    2차 (ADR-033)는 layout_report.py와 같이 --since, --rounds r2.txt r3.txt, --out bench/report/output/second_round를 준다.
 """
 
 import argparse
@@ -41,7 +42,7 @@ from engine_markdown import (
     pg_load_section,
     snowflake_section,
 )
-from layout_calc import invalid_marks, read_jsonl, unstable_marks
+from layout_calc import invalid_marks, read_jsonl, unstable_marks, verdicts_between
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RESULTS_DIR = REPO_ROOT / "bench" / "results"
@@ -80,6 +81,28 @@ def draw_scale(scale: str, mode: str, lines: list[dict], out: Path) -> None:
             ax.errorbar(
                 xs, medians, yerr=[low, high], fmt="none", ecolor=MUTED_COLOR, lw=0.8
             )
+        # 실행 제한을 넘은 칸은 시간이 없다. 제한까지 빈 막대를 그리고 "넘음"이라고 적는다 (ADR-033 결정 8)
+        for x, line in enumerate(picked):
+            over = line["over_limit"].get(name)
+            if over:
+                limit = over["limit_seconds"]
+                position = x - 0.4 + width * (index + 0.5)
+                ax.bar(
+                    [position],
+                    [limit],
+                    width - 0.02,
+                    fill=False,
+                    edgecolor=COLORS[name],
+                    hatch="//",
+                )
+                ax.text(
+                    position,
+                    limit,
+                    f">{limit // 60} min",
+                    ha="center",
+                    va="bottom",
+                    fontsize=7,
+                )
     ax.set_yscale("log")
     ax.set_xticks(
         range(len(picked)),
@@ -130,8 +153,12 @@ def main() -> None:
     runs = latest_engine_runs(
         engine_rows(read_jsonl(measurement_files), args.since, args.until)
     )
-    invalid = invalid_marks(read_jsonl(files("consistency_")))
-    unstable = unstable_marks(read_jsonl(files("repro_")))
+    invalid = invalid_marks(
+        verdicts_between(read_jsonl(files("consistency_")), args.since, args.until)
+    )
+    unstable = unstable_marks(
+        verdicts_between(read_jsonl(files("repro_")), args.since, args.until)
+    )
     lines = main_table(runs, invalid, unstable)
     if args.rounds:
         rounds = [read_round(path, REPO_ROOT) for path in args.rounds]
@@ -149,6 +176,7 @@ def main() -> None:
         "",
         "- 테이블 고정(silver_day), 엔진만 바꿈 (CLAUDE.md §5-9). 실행 이름·규모마다 가장 최근 실행, 대표값 = 중앙값.",
         "- 판정: 차이가 재현성 임계값(로컬 5% 또는 0.05초, Athena 15% 또는 0.5초) 안이면 **차이 없음** (ADR-030).",
+        "- **10분 초과** = 실행 제한을 넘어 멈춘 칸. 시간·비용이 없고 가장 빠름 비교에서 빠진다 (ADR-033 결정 8).",
         "- 표시: **무효** = 정합성 mismatch·unstable, **불안정** = 재현성 판정 실패. 표시된 칸으로는 결론을 내지 않는다.",
         '- 가장 빠름 칸의 **방향 확정** = 모든 회차에서 같은 실행이 가장 빨랐고 두 번째보다 1.3배 이상 빨랐다. 불안정 칸이 섞여 있어도 "가장 빠름"은 결론으로 쓴다 (ADR-032). 범위는 회차별 격차.',
         "",

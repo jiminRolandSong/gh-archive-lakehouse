@@ -81,7 +81,7 @@ bench/
   config/          Run settings (scale, repetitions, cold/warm, cost basis)
   fetch_tables.py  Downloads the per-scale frozen tables from S3 to data/bench/ (local copy for DuckDB and for loading PG)
   check_repro.py   Compares the medians of two rounds with the same settings (local 5% / Athena 15%, ADR-028), writes the verdict to repro_<time>.jsonl
-  ec2/             Benchmark EC2 procedure (phases 5 and 6 in one session): setup.sh (4 layouts × S, M copies, PG settings and M load), run_round.sh (one round), pg_default.sh (PG defaults Q1–Q3 + EXPLAIN), evidence.sh (M structure and profiles), s3_compare.sh (DuckDB local vs S3 once, ADR-011), README.md
+  ec2/             Benchmark EC2 procedure (phases 5 and 6 in one session, second-round scope): setup.sh (6 layouts × S, M + silver_day L copies, PG settings, M and L load), run_session.sh (3 rounds → reproducibility check → evidence in a row, uploading to S3 after each step), run_round.sh (one round + environment record env_*), evidence.sh (structure, profiles, PG EXPLAIN), README.md. First round only: pg_default.sh (PG defaults), s3_compare.sh (DuckDB local vs S3)
   check_consistency.py  Compares result hashes across engines for the same scale and query in the result files, writes the verdict to consistency_<time>.jsonl (exit code 1 on mismatch)
   make_layout_tables.py  Builds the phase 5 variant tables in the order of bench/layouts/<layout>/<scale>.sql and records the results in data/layout_records/ (--allow-cloud, run by a person)
   insert_hourly.py Fills the E2 variant table silver_hourly one hour at a time with INSERT (ADR-031, --allow-cloud, run by a person)
@@ -89,7 +89,7 @@ bench/
   inspect_files.py Records files, row groups (created_at and repo_id ranges) and per-column sizes of a local copy → files_*.jsonl (no queries, no time columns, ADR-031 decision 3). SQL in inspect/
   pg_load.py       Loads a local copy into the PostgreSQL schema <layout>_<scale>_<heap|index> and records load and index times and sizes
   results/         Measurement result JSONL (append-only, never edit or delete)
-  report/          Results → tables/charts. direction.py = confirms the direction of unstable cells (ADR-032). layout_report.py (phase 5, calculations in layout_calc.py) → report/output/phase5_layout.md, phase5_<experiment>.png,
+  report/          Results → tables/charts. direction.py = confirms the direction of unstable cells (ADR-032). layout_report.py (phase 5, calculations in layout_calc.py, experiment definitions in layout_experiments.py) → report/output/phase5_layout.md, phase5_<experiment>.png,
                    engine_report.py (phase 6, calculations in engine_calc.py, table fragments in engine_markdown.py) → report/output/phase6_engines.md, phase6_<scale>.png (warm), phase6_<scale>_cold.png. Break-even assumptions in config/breakeven.toml
   CACHES.md        Per-engine caches and how to make a cold state (only what was actually verified)
 infra/terraform/   AWS resources (including the benchmark EC2 module)
@@ -178,7 +178,7 @@ python bench/write_pyiceberg_tables.py --layouts silver_day_rg24 silver_day_sort
 python bench/inspect_files.py --layout silver_hourly --scale s --write   # record file and row group structure (fetch the copy first)
 python bench/engines/duckdb_profile.py --layout silver_nopart --scale s --write   # files and rows a query actually read (one-time profile)
 python bench/engines/duckdb_engine.py --layout silver_day --scale xs --data-location s3 --allow-cloud   # read directly from S3 (ADR-011 local vs S3, results duckdb_s3_*)
-make report   # = layout_report.py + engine_report.py [--since <run_id>] [--until <run_id>] [--rounds r1.txt r2.txt ...]. Rebuilds the phase 5 and 6 tables and charts from the result files (--until = exclude from that run_id on, --rounds = direction confirmation, ADR-032)
+make report   # = layout_report.py + engine_report.py [--since <run_id>] [--until <run_id>] [--rounds r1.txt r2.txt ...]. Rebuilds the phase 5 and 6 tables and charts from the result files (--until = exclude from that run_id on, --rounds = direction confirmation, ADR-032). Verdict files are limited to the same range. Second round: --since <first run_id> --rounds r2.txt r3.txt --out bench/report/output/second_round
 make lint test
 pip install -r requirements-dev.txt && ruff check . && ruff format --check . && pytest   # same as the CI python job (6 v1 files are excluded in pyproject.toml)
 python ingestion/check_hour_sizes.py 2026-07   # check hourly file sizes and gaps for a month (no download)

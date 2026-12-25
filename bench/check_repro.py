@@ -5,11 +5,12 @@
 - 통과: |중앙값1 − 중앙값2| ÷ 두 중앙값의 평균 ≤ 허용 편차, 또는 두 중앙값의 차이 ≤ 짧은 쿼리 예외
   - DuckDB·PostgreSQL(EC2 로컬): 5%, 0.05초 / Athena: 15%, 0.5초
 - 시간과 별개로 행 수·결과 해시·스캔 바이트(있으면)는 두 회차가 똑같아야 한다.
+- 실행 제한(10분)을 넘은 칸은 시간이 없다 (ADR-033 결정 8). 두 회차 모두 넘었으면 통과, 한 회차만 넘었으면 실패.
 - 실패한 칸은 다시 돌려서 덮지 않는다. 판정을 repro_<시각>.jsonl로 남기고 원인을 조사한다.
 - 실패가 하나라도 있으면 종료 코드 1.
 
 사용법:
-    python bench/check_repro.py data/rounds/r1.txt data/rounds/r2.txt --write bench/results
+    python bench/check_repro.py data/rounds/r2.txt data/rounds/r3.txt --write bench/results   # 2차: r1은 예열 (ADR-033)
 """
 
 import argparse
@@ -40,6 +41,10 @@ def summarize_round(rows: list[dict]) -> dict:
         ].append(row)
     summary = {}
     for key, picked in groups.items():
+        # 앞선 반복이 끝났더라도 한 번이라도 제한을 넘으면 그 칸은 "10분 초과"다 (ADR-033 결정 8)
+        if any(r.get("timed_out") for r in picked):
+            summary[key] = {"engine": picked[0]["engine"], "over_limit": True}
+            continue
         summary[key] = {
             "engine": picked[0]["engine"],
             "median": statistics.median(r["client_seconds"] for r in picked),
@@ -53,6 +58,10 @@ def summarize_round(rows: list[dict]) -> dict:
 
 def compare(first: dict, second: dict) -> dict:
     """두 회차의 같은 칸 하나를 비교한다."""
+    over_limit = [bool(first.get("over_limit")), bool(second.get("over_limit"))]
+    if any(over_limit):
+        problems = [] if all(over_limit) else ["한 회차만 실행 제한 초과"]
+        return {"over_limit": over_limit, "passed": not problems, "problems": problems}
     tolerance, floor = THRESHOLDS[first["engine"]]
     m1, m2 = first["median"], second["median"]
     diff = abs(m1 - m2)
@@ -81,12 +90,12 @@ def compare(first: dict, second: dict) -> dict:
 
 
 def read_round(list_file: Path) -> list[dict]:
-    """회차 목록 파일(결과 파일 경로 한 줄씩) → 측정 결과 행. 적재 기록·판정 파일은 건너뛴다."""
+    """회차 목록 파일(결과 파일 경로 한 줄씩) → 측정 결과 행과 제한 초과 행. 적재 기록·판정 파일은 건너뛴다."""
     rows = []
     for name in list_file.read_text(encoding="utf-8").split():
         for line in (REPO_ROOT / name).read_text(encoding="utf-8").splitlines():
             row = json.loads(line)
-            if is_measurement_row(row):
+            if is_measurement_row(row) or row.get("timed_out"):
                 rows.append(row)
     return rows
 
@@ -117,6 +126,8 @@ def main() -> None:
         detail = (
             f"{result['median_1']:.3f}s / {result['median_2']:.3f}s ({result['relative_diff']:.1%})"
             if "median_1" in result
+            else "실행 제한 초과"
+            if any(result.get("over_limit", []))
             else ""
         )
         print(

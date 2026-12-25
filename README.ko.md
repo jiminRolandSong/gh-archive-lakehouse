@@ -173,7 +173,7 @@ make bench ENGINE=athena LAYOUT=silver_day SCALE=s ARGS=--allow-cloud   # 비용
 make report ARGS="--until 20261206T061858Z --rounds bench/results/ec2_session_20261206/r1.txt bench/results/ec2_session_20261206/r2.txt bench/results/ec2_session_20261206/r3.txt"
 ```
 
-EC2 정식 측정 절차(준비, 두 회차, 근거 수집)는 [bench/ec2/README.md](bench/ec2/README.md)에 있습니다. 약 5시간, 약 $2가 들었습니다. 깨끗한 EC2에서 다시 돌린 재현(준비 + 1회차)도 같은 답과 결론이 나왔습니다: [docs/phase7-reproduction.md](docs/phase7-reproduction.md).
+EC2 정식 측정 절차(준비, 두 회차, 근거 수집)는 [1차 측정 당시의 bench/ec2/README.md](https://github.com/jiminRolandSong/gh-archive-lakehouse/blob/ffd386d/bench/ec2/README.md)에 있습니다. 약 5시간, 약 $2가 들었습니다. 깨끗한 EC2에서 다시 돌린 재현(준비 + 1회차)도 같은 답과 결론이 나왔습니다: [docs/phase7-reproduction.md](docs/phase7-reproduction.md).
 
 **월 운영 비용은 약 $10입니다** (Cost Explorer, 2026-12-07\~10 하루 평균 $0.32). NAT 인스턴스(t4g.nano)와 그 공인 IPv4 주소가 약 70%(하루 $0.10 + $0.12)이고, 그다음이 S3 $0.06, NAT 디스크 8GB $0.02, Athena $0.01, MWAA Serverless $0.006입니다. Lambda와 CloudWatch는 청구서에 나오지 않았습니다. 벤치마크 측정은 그 위에 한 번씩 드는 비용입니다: 정식 세션 약 $2, 재현 약 $0.3.
 

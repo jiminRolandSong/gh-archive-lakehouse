@@ -16,6 +16,7 @@ from engine_calc import (
     pair_table,
     pg_load_summary,
 )
+from engine_markdown import line_cell_text
 
 
 def row(engine, query, mode, seconds, run_id="r1", scale="M", **extra):
@@ -219,3 +220,16 @@ def test_breakeven_uses_warm_athena_cost_and_engine_capacity():
     assert duck["reachable"] and duck["marks"] == ["불안정"]
     assert pg["capacity_per_hour"] == pytest.approx(100)  # 3600 / 36 < 210
     assert not pg["reachable"]
+
+
+def test_over_limit_cell_is_shown_but_not_compared():
+    over = row("postgres", "q1", "cold", 0, scale="L", pg_layout="index")
+    del over["client_seconds"]
+    over.update(timed_out=True, query_limit_seconds=600)
+    finished = row("postgres", "q1", "cold", 500.0, scale="L", pg_layout="index")
+    duckdb = row("duckdb", "q1", "cold", 12.0, scale="L")
+    runs = latest_engine_runs(engine_rows([finished, over, duckdb], since=None))
+    [line] = main_table(runs, set(), {("postgres/silver_day/index", "L", "q1", "cold")})
+    assert set(line["cells"]) == {"duckdb/silver_day"}
+    assert line_cell_text(line, "postgres/silver_day/index") == "10분 초과 **불안정**"
+    assert line_cell_text(line, "postgres/silver_day/heap") == "-"

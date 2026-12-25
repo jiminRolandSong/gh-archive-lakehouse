@@ -11,6 +11,8 @@ bench/results/의 결과 파일만 읽어 bench/report/output/에 쓴다. 손으
     python bench/report/layout_report.py --since 20261210T000000Z  # 이 run_id 이후만 (한 EC2 세션으로 좁히기)
     python bench/report/layout_report.py --until 20261210T060000Z  # 이 run_id 전까지만 (진단용 추가 회차 빼기)
     python bench/report/layout_report.py --rounds r1.txt r2.txt r3.txt  # 회차 목록으로 방향 확정 판정 (ADR-032)
+    # 2차 (ADR-033): 1회차는 예열이라 --rounds에 넣지 않고, 1차 결과를 덮지 않게 다른 폴더에 쓴다
+    python bench/report/layout_report.py --since <2차 첫 run_id> --rounds r2.txt r3.txt --out bench/report/output/second_round
 """
 
 import argparse
@@ -20,7 +22,6 @@ from pathlib import Path
 
 from direction import add_layout_marks, layout_directions, read_round
 from layout_calc import (
-    EXPERIMENTS,
     experiment_rows,
     file_structure_summary,
     invalid_marks,
@@ -29,7 +30,9 @@ from layout_calc import (
     profile_summary,
     read_jsonl,
     unstable_marks,
+    verdicts_between,
 )
+from layout_experiments import EXPERIMENTS
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RESULTS_DIR = REPO_ROOT / "bench" / "results"
@@ -248,8 +251,12 @@ def main() -> None:
     runs = latest_runs(rows)
     lines = experiment_rows(
         runs,
-        invalid_marks(read_jsonl(files("consistency_"))),
-        unstable_marks(read_jsonl(files("repro_"))),
+        invalid_marks(
+            verdicts_between(read_jsonl(files("consistency_")), args.since, args.until)
+        ),
+        unstable_marks(
+            verdicts_between(read_jsonl(files("repro_")), args.since, args.until)
+        ),
     )
     if args.rounds:
         rounds = [read_round(path, REPO_ROOT) for path in args.rounds]

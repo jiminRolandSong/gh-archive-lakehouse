@@ -18,7 +18,9 @@ from layout_calc import (
     profile_summary,
     run_label,
     unstable_marks,
+    verdicts_between,
 )
+from layout_experiments import EXPERIMENTS
 
 
 def row(engine, layout, query, mode, seconds, run_id="r2", scale="M", **extra):
@@ -195,3 +197,21 @@ def test_layout_experiments_ignore_s3_direct_reads():
     picked = measurement_rows([local, s3], since=None)
     assert [r["client_seconds"] for r in picked] == [1.0]
     assert run_label(s3) == check_consistency.run_label(s3) == "duckdb/silver_day/s3"
+
+
+def test_verdicts_between_keeps_sessions_apart():
+    first = {"checked_at": "2026-12-06T05:04:18.123456+00:00"}
+    second = {"checked_at": "2026-12-28T09:00:00+00:00"}
+    split = "20261220T000000Z"
+    assert verdicts_between([first, second], None, split) == [first]
+    assert verdicts_between([first, second], split, None) == [second]
+
+
+def test_second_round_pairs_change_one_thing_at_a_time():
+    layouts = {
+        e["id"]: {(base[0], variant[0]) for base, variant in e["pairs"]}
+        for e in EXPERIMENTS
+    }
+    assert layouts["E2a"] == {("silver_day", "silver_day_rg24")}
+    assert layouts["E2b"] == {("silver_day_rg24", "silver_hourly")}
+    assert layouts["E3"] == {("silver_day_rg24", "silver_day_sorted")}

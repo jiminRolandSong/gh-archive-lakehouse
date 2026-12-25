@@ -72,9 +72,12 @@ The second round (E3 sorting, L scale, PG on all queries) starts with these thre
 - At the start and end of each round, record instance ID, CPU model, and `sar` CPU and disk.
 - Only records that don't affect measured time are added. Even if the cause isn't found, Decision 2's handling stays.
 
-## Not decided yet (in the preparation PR, before pre-registration)
-- **The baseline table for E3.** Under ADR-013 the sorted table is written by PyIceberg while the baseline, `silver_day`, was written by Athena. Comparing them directly mixes writer and row group differences into the sorting effect.
-  Proposal: use `silver_day_rg24`, built with the same writer and the same row group settings, as the unsorted baseline. No new table is needed; Q6 is also measured on `silver_day_rg24`.
+## Decision 7: E3 is compared against `silver_day_rg24` (added in the preparation PR, 2026-12-25)
+- Under ADR-013 the sorted table is written by PyIceberg while the baseline, `silver_day`, was written by Athena. Comparing them directly mixes writer and row group differences into the sorting effect.
+- So the sorted table `silver_day_sorted` (sorted by `repo_id` within each day) and `silver_day_rg24` are built with the same script and the same settings, and compared on Q6. Only the row order differs.
+- Each partition (day) has 1 file, so Q6 skips **row groups inside a file**, not files. The evidence is the per-row-group `repo_id` range recorded by `inspect_files.py`.
+- Local trial (generated data, 3.93M rows per day, PyIceberg 0.12.0): each day came out as 1 file with 24 row groups, `silver_day_rg24` kept the source row order,
+  and the sorted table had consecutive `repo_id` ranges across row groups. This is checked on the real data after the tables are built.
 
 ## Results (filled in after measuring)
 - The pre-registration file of the first second-round session, the check results, and cells that came out differently than expected

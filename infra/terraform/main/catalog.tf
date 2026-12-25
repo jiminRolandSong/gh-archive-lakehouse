@@ -31,7 +31,8 @@ resource "aws_glue_catalog_database" "layer" {
 locals {
   # silver_day = 규모별 고정 테이블 (ADR-029). 나머지는 5단계 레이아웃 실험 변형 테이블 (ADR-031):
   # silver_nopart = E1 파티션 없음, silver_hourly = E2 1시간씩 INSERT, bronze_day = E5 bronze 사본
-  bench_layouts = ["silver_day", "silver_nopart", "silver_hourly", "bronze_day"]
+  # 2차 (ADR-033): silver_day_rg24 = E2 행 그룹 통제, silver_day_sorted = E3 repo_id 정렬 (PyIceberg로 쓴다)
+  bench_layouts = ["silver_day", "silver_nopart", "silver_hourly", "bronze_day", "silver_day_rg24", "silver_day_sorted"]
   bench_scales  = ["xs", "s", "m"]
   bench_databases = {
     for pair in setproduct(local.bench_layouts, local.bench_scales) :

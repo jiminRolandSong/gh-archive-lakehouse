@@ -1,7 +1,7 @@
 """벤치마크 테이블 로컬 사본의 파일·행 그룹 구조를 기록한다 (5단계, ADR-031 결정 3).
 
 E1(파티션)·E2(작은 파일)의 원인을 설명하려면 "어떤 파일이 몇 개, 행 그룹이 몇 개, 행 그룹마다
-created_at 범위가 어떤가"와 "칸마다 몇 바이트인가"가 필요하다. 이 스크립트는 그것을 Parquet 메타데이터에서 읽는다.
+created_at·repo_id 범위가 어떤가"와 "칸마다 몇 바이트인가"가 필요하다. 이 스크립트는 그것을 Parquet 메타데이터에서 읽는다.
 - 쿼리를 실행하지 않는다. 측정 시간과 상관없는 저장 구조 사실이라 어디서 만들어도 값이 같다
   (그래서 노트북에서 만든 기록도 --write로 bench/results/에 남길 수 있다. 시간 칸이 없다).
 - DuckDB 기본 기능(parquet_metadata, parquet_file_metadata)만 쓴다. iceberg 확장이 필요 없다.
@@ -153,7 +153,8 @@ def print_table(name: str, table: dict) -> None:
             print(
                 f"  {f['partition'] or '(파티션 없음)':28} rg{rg['row_group_id']:<3} "
                 f"{rg['row_count']:>10,}행 {rg['compressed_bytes']:>13,}B  "
-                f"created_at {rg['created_at_min']} ~ {rg['created_at_max']}"
+                f"created_at {rg['created_at_min']} ~ {rg['created_at_max']}  "
+                f"repo_id {rg['repo_id_min']} ~ {rg['repo_id_max']}"
             )
     print("  칸별 압축 바이트:")
     for c in table["columns"]:

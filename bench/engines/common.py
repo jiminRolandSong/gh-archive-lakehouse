@@ -54,6 +54,23 @@ LAYOUTS = {
             "q3_language_trends",
         ],
     },
+    # E2 행 그룹 통제: 하루 파일 1개, 행 그룹 약 24개. Q6은 E3의 정렬 없는 쪽 기준 (ADR-033)
+    "silver_day_rg24": {
+        "tables": ["silver_events"],
+        "query_set": "v1",
+        "queries": [
+            "q1_trending_repos",
+            "q2_contributor_retention",
+            "q3_language_trends",
+            "q6_one_repo",
+        ],
+    },
+    # E3 repo_id 정렬: Q6 저장소 하나 (ADR-013·033)
+    "silver_day_sorted": {
+        "tables": ["silver_events"],
+        "query_set": "v1",
+        "queries": ["q6_one_repo"],
+    },
     # E5 bronze JSON: Q4 라벨 (ADR-031). DuckDB 로컬 사본으로만 잰다 (CLAUDE.md §6)
     "bronze_day": {
         "tables": ["bronze_events"],

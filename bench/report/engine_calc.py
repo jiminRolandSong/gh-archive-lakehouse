@@ -39,10 +39,11 @@ def engine_run_name(row: dict) -> str:
 def engine_rows(
     rows: list[dict], since: str | None, until: str | None = None
 ) -> list[dict]:
-    """시간 측정 행만: 정식 측정(EC2) + Snowflake 기준값(보관 결과, official 칸 없음). 레이아웃은 silver_day만."""
+    """시간 측정 행과 실행 제한 초과 행만: 정식 측정(EC2) + Snowflake 기준값(보관 결과, official 칸 없음). 레이아웃은 silver_day만."""
     picked = []
     for row in rows:
-        if "client_seconds" not in row or "mode" not in row:
+        has_time = "client_seconds" in row or row.get("timed_out")
+        if not has_time or "mode" not in row:
             continue
         is_snowflake = row.get("engine") == "snowflake_native"
         if not is_snowflake and not row.get("official"):
@@ -87,6 +88,21 @@ def marks_for(
     return marks
 
 
+def over_limit_cells(
+    runs: dict, scale: str, query: str, mode: str, unstable: set
+) -> dict:
+    """실행 제한을 넘은 실행 이름 → 제한(초)과 표시. 시간이 없어 cells에는 들어가지 않는다 (ADR-033 결정 8)."""
+    found = {}
+    for name in MAIN_RUNS:
+        for row in runs.get((name, scale), []):
+            if (row["query"], row["mode"]) == (query, mode) and row.get("timed_out"):
+                found[name] = {
+                    "limit_seconds": row["query_limit_seconds"],
+                    "marks": marks_for(name, scale, query, mode, set(), unstable),
+                }
+    return found
+
+
 def main_table(runs: dict, invalid: set, unstable: set) -> list[dict]:
     """주 엔진 비교: 규모 × 쿼리 × 모드마다 MAIN_RUNS의 칸."""
     lines = []
@@ -115,6 +131,9 @@ def main_table(runs: dict, invalid: set, unstable: set) -> list[dict]:
                             "query": query,
                             "mode": mode,
                             "cells": cells,
+                            "over_limit": over_limit_cells(
+                                runs, scale, query, mode, unstable
+                            ),
                             "fastest": fastest,
                         }
                     )

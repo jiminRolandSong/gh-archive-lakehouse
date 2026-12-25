@@ -1,58 +1,25 @@
 """5단계 레이아웃 실험 리포트의 계산 (layout_report.py가 쓴다, CLAUDE.md §5-8·9, ADR-030·031).
 
 결과 파일(bench/results/*.jsonl)의 정식 측정 행에서 실험별 "기준 vs 변형" 칸을 만들고 판정한다.
-- 실험 정의(EXPERIMENTS)는 데이터 표다: 기준 (레이아웃, 쿼리)와 변형 (레이아웃, 쿼리)의 쌍.
+- 실험 정의(EXPERIMENTS)는 layout_experiments.py의 데이터 표다: 기준 (레이아웃, 쿼리)와 변형 (레이아웃, 쿼리)의 쌍.
   E1·E2·E5는 같은 쿼리·다른 레이아웃, E4는 같은 레이아웃·다른 쿼리(Q7a 모든 칸 vs Q7b 두 칸).
 - 같은 (엔진, 레이아웃, 규모)의 실행이 여러 개면 가장 최근 실행을 쓴다 (--since·--until로 회차를 좁힌다).
 - 판정: 두 중앙값의 차이가 그 엔진의 재현성 임계값 안이면 "차이 없음" (ADR-030 결정 2, check_repro와 같은 식).
 - 표시: 정합성 판정(consistency_*)이 mismatch·unstable이면 "무효", 재현성 판정(repro_*)이 실패면 "불안정".
+  판정 기록도 --since·--until로 좁힌다. 1차와 2차 세션의 판정이 섞이지 않는다 (ADR-033).
 파일을 읽는 일 말고는 모두 순수 함수라 결과 파일 없이 테스트한다.
 """
 
 import json
 import statistics
+from datetime import datetime
 from pathlib import Path
+
+from layout_experiments import EXPERIMENTS
 
 # ADR-028 결정 2: 엔진 → (허용 편차, 짧은 쿼리 예외 초). bench/check_repro.py의 THRESHOLDS와 같다 (테스트가 확인).
 THRESHOLDS = {"duckdb": (0.05, 0.05), "postgres": (0.05, 0.05), "athena": (0.15, 0.5)}
 MODES = ["cold", "warm"]
-
-# 5단계 1차 실험 (ADR-013·031). 기준은 모두 silver_day.
-EXPERIMENTS = [
-    {
-        "id": "E1",
-        "title": "파티션 있음 vs 없음 (Q5 특정 하루)",
-        "engines": ["duckdb", "athena"],
-        "pairs": [(("silver_day", "q5_one_day"), ("silver_nopart", "q5_one_day"))],
-    },
-    {
-        "id": "E2",
-        "title": "파티션당 파일 1개 vs 1시간마다 쓴 작은 파일 (Q1~Q3)",
-        "engines": ["duckdb"],
-        "pairs": [
-            (("silver_day", q), ("silver_hourly", q))
-            for q in [
-                "q1_trending_repos",
-                "q2_contributor_retention",
-                "q3_language_trends",
-            ]
-        ],
-    },
-    {
-        "id": "E4",
-        "title": "모든 칸 vs 두 칸 (Q7a vs Q7b, 같은 테이블)",
-        "engines": ["duckdb", "athena"],
-        "pairs": [
-            (("silver_day", "q7a_all_columns"), ("silver_day", "q7b_two_columns"))
-        ],
-    },
-    {
-        "id": "E5",
-        "title": "silver 타입 칸 vs bronze JSON 파싱 (Q4 라벨)",
-        "engines": ["duckdb"],
-        "pairs": [(("silver_day", "q4_label_usage"), ("bronze_day", "q4_label_usage"))],
-    },
-]
 
 
 # ---------- 결과 행 ----------
@@ -110,9 +77,9 @@ def latest_runs(rows: list[dict]) -> dict:
 
 
 def cell(run_rows: list[dict], query: str, mode: str) -> dict | None:
-    """한 실행·쿼리·모드의 대표값. 행이 없으면 None."""
+    """한 실행·쿼리·모드의 대표값. 행이 없거나 실행 제한을 넘은 칸이면 None."""
     picked = [r for r in run_rows if r["query"] == query and r["mode"] == mode]
-    if not picked:
+    if not picked or any(r.get("timed_out") for r in picked):
         return None
     seconds = [r["client_seconds"] for r in picked]
     result = {
@@ -156,6 +123,23 @@ def latest_by(records: list[dict], key_fields: tuple, time_field: str) -> dict:
         if key not in latest or record[time_field] > latest[key][time_field]:
             latest[key] = record
     return latest
+
+
+def verdicts_between(
+    records: list[dict], since: str | None, until: str | None
+) -> list[dict]:
+    """since·until(run_id 형식) 사이에 내린 판정만. 다른 세션의 판정으로 표시하지 않게 한다 (ADR-033)."""
+    picked = []
+    for record in records:
+        checked = datetime.fromisoformat(record["checked_at"]).strftime(
+            "%Y%m%dT%H%M%SZ"
+        )
+        if since and checked < since:
+            continue
+        if until and checked >= until:
+            continue
+        picked.append(record)
+    return picked
 
 
 def invalid_marks(consistency: list[dict]) -> set:

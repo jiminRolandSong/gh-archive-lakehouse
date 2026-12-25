@@ -81,7 +81,7 @@ bench/
   config/          실행 설정 (규모, 반복, 콜드/웜, 비용 환산 기준)
   fetch_tables.py  규모별 고정 테이블을 S3에서 data/bench/로 받는다 (DuckDB 로컬 사본·PG 적재용)
   check_repro.py   같은 설정 두 회차의 중앙값 비교 (로컬 5% / Athena 15%, ADR-028), 판정을 repro_<시각>.jsonl로 기록
-  ec2/             측정용 EC2 절차 (5·6단계 한 세션): setup.sh(레이아웃 4개 × S·M 사본, PG 설정·M 적재), run_round.sh(회차 측정), pg_default.sh(PG 기본값 Q1~Q3 + EXPLAIN), evidence.sh(M 구조·프로파일), s3_compare.sh(DuckDB 로컬 vs S3 1회, ADR-011), README.md
+  ec2/             측정용 EC2 절차 (5·6단계 한 세션, 2차 범위): setup.sh(레이아웃 6개 × S·M + silver_day L 사본, PG 설정·M·L 적재), run_session.sh(3회차 → 재현성 판정 → 근거 기록을 이어서, 단계마다 S3에 올림), run_round.sh(한 회차 + 환경 기록 env_*), evidence.sh(구조·프로파일·PG EXPLAIN), README.md. 1차에만 쓴 것: pg_default.sh(PG 기본값), s3_compare.sh(DuckDB 로컬 vs S3)
   check_consistency.py  결과 파일에서 같은 규모·쿼리의 엔진 간 결과 해시 비교, 판정을 consistency_<시각>.jsonl로 기록 (불일치면 종료 코드 1)
   make_layout_tables.py  5단계 변형 테이블을 bench/layouts/<레이아웃>/<규모>.sql 순서대로 한 번에 만들고 결과를 data/layout_records/에 (--allow-cloud, 사람이 실행)
   insert_hourly.py E2 변형 테이블 silver_hourly를 1시간 구간씩 INSERT로 채운다 (ADR-031, --allow-cloud, 사람이 실행)
@@ -89,7 +89,7 @@ bench/
   inspect_files.py 로컬 사본의 파일·행 그룹(created_at·repo_id 범위)·칸별 크기 기록 → files_*.jsonl (쿼리 실행 없음, 시간 칸 없음, ADR-031 결정 3). SQL은 inspect/
   pg_load.py       로컬 사본을 PostgreSQL 스키마 <레이아웃>_<규모>_<heap|index>에 적재, 적재·인덱스 시간과 크기 기록
   results/         측정 결과 JSONL (추가만, 수정·삭제 금지)
-  report/          결과 → 표/그래프. direction.py = 불안정 칸 방향 확정(ADR-032). layout_report.py(5단계, 계산은 layout_calc.py) → report/output/phase5_layout.md·phase5_<실험>.png,
+  report/          결과 → 표/그래프. direction.py = 불안정 칸 방향 확정(ADR-032). layout_report.py(5단계, 계산은 layout_calc.py, 실험 정의는 layout_experiments.py) → report/output/phase5_layout.md·phase5_<실험>.png,
                    engine_report.py(6단계, 계산은 engine_calc.py, 표 조각은 engine_markdown.py) → report/output/phase6_engines.md·phase6_<규모>.png(웜)·phase6_<규모>_cold.png. 손익분기 가정은 config/breakeven.toml
   CACHES.md        엔진별 캐시와 콜드 상태 만드는 방법 (실제 확인한 내용만)
 infra/terraform/   AWS 리소스 (측정용 EC2 모듈 포함)
@@ -178,7 +178,7 @@ python bench/write_pyiceberg_tables.py --layouts silver_day_rg24 silver_day_sort
 python bench/inspect_files.py --layout silver_hourly --scale s --write   # 파일·행 그룹 구조 기록 (사본을 먼저 fetch)
 python bench/engines/duckdb_profile.py --layout silver_nopart --scale s --write   # 쿼리가 실제로 읽은 파일·행 (프로파일 1회)
 python bench/engines/duckdb_engine.py --layout silver_day --scale xs --data-location s3 --allow-cloud   # S3 직접 읽기 (ADR-011 로컬 vs S3, 결과 duckdb_s3_*)
-make report   # = layout_report.py + engine_report.py [--since <run_id>] [--until <run_id>] [--rounds r1.txt r2.txt ...]. 결과 파일에서 5·6단계 표·그래프를 다시 만든다 (--until = 그 run_id부터 빼기, --rounds = 방향 확정 판정 ADR-032)
+make report   # = layout_report.py + engine_report.py [--since <run_id>] [--until <run_id>] [--rounds r1.txt r2.txt ...]. 결과 파일에서 5·6단계 표·그래프를 다시 만든다 (--until = 그 run_id부터 빼기, --rounds = 방향 확정 판정 ADR-032). 판정 파일도 같은 구간만 읽는다. 2차는 --since <첫 run_id> --rounds r2.txt r3.txt --out bench/report/output/second_round
 make lint test
 pip install -r requirements-dev.txt && ruff check . && ruff format --check . && pytest   # CI의 python 작업과 같음 (v1 파일 6개는 pyproject.toml에서 제외)
 python ingestion/check_hour_sizes.py 2026-07   # 한 달치 시간별 파일 크기·누락 확인 (다운로드 없음)

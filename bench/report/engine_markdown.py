@@ -20,6 +20,17 @@ def cell_text(c: dict | None) -> str:
     return text
 
 
+def line_cell_text(line: dict, name: str) -> str:
+    """엔진 비교 한 칸. 실행 제한을 넘은 칸은 시간 대신 "10분 초과" (ADR-033 결정 8)."""
+    over = line["over_limit"].get(name)
+    if over is None:
+        return cell_text(line["cells"].get(name))
+    text = f"{over['limit_seconds'] // 60}분 초과"
+    if over["marks"]:
+        text += f" **{', '.join(over['marks'])}**"
+    return text
+
+
 def main_section(lines: list[dict]) -> list[str]:
     out = [
         "## 엔진 비교 (silver_day, 초 중앙값 (최소~최대) · 쿼리당 비용 · Athena 스캔)",
@@ -44,7 +55,7 @@ def main_section(lines: list[dict]) -> list[str]:
             )
             out.append("|---" * (len(MAIN_RUNS) + 2) + "|")
             for line in picked:
-                cells = " | ".join(cell_text(line["cells"].get(n)) for n in MAIN_RUNS)
+                cells = " | ".join(line_cell_text(line, n) for n in MAIN_RUNS)
                 fastest = f"`{line['fastest']}`"
                 if line.get("fastest_note"):
                     fastest += f" · {line['fastest_note']}"

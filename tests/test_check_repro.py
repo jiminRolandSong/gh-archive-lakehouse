@@ -60,3 +60,26 @@ def test_summarize_round_uses_median_per_cell():
     ]
     summary = summarize_round(rows)
     assert summary[("duckdb/silver_day", "M", "q1", "warm")]["median"] == 2.0
+
+
+def timed_row(**extra):
+    return {
+        "engine": "postgres",
+        "layout_id": "silver_day",
+        "pg_layout": "index",
+        "scale": "L",
+        "query": "q1",
+        "mode": "cold",
+        **extra,
+    }
+
+
+def test_over_limit_must_happen_in_both_rounds():
+    finished = timed_row(client_seconds=500.0, result_rows=5, result_hash="h")
+    # 앞선 반복이 끝났어도 한 번 넘으면 그 칸은 "10분 초과"다 (ADR-033 결정 8)
+    over = summarize_round([finished, timed_row(timed_out=True)])
+    within = summarize_round([finished])
+    key = ("postgres/silver_day/index", "L", "q1", "cold")
+    assert compare(over[key], over[key])["passed"]
+    assert not compare(over[key], within[key])["passed"]
+    assert not compare(within[key], over[key])["passed"]

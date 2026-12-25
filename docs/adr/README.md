@@ -39,4 +39,5 @@ The Korean files are the source; the `.en.md` files are English translations.
 | ADR-030 | Handling reproducibility results, PostgreSQL settings supplement, 5 cold runs (phase 4 wrap-up) | [English](030-reproducibility-and-pg-settings-revisited.en.md) | [한국어](030-reproducibility-and-pg-settings-revisited.md) |
 | ADR-031 | Phase 5 layout experiment variant tables, E5 query location, DuckDB scan evidence | [English](031-phase5-layout-experiments.en.md) | [한국어](031-phase5-layout-experiments.md) |
 | ADR-032 | A "direction confirmed" rule for unstable cells; reproducibility thresholds unchanged | [English](032-direction-only-conclusions.en.md) | [한국어](032-direction-only-conclusions.md) |
+| ADR-033 | Second-round measurements start with judgment rules fixed in advance (pre-registration) | [English](033-second-round-preregistration.en.md) | [한국어](033-second-round-preregistration.md) |
 | ADR-034 | Rename the gold mart `mart_language_trends` to `mart_activity_trends` (the Q3 query ID stays) | [English](034-rename-activity-trends-mart.en.md) | [한국어](034-rename-activity-trends-mart.md) |

@@ -26,7 +26,7 @@ resource "aws_glue_catalog_database" "layer" {
 # 테이블은 bench/layouts/<레이아웃>/의 CTAS로 사람이 한 번 만들고 고정한다 (Terraform은 데이터베이스만).
 # 위의 layer와 다른 리소스로 둔다: 매일 작업 역할(pipeline_mwaa.tf)이 이 데이터베이스에 권한을 받지 않고,
 # 매일 VACUUM 대상도 아니어서 스냅샷이 바뀌지 않는다.
-# 5단계 레이아웃 실험의 변형 테이블은 bench_layouts에 레이아웃을 추가해서 만든다. L 규모는 2차 (ADR-015).
+# 5단계 레이아웃 실험의 변형 테이블은 bench_layouts에 레이아웃을 추가해서 만든다. L 규모는 2차이고 silver_day만 만든다 (ADR-033).
 
 locals {
   # silver_day = 규모별 고정 테이블 (ADR-029). 나머지는 5단계 레이아웃 실험 변형 테이블 (ADR-031):
@@ -35,7 +35,7 @@ locals {
   bench_layouts = ["silver_day", "silver_nopart", "silver_hourly", "bronze_day", "silver_day_rg24", "silver_day_sorted"]
   bench_scales  = ["xs", "s", "m"]
   bench_databases = {
-    for pair in setproduct(local.bench_layouts, local.bench_scales) :
+    for pair in concat(setproduct(local.bench_layouts, local.bench_scales), [["silver_day", "l"]]) :
     "${pair[0]}_${pair[1]}" => "벤치마크 고정 테이블: 레이아웃 ${pair[0]}, 규모 ${upper(pair[1])} (ADR-029)"
   }
 }

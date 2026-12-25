@@ -204,7 +204,7 @@ By the second round, all 3 engines are measured at all 4 scales (first-round sco
 |---|---|---|
 | Pipeline | Phase 3 done | — |
 | Layout experiments | E1, E2, E4, E5 × DuckDB, E1, E4 × Athena (S, M) (ADR-013, 028) | E3, E2 row group control (`silver_day_rg24`, ADR-033), L scale |
-| Engine comparison | DuckDB, Athena × Q1–Q7 × S, M + **PG (heap, index) × Q1–Q3 × M** | PG all queries and scales, L scale |
+| Engine comparison | DuckDB, Athena × Q1–Q7 × S, M + **PG (heap, index) × Q1–Q3 × M** | PG all queries (only Q1, Q5, Q6 at L, ADR-033), L scale |
 | Baseline | **Snowflake native × Q1–Q4** (before removal) | Comparison with Snowflake reading Iceberg directly |
 | Documents | First README (numbers, root-cause analysis, cost) | Add second-round results |
 

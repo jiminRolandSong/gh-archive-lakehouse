@@ -52,7 +52,7 @@ GH Archive ─(EventBridge 매시)→ Lambda ─→ S3 raw/year=/month=/day=/hou
 - PostgreSQL은 서버 크기 기준 설정 한 벌로 측정한다 (`shared_buffers` 4GB, `work_mem` 256MB 등, 쿼리별 조정 없음, 실제 값을 결과에 기록). 재현성 임계값은 로컬 엔진 5% / Athena 15%, 짧은 쿼리는 차이 0.05초 / 0.5초 이하면 통과 (ADR-028). PG 주 결과는 ADR-028 설정, 6단계에서 기본값도 Q1\~Q3 × 힙·인덱스로 함께 잰다 (ADR-030)
 - 벤치마크는 규모별 고정 테이블을 읽는다: Glue DB `gh_archive_bench_<레이아웃>_<규모>` 안의 `silver_events`·`silver_pr_labels` (silver에서 CTAS로 복사, 만든 뒤 변경 금지). SQL은 테이블 이름만 쓰고 실행기가 DB(Athena)·뷰(DuckDB)·스키마(PG)를 고른다. 실행기 파일은 `<엔진>_engine.py` (ADR-029)
 - 5단계 변형 테이블(ADR-031): `silver_nopart`(E1, 파티션 없음)·`silver_hourly`(E2, 1시간씩 INSERT)는 `silver_day`에서, `bronze_day`(E5)는 운영 bronze에서 만든다. 실험이 읽는 테이블만 담는다. E5 bronze 쿼리는 `bench/queries/e5/duckdb/q4_label_usage.sql`(동결, 쿼리 이름은 v1과 같고 silver Q4와 해시가 같아야 유효). 레이아웃별 테이블·쿼리 세트·쿼리는 `bench/engines/common.py`의 `LAYOUTS`. DuckDB 읽은 파일 수·바이트는 측정과 따로 1회 기록
-- 2차 측정(ADR-033): 측정 전에 `bench/preregistration/<세션 날짜>.md`(잴 칸, 판정 규칙, 예상 방향)를 PR로 머지한다. 3회차 = 1회차 예열(판정·표에 안 씀), 2·3회차로 재현성 판정과 방향 확정, 표는 3회차. 임계값은 ADR-028 그대로. E2에 `silver_day_rg24`(하루 파일 1개, 행 그룹 약 24개) 추가. E3 정렬 테이블 `silver_day_sorted`는 같은 설정의 `silver_day_rg24`와 Q6으로 비교한다. L은 DuckDB 파일은 메모리 안, PG 힙은 안 들어갈 수 있음을 조건으로 적는다
+- 2차 측정(ADR-033): 측정 전에 `bench/preregistration/<세션 날짜>.md`(잴 칸, 판정 규칙, 예상 방향)를 PR로 머지한다. 3회차 = 1회차 예열(판정·표에 안 씀), 2·3회차로 재현성 판정과 방향 확정, 표는 3회차. 임계값은 ADR-028 그대로. E2에 `silver_day_rg24`(하루 파일 1개, 행 그룹 약 24개) 추가. E3 정렬 테이블 `silver_day_sorted`는 같은 설정의 `silver_day_rg24`와 Q6으로 비교한다. L은 DuckDB 파일은 메모리 안, PG 힙은 안 들어갈 수 있음을 조건으로 적는다. PG L은 Q1·Q5·Q6만, 쿼리당 10분 제한 (넘으면 "10분 초과")
 - Q4는 라벨별 "라벨이 붙은 PR 수"(`count(distinct repo_id, pr_number)`) 일별 Top 20 (ADR-016)
 - Q1 순위는 7일 이동 고유 기여자 합(`rolling_7d_contributors`). Q2는 첫 활동 날 코호트, Q3는 전날 비교 (벤치마크 쿼리만, gold 마트는 월 코호트·7일 전 비교 그대로). 벤치마크 쿼리 결과는 정수·날짜·문자열 칸만, ORDER BY 없음 (ADR-021)
 - 개발·기능 확인은 노트북(XS·S), `bench/results/`에 남기는 정식 측정은 EC2 m7i.xlarge On-Demand(us-east-1)에서만 한다 (ADR-017)
@@ -142,7 +142,7 @@ bench/spike/       1단계 스파이크용 측정 스크립트 (크기표 등)
 11. 비용: Athena는 스캔 TB × $5(쿼리당 최소 10MB). DuckDB·PG는 측정에 쓴 EC2(m7i.xlarge) 시간당 요금 × 실행 시간 (요금과 조회 날짜는 `bench/config/`). Snowflake 기준값은 크레딧 × 실행 시간(60초 최소 과금 반영). 원본 숫자(실행 시간, 스캔 바이트)도 함께 저장한다. 로컬 사본 전송 비용은 같은 리전이라 0임을 기록한다.
 12. PostgreSQL은 힙(인덱스 없음)과 인덱스(`created_at` BRIN, `repo_id` B-tree) 두 레이아웃으로 측정하고, 인덱스 생성 시간과 크기를 기록한다.
 13. Snowflake 기준값은 엔진 비교 표와 분리해 "이전 구조"로 표시한다.
-14. 노트북에서 잰 시간은 `bench/results/`에 남기지 않는다. 시간 측정이 아닌 저장 구조·프로파일 기록(`files_*`, `explain_duckdb_*`)은 노트북에서 만들어도 남길 수 있다 (2026-12-06 결정, 프로파일의 latency는 참고용). 결과 행의 하드웨어 칸에 인스턴스 종류와 디스크 설정(gp3 50GB, 3,000 IOPS, 125MB/s)을 기록한다.
+14. 노트북에서 잰 시간은 `bench/results/`에 남기지 않는다. 시간 측정이 아닌 저장 구조·프로파일 기록(`files_*`, `explain_duckdb_*`)은 노트북에서 만들어도 남길 수 있다 (2026-12-06 결정, 프로파일의 latency는 참고용). 결과 행의 하드웨어 칸에 인스턴스 종류와 디스크 설정(gp3 100GB, 1차까지는 50GB. 3,000 IOPS, 125MB/s)을 기록한다.
 
 ## 6. 비용·클라우드 안전 규칙
 

@@ -114,10 +114,11 @@ resource "aws_instance" "bench" {
     http_tokens = "required"
   }
 
-  # ADR-017: gp3 50GB 기본 성능. 결과의 하드웨어 칸에 그대로 기록한다.
+  # ADR-017: gp3 기본 성능. 2차에서 PG L 규모 때문에 50GB → 100GB (ADR-033 결정 8, 속도는 같다).
+  # 크기를 바꾸면 bench/config/의 disk도 함께 바꾼다. 결과의 하드웨어 칸에 그대로 기록한다.
   root_block_device {
     volume_type           = "gp3"
-    volume_size           = 50
+    volume_size           = 100
     iops                  = 3000
     throughput            = 125
     encrypted             = true

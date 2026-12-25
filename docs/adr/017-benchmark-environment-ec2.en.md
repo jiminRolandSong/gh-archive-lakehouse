@@ -14,7 +14,7 @@
 | **Official measurement** (every run kept in `bench/results/`) | **EC2 m7i.xlarge On-Demand** (4 vCPU, 16 GB), us-east-1 (same region as S3), Linux | XS–L |
 
 - Times measured on the laptop are not kept in `bench/results/`. Only EC2 runs count as official results.
-- Disk: gp3 50 GB, baseline performance (3,000 IOPS, 125 MB/s). This setting is recorded in the hardware column of results, because cold run times depend on disk throughput.
+- Disk: gp3 50 GB (100 GB from the second round, ADR-033 Decision 8), baseline performance (3,000 IOPS, 125 MB/s). This setting is recorded in the hardware column of results, because cold run times depend on disk throughput.
 - No Spot. If an instance is interrupted mid-measurement, that round becomes invalid.
 
 ### Operating rules (on only while measuring)

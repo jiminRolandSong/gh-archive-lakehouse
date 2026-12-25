@@ -1,18 +1,19 @@
 # 레이아웃 `silver_day`: 규모별 벤치마크 고정 테이블 (ADR-029)
 
 매일 작업의 silver와 같은 저장 방식(`day(created_at)` 파티션, 정렬 없음, Parquet zstd, 파티션당 파일 1개)으로
-XS·S·M 구간만 복사한 Iceberg 테이블이다. 엔진 비교(6단계)와 5단계 레이아웃 실험의 기준 테이블이다.
+XS·S·M·L 구간만 복사한 Iceberg 테이블이다. 엔진 비교(6단계)와 5단계 레이아웃 실험의 기준 테이블이다.
 
 | 규모 | 구간 (UTC, ADR-016) | Glue 데이터베이스 | SQL |
 |---|---|---|---|
 | XS | 2026-07-22 14:00~15:00 | `gh_archive_bench_silver_day_xs` | `xs.sql` |
 | S | 2026-07-22 | `gh_archive_bench_silver_day_s` | `s.sql` |
 | M | 2026-07-20 ~ 07-26 | `gh_archive_bench_silver_day_m` | `m.sql` |
+| L | 2026-07-01 ~ 07-30 | `gh_archive_bench_silver_day_l` | `l.sql` |
 
 - 데이터베이스마다 테이블 이름은 같다: `silver_events`, `silver_pr_labels`. 벤치마크 SQL은 이 이름만 쓰고,
   실행기가 데이터베이스(Athena)·뷰(DuckDB)·스키마(PostgreSQL)를 골라 규모와 레이아웃을 정한다.
 - 데이터 위치: `s3://<LAKE_BUCKET>/bench/silver_day_<규모>/<테이블>/`
-- L(07-01~30)은 2차 범위라 만들지 않는다 (ADR-015).
+- L은 2차 범위다 (ADR-015·033). 원본 silver에는 07-01~30이 하루도 빠짐없이 파일 1개씩 있고 합계는 약 3.5GB다 (2026-12-25 S3 목록으로 확인).
 
 ## 만드는 순서 (사람이 한 번 실행)
 
@@ -22,7 +23,7 @@ XS·S·M 구간만 복사한 Iceberg 테이블이다. 엔진 비교(6단계)와 
    - 1/6·2/6 복사 → 3/6 파티션당 파일 수 → (파일이 여러 개면) 4/6 합치기 → 3/6 다시 → 5/6 행 수 → 6/6 스냅샷 ID
 3. 아래 표를 채운다.
 
-비용: 원본 silver에서 S·M 구간(약 0.6GB)을 몇 번 읽는다. 전부 합쳐 1센트 안팎.
+비용: 원본 silver에서 S·M 구간(약 0.6GB)을 몇 번 읽는다. 전부 합쳐 1센트 안팎. L은 약 3.5GB를 한 번 읽어 약 2센트.
 
 ## 규칙
 

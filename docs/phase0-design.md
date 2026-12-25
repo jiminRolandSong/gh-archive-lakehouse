@@ -202,7 +202,7 @@ Q3의 쿼리 ID는 `q3_language_trends` 그대로다. SQL 파일과 지난 결�
 |---|---|---|
 | 파이프라인 | 3단계 완료 | — |
 | 레이아웃 실험 | E1·E2·E4·E5 × DuckDB, E1·E4 × Athena (S·M) (ADR-013, 028) | E3, E2 행 그룹 통제 (`silver_day_rg24`, ADR-033), L 규모 |
-| 엔진 비교 | DuckDB·Athena × Q1\~Q7 × S·M + **PG(힙·인덱스) × Q1\~Q3 × M** | PG 전 쿼리·전 규모, L 규모 |
+| 엔진 비교 | DuckDB·Athena × Q1\~Q7 × S·M + **PG(힙·인덱스) × Q1\~Q3 × M** | PG 전 쿼리 (L은 Q1·Q5·Q6만, ADR-033), L 규모 |
 | 기준값 | **Snowflake 네이티브 × Q1\~Q4** (제거 전) | Snowflake가 Iceberg를 직접 읽는 비교 |
 | 문서 | README 1차판 (숫자, 원인 분석, 비용) | 2차 결과 추가 |
 

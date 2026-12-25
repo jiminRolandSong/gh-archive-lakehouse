@@ -1,0 +1,6 @@
+# 2차 변형 테이블 만들기용 (bench/write_pyiceberg_tables.py, ADR-033). 노트북에서 한 번만 쓴다.
+# 측정용 EC2에는 필요 없어서 requirements-bench.txt와 나눈다.
+-r requirements-bench.txt
+# pyiceberg-core: day 파티션 계산에 필요하다 (없으면 쓰기가 실패한다)
+pyiceberg[pyarrow,glue,pyiceberg-core]==0.12.0
+pyarrow==27.0.0

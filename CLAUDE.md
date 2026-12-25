@@ -52,7 +52,7 @@ GH Archive ─(EventBridge 매시)→ Lambda ─→ S3 raw/year=/month=/day=/hou
 - PostgreSQL은 서버 크기 기준 설정 한 벌로 측정한다 (`shared_buffers` 4GB, `work_mem` 256MB 등, 쿼리별 조정 없음, 실제 값을 결과에 기록). 재현성 임계값은 로컬 엔진 5% / Athena 15%, 짧은 쿼리는 차이 0.05초 / 0.5초 이하면 통과 (ADR-028). PG 주 결과는 ADR-028 설정, 6단계에서 기본값도 Q1\~Q3 × 힙·인덱스로 함께 잰다 (ADR-030)
 - 벤치마크는 규모별 고정 테이블을 읽는다: Glue DB `gh_archive_bench_<레이아웃>_<규모>` 안의 `silver_events`·`silver_pr_labels` (silver에서 CTAS로 복사, 만든 뒤 변경 금지). SQL은 테이블 이름만 쓰고 실행기가 DB(Athena)·뷰(DuckDB)·스키마(PG)를 고른다. 실행기 파일은 `<엔진>_engine.py` (ADR-029)
 - 5단계 변형 테이블(ADR-031): `silver_nopart`(E1, 파티션 없음)·`silver_hourly`(E2, 1시간씩 INSERT)는 `silver_day`에서, `bronze_day`(E5)는 운영 bronze에서 만든다. 실험이 읽는 테이블만 담는다. E5 bronze 쿼리는 `bench/queries/e5/duckdb/q4_label_usage.sql`(동결, 쿼리 이름은 v1과 같고 silver Q4와 해시가 같아야 유효). 레이아웃별 테이블·쿼리 세트·쿼리는 `bench/engines/common.py`의 `LAYOUTS`. DuckDB 읽은 파일 수·바이트는 측정과 따로 1회 기록
-- 2차 측정(ADR-033): 측정 전에 `bench/preregistration/<세션 날짜>.md`(잴 칸, 판정 규칙, 예상 방향)를 PR로 머지한다. 3회차 = 1회차 예열(판정·표에 안 씀), 2·3회차로 재현성 판정과 방향 확정, 표는 3회차. 임계값은 ADR-028 그대로. E2에 `silver_day_rg24`(하루 파일 1개, 행 그룹 약 24개) 추가. L은 DuckDB 파일은 메모리 안, PG 힙은 안 들어갈 수 있음을 조건으로 적는다
+- 2차 측정(ADR-033): 측정 전에 `bench/preregistration/<세션 날짜>.md`(잴 칸, 판정 규칙, 예상 방향)를 PR로 머지한다. 3회차 = 1회차 예열(판정·표에 안 씀), 2·3회차로 재현성 판정과 방향 확정, 표는 3회차. 임계값은 ADR-028 그대로. E2에 `silver_day_rg24`(하루 파일 1개, 행 그룹 약 24개) 추가. E3 정렬 테이블 `silver_day_sorted`는 같은 설정의 `silver_day_rg24`와 Q6으로 비교한다. L은 DuckDB 파일은 메모리 안, PG 힙은 안 들어갈 수 있음을 조건으로 적는다
 - Q4는 라벨별 "라벨이 붙은 PR 수"(`count(distinct repo_id, pr_number)`) 일별 Top 20 (ADR-016)
 - Q1 순위는 7일 이동 고유 기여자 합(`rolling_7d_contributors`). Q2는 첫 활동 날 코호트, Q3는 전날 비교 (벤치마크 쿼리만, gold 마트는 월 코호트·7일 전 비교 그대로). 벤치마크 쿼리 결과는 정수·날짜·문자열 칸만, ORDER BY 없음 (ADR-021)
 - 개발·기능 확인은 노트북(XS·S), `bench/results/`에 남기는 정식 측정은 EC2 m7i.xlarge On-Demand(us-east-1)에서만 한다 (ADR-017)
@@ -85,7 +85,8 @@ bench/
   check_consistency.py  결과 파일에서 같은 규모·쿼리의 엔진 간 결과 해시 비교, 판정을 consistency_<시각>.jsonl로 기록 (불일치면 종료 코드 1)
   make_layout_tables.py  5단계 변형 테이블을 bench/layouts/<레이아웃>/<규모>.sql 순서대로 한 번에 만들고 결과를 data/layout_records/에 (--allow-cloud, 사람이 실행)
   insert_hourly.py E2 변형 테이블 silver_hourly를 1시간 구간씩 INSERT로 채운다 (ADR-031, --allow-cloud, 사람이 실행)
-  inspect_files.py 로컬 사본의 파일·행 그룹(created_at 범위)·칸별 크기 기록 → files_*.jsonl (쿼리 실행 없음, 시간 칸 없음, ADR-031 결정 3). SQL은 inspect/
+  write_pyiceberg_tables.py  2차 변형 테이블 silver_day_rg24(E2 행 그룹 통제)·silver_day_sorted(E3)를 silver_day 사본에서 DuckDB → PyIceberg로 만든다 (ADR-033, --allow-cloud, 사람이 실행. 의존성은 requirements-write.txt)
+  inspect_files.py 로컬 사본의 파일·행 그룹(created_at·repo_id 범위)·칸별 크기 기록 → files_*.jsonl (쿼리 실행 없음, 시간 칸 없음, ADR-031 결정 3). SQL은 inspect/
   pg_load.py       로컬 사본을 PostgreSQL 스키마 <레이아웃>_<규모>_<heap|index>에 적재, 적재·인덱스 시간과 크기 기록
   results/         측정 결과 JSONL (추가만, 수정·삭제 금지)
   report/          결과 → 표/그래프. direction.py = 불안정 칸 방향 확정(ADR-032). layout_report.py(5단계, 계산은 layout_calc.py) → report/output/phase5_layout.md·phase5_<실험>.png,
@@ -173,6 +174,7 @@ python bench/pg_load.py --layout silver_day --scale s --pg-layout heap   # PG �
 make bench ENGINE=postgres LAYOUT=silver_day SCALE=s ARGS="--pg-layout heap"   # 1차 정식은 M × Q1~Q3: --queries q1_trending_repos q2_contributor_retention q3_language_trends
 python bench/make_layout_tables.py --layouts silver_hourly bronze_day --scales s m --allow-cloud   # 변형 테이블 한 번에 만들기 (Athena 비용, 사람이 실행)
 python bench/insert_hourly.py --scale s --allow-cloud   # E2 silver_hourly 채우기 (Athena 비용, 사람이 실행. 빈 테이블은 bench/layouts/silver_hourly/<규모>.sql 1/4)
+python bench/write_pyiceberg_tables.py --layouts silver_day_rg24 silver_day_sorted --scale s --allow-cloud   # 2차 변형 테이블 (S3·Glue에 씀, 사람이 실행. silver_day 사본을 먼저 fetch)
 python bench/inspect_files.py --layout silver_hourly --scale s --write   # 파일·행 그룹 구조 기록 (사본을 먼저 fetch)
 python bench/engines/duckdb_profile.py --layout silver_nopart --scale s --write   # 쿼리가 실제로 읽은 파일·행 (프로파일 1회)
 python bench/engines/duckdb_engine.py --layout silver_day --scale xs --data-location s3 --allow-cloud   # S3 직접 읽기 (ADR-011 로컬 vs S3, 결과 duckdb_s3_*)

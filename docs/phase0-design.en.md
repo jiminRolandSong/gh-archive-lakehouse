@@ -4,7 +4,7 @@
 
 > This is a translation of the Korean original; if the two differ, the Korean version is the source.
 >
-> Status: **Phase 0 decisions done (2026-11-16), external review applied (ADR-015), phase 1 spike done (2026-11-28: ADR-016 fixed period July and Q4 definition, ADR-017 official measurements on EC2, ADR-018 spike Terraform, ADR-019 new repository, ADR-003 MWAA + NAT instance approved, ADR-007 partition replacement, ADR-013 E3 method, ADR-015 silver size verdict).** Phase 2 done (ADR-020 Terraform baseline). Phase 3 done (ADR-021–027). Phase 4 done (ADR-028 PG settings and reproducibility thresholds, ADR-029 per-scale frozen tables, ADR-030 handling of reproducibility results and 5 cold runs). First-round phase 5 and 6 measurements done (2026-12-06 EC2 session, ADR-031 variant tables and E5 query location, ADR-032 direction-confirmed rule). Currently phase 7 (wrap-up): README done, clean-EC2 reproduction done (2026-12-06, `docs/phase7-reproduction.en.md`). The only open decisions are the "small open decisions" in §8.
+> Status: **Phase 0 decisions done (2026-11-16), external review applied (ADR-015), phase 1 spike done (2026-11-28: ADR-016 fixed period July and Q4 definition, ADR-017 official measurements on EC2, ADR-018 spike Terraform, ADR-019 new repository, ADR-003 MWAA + NAT instance approved, ADR-007 partition replacement, ADR-013 E3 method, ADR-015 silver size verdict).** Phase 2 done (ADR-020 Terraform baseline). Phase 3 done (ADR-021–027). Phase 4 done (ADR-028 PG settings and reproducibility thresholds, ADR-029 per-scale frozen tables, ADR-030 handling of reproducibility results and 5 cold runs). First-round phase 5 and 6 measurements done (2026-12-06 EC2 session, ADR-031 variant tables and E5 query location, ADR-032 direction-confirmed rule). Phase 7 done, which completes the first-round finish line (2026-12-12, clean-EC2 reproduction in `docs/phase7-reproduction.en.md`). Currently preparing the second round of phases 5 and 6 (ADR-033 pre-registration, warm-up round, row-group-controlled variant). The only open decisions are the "small open decisions" in §8.
 > Detailed reasons for each decision are in `docs/adr/`. This document is the overall picture and a summary of "why it was done this way". Spike progress: `docs/spike/phase1-results.md` (Korean).
 
 ---
@@ -161,7 +161,7 @@ The Q3 query ID stays `q3_language_trends`: the SQL files and past results are f
 | ID | Comparison | What it shows |
 |---|---|---|
 | E1 | No partitions vs `day` | With a date filter, files for other dates are not opened |
-| E2 | Variant table written in small hourly pieces vs after compaction | Even with the same amount of data, many files are slow (dbt runs once a day, so small files don't appear naturally; a variant table is built separately) |
+| E2 | Variant table written in small hourly pieces vs after compaction | Even with the same amount of data, many files are slow (dbt runs once a day, so small files don't appear naturally; a variant table is built separately). Second round: `silver_day_rg24`, which only raises the row group count, separates the effects of file count and row group count (ADR-033) |
 | E3 | No sort vs sorted by `repo_id` | Sorting lets a single-repo lookup skip files |
 | E4 | `SELECT *` vs only the needed columns | Columnar storage doesn't read unused columns |
 | E5 | bronze JSON vs silver columns | JSON parsing and array expansion are expensive |
@@ -203,7 +203,7 @@ By the second round, all 3 engines are measured at all 4 scales (first-round sco
 | | First round (a complete portfolio on its own) | Second-round extension |
 |---|---|---|
 | Pipeline | Phase 3 done | — |
-| Layout experiments | E1, E2, E4, E5 × DuckDB, E1, E4 × Athena (S, M) (ADR-013, 028) | E3, L scale |
+| Layout experiments | E1, E2, E4, E5 × DuckDB, E1, E4 × Athena (S, M) (ADR-013, 028) | E3, E2 row group control (`silver_day_rg24`, ADR-033), L scale |
 | Engine comparison | DuckDB, Athena × Q1–Q7 × S, M + **PG (heap, index) × Q1–Q3 × M** | PG all queries and scales, L scale |
 | Baseline | **Snowflake native × Q1–Q4** (before removal) | Comparison with Snowflake reading Iceberg directly |
 | Documents | First README (numbers, root-cause analysis, cost) | Add second-round results |
@@ -313,6 +313,6 @@ By the second round, all 3 engines are measured at all 4 scales (first-round sco
 | ~~Instance used as the cost basis for laptop engines~~ | ✅ Decided: actual price of the benchmark EC2 m7i.xlarge (ADR-017) |
 | ~~Q1 rank basis (keep stars vs all events or distinct contributors)~~ | ✅ Decided: 7-day sum of distinct contributors (ADR-021) |
 | ~~Reproducibility threshold (median difference within what %)~~ | ✅ Decided: local 5% / Athena 15%; short queries pass if the difference is 0.05 s / 0.5 s or less. Hashes, row counts and bytes scanned must be identical (ADR-028) |
-| PG stop threshold at the L scale (load time, disk) | At the start of the second round (first-round PG is M only, ADR-028. Measured at M: COPY 53.7 s, heap 3.1 GB → estimated L about 4 min and 13 GB) |
+| PG stop threshold at the L scale (load time, disk) | In the second-round pre-registration file (ADR-033 Decision 1). Measured at M: COPY 53.7 s, heap 3.28 GB → estimated L about 4 min and 14 GB |
 | ~~PG settings (defaults vs tuned)~~ | ✅ Decided: one configuration sized to the server (`shared_buffers` 4 GB, `work_mem` 256 MB, etc.), no per-query tuning. Defaults measured once for Q1 only, for the record (ADR-028). Follow-up: the defaults were faster on Q1 (serial sort vs parallel sort), so phase 6 also measures the defaults for Q1–Q3 × heap, index (ADR-030) |
 | ~~Alternative if silver is "too small"~~ | ✅ Decided: not too small, no alternative needed (ADR-015 §5) |

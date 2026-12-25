@@ -52,6 +52,7 @@ GH Archive ─(EventBridge 매시)→ Lambda ─→ S3 raw/year=/month=/day=/hou
 - PostgreSQL은 서버 크기 기준 설정 한 벌로 측정한다 (`shared_buffers` 4GB, `work_mem` 256MB 등, 쿼리별 조정 없음, 실제 값을 결과에 기록). 재현성 임계값은 로컬 엔진 5% / Athena 15%, 짧은 쿼리는 차이 0.05초 / 0.5초 이하면 통과 (ADR-028). PG 주 결과는 ADR-028 설정, 6단계에서 기본값도 Q1\~Q3 × 힙·인덱스로 함께 잰다 (ADR-030)
 - 벤치마크는 규모별 고정 테이블을 읽는다: Glue DB `gh_archive_bench_<레이아웃>_<규모>` 안의 `silver_events`·`silver_pr_labels` (silver에서 CTAS로 복사, 만든 뒤 변경 금지). SQL은 테이블 이름만 쓰고 실행기가 DB(Athena)·뷰(DuckDB)·스키마(PG)를 고른다. 실행기 파일은 `<엔진>_engine.py` (ADR-029)
 - 5단계 변형 테이블(ADR-031): `silver_nopart`(E1, 파티션 없음)·`silver_hourly`(E2, 1시간씩 INSERT)는 `silver_day`에서, `bronze_day`(E5)는 운영 bronze에서 만든다. 실험이 읽는 테이블만 담는다. E5 bronze 쿼리는 `bench/queries/e5/duckdb/q4_label_usage.sql`(동결, 쿼리 이름은 v1과 같고 silver Q4와 해시가 같아야 유효). 레이아웃별 테이블·쿼리 세트·쿼리는 `bench/engines/common.py`의 `LAYOUTS`. DuckDB 읽은 파일 수·바이트는 측정과 따로 1회 기록
+- 2차 측정(ADR-033): 측정 전에 `bench/preregistration/<세션 날짜>.md`(잴 칸, 판정 규칙, 예상 방향)를 PR로 머지한다. 3회차 = 1회차 예열(판정·표에 안 씀), 2·3회차로 재현성 판정과 방향 확정, 표는 3회차. 임계값은 ADR-028 그대로. E2에 `silver_day_rg24`(하루 파일 1개, 행 그룹 약 24개) 추가. L은 DuckDB 파일은 메모리 안, PG 힙은 안 들어갈 수 있음을 조건으로 적는다
 - Q4는 라벨별 "라벨이 붙은 PR 수"(`count(distinct repo_id, pr_number)`) 일별 Top 20 (ADR-016)
 - Q1 순위는 7일 이동 고유 기여자 합(`rolling_7d_contributors`). Q2는 첫 활동 날 코호트, Q3는 전날 비교 (벤치마크 쿼리만, gold 마트는 월 코호트·7일 전 비교 그대로). 벤치마크 쿼리 결과는 정수·날짜·문자열 칸만, ORDER BY 없음 (ADR-021)
 - 개발·기능 확인은 노트북(XS·S), `bench/results/`에 남기는 정식 측정은 EC2 m7i.xlarge On-Demand(us-east-1)에서만 한다 (ADR-017)
@@ -131,7 +132,7 @@ bench/spike/       1단계 스파이크용 측정 스크립트 (크기표 등)
 2. `bench/results/`는 추가만 한다. 기존 결과를 수정·삭제하지 않는다.
 3. 결과 행마다 자동 기록: 엔진·버전, 하드웨어, 데이터 위치, Iceberg 스냅샷 ID, 레이아웃 ID, 규모, 콜드/웜, 반복 번호, git SHA, 타임스탬프.
 4. **결과 캐시는 어떤 측정에서도 쓰지 않는다.**
-5. 콜드 5회, 웜 5회(웜업 1회 제외). 대표값은 중앙값, 최소·최대도 기록한다 (ADR-030. 2026-12-05 결과까지는 콜드 3회). 두 설정의 차이가 재현성 임계값 안이면 "차이 없음"으로 쓴다. 재현성 판정에 실패한 칸(불안정)은 모든 회차에서 같은 쪽으로 1.3배 넘게 다를 때만 방향 결론을 쓰고, 크기는 회차별 범위로만 적는다 (ADR-032).
+5. 콜드 5회, 웜 5회(웜업 1회 제외). 대표값은 중앙값, 최소·최대도 기록한다 (ADR-030. 2026-12-05 결과까지는 콜드 3회). 두 설정의 차이가 재현성 임계값 안이면 "차이 없음"으로 쓴다. 재현성 판정에 실패한 칸(불안정)은 모든 회차에서 같은 쪽으로 1.3배 넘게 다를 때만 방향 결론을 쓰고, 크기는 회차별 범위로만 적는다 (ADR-032). 2차 측정은 1회차를 예열로 빼고 2·3회차로 판정한다 (ADR-033).
 6. 쿼리 순서는 라운드마다 섞는다. 엔진을 동시에 실행하지 않는다.
 7. 엔진 간 결과(행 수 + 정렬 후 해시)가 다르면 그 측정은 무효로 표시하고 원인을 조사한다.
 8. 수치를 손으로 옮기지 않는다. 표와 그래프는 `bench/report/`가 결과 파일에서 생성한다.
@@ -183,7 +184,7 @@ python ingestion/check_hour_sizes.py 2026-07   # 한 달치 시간별 파일 크
 
 ## 9. 단계별 완료 기준
 
-현재 단계: **7단계 (마무리)**. 5·6단계는 1차 완료(2026-12-06): `docs/phase5-layout-results.md`, `docs/phase6-engine-results.md`. 4단계 측정 해석: `docs/phase4-repro-results.md`. 1단계 결과: `docs/spike/phase1-results.md`
+현재 단계: **5·6단계 2차 (준비 중, ADR-033)**. 1차 완성선은 7단계까지 완료(2026-12-12). 5·6단계 1차 결과(2026-12-06): `docs/phase5-layout-results.md`, `docs/phase6-engine-results.md`. 4단계 측정 해석: `docs/phase4-repro-results.md`. 1단계 결과: `docs/spike/phase1-results.md`
 
 | 단계 | 핵심 완료 기준 |
 |---|---|
@@ -192,7 +193,7 @@ python ingestion/check_hour_sizes.py 2026-07   # 한 달치 시간별 파일 크
 | 2 클라우드 + CI ✅ | Terraform(S3 state, 스캔 상한·Budgets 포함, 측정용 EC2 모듈), 기존 EventBridge 가져오기(Lambda는 3단계에 새로, ADR-020), CI(lint·pytest·plan, OIDC) |
 | 3 파이프라인 마이그레이션 ✅ | **Snowflake 기준값 먼저 측정**, bronze→silver→gold, dbt tests·멱등성, 노트북 없이 매일 작업 동작, Streamlit 동일 동작, Snowflake 완전 제거 |
 | 4 벤치마크 하네스 ✅ | 쿼리 v1 동결, 설정 기반 실행, 메타데이터·정합성 자동화, 재현성 검증(EC2: 38/44, 6단계 첫 측정에서 재확인, ADR-030) |
-| 5 레이아웃 실험 (1차 ✅) | 1차: E1·E2·E4·E5 × DuckDB, E1·E4 × Athena (S·M) / 2차: E3, L |
+| 5 레이아웃 실험 (1차 ✅) | 1차: E1·E2·E4·E5 × DuckDB, E1·E4 × Athena (S·M) / 2차: E3, E2 행 그룹 통제(`silver_day_rg24`), L (ADR-033) |
 | 6 엔진 비교 (1차 ✅) | 1차: DuckDB·Athena × Q1\~Q7 × S·M + PG(힙·인덱스) × Q1\~Q3 × M / 2차: 전체 |
 | 7 마무리 | README, 깨끗한 EC2에서 재현, 리소스 정리 |
 

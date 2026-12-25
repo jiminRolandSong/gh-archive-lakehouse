@@ -1,0 +1,84 @@
+# ADR-033: Second-round measurements start with judgment rules fixed in advance (pre-registration)
+
+[한국어](033-second-round-preregistration.md) · English (translation; the Korean version is the source)
+
+- Status: Accepted (2026-12-25)
+- Supplements: ADR-030 (rounds, reproducibility check), ADR-032 Decision 2 ("to change the thresholds, use a new ADR before the second round"), ADR-013 (E2, E3), ADR-015 (first- and second-round scope)
+- Evidence: `docs/phase5-layout-results.en.md` "Reproducibility" and "E2", `docs/phase6-engine-results.en.md`, `docs/phase7-reproduction.en.md`
+
+## Background
+Three problems from the first-round measurements (2026-12-06 EC2 session):
+1. **One judgment rule was made after seeing the results.** The reproducibility check failed 48 of 100 cells, and the "direction confirmed" rule (ADR-032) was made after that.
+   The rule itself is conservative, but a rule made after seeing results is hard for readers to trust.
+2. **The first round on a new EC2 is slow, and the cause is unknown.** Round 1 was 6–11% slower overall for DuckDB and PG.
+   In the clean EC2 reproduction, the new round 1 mostly matched the previous round 1 (19 of 100 cells failed) but not the previous round 2 (47 failed).
+3. **E2 changed file count and row group count together.** The daily file had 1 row group, so dictionary encoding fell back and there was no unit to parallelize over.
+   The result "small files were faster" can't be separated into an effect of file count versus row group count.
+
+The second round (E3 sorting, L scale, PG on all queries) starts with these three settled **before measuring**.
+
+## Decision 1: Merge a pre-registration file before measuring
+- Before creating the EC2, merge `bench/preregistration/<session date>.md` by PR. Contents:
+  - The cells to measure (experiment, engine, scale, query), number of rounds, which round goes in the tables, judgment rules (thresholds, direction-confirmed condition)
+  - For each experiment, the **expected direction and why** (e.g. E3 Q6: the sorted side is faster because fewer files or row groups are read)
+  - The condition for adding a diagnostic round, and what that round is used for
+  - The time and disk limits at which the PG L load is stopped (open item in §8 of the design document)
+- A result row counts as official only if its `git_sha` is the commit that added this file or a later one.
+- If a result goes against the expectation, it is written as is. Changing a rule after seeing results takes a new ADR, and results under both the changed and the original rule are written together.
+
+## Decision 2: Measure 3 rounds, with round 1 declared a warm-up round in advance
+| Round | Used for |
+|---|---|
+| Round 1 | Warm-up. Kept in the result files, not used for the reproducibility check, the tables or direction confirmation |
+| Round 2 | Reproducibility check, direction confirmation |
+| Round 3 | Reproducibility check, direction confirmation, **values in the tables** |
+
+- The consistency check (row count, result hash) also runs on round 1. Only its times are discarded; wrong answers are not excused.
+- Why: the slow first round appeared in two sessions. Declaring it a "discarded round" before measuring is not picking after seeing results.
+- Cost: the EC2 time spent on rounds is about 1.5× that of 2 rounds.
+- Rejected: using all 3 rounds for the check (the unexplained round-1 effect would fill the check again), keeping 2 rounds (repeats the first-round problem).
+
+## Decision 3: The reproducibility thresholds and the direction-confirmed rule stay unchanged
+- Local 5%, Athena 15%; short queries pass if the difference is 0.05 s / 0.5 s or less (ADR-028).
+- For unstable cells, a direction conclusion is written only if every round used for the check (rounds 2 and 3) differs by at least 1.3× in the same direction (ADR-032). In the second round this is a pre-registered rule.
+- Why: it is the same standard as the first round, so the results can be compared. Variation is first reduced with Decision 2; if many cells still fail, that is written as a limitation.
+- Rejected: raising local only to 10% (this would fit the standard to the 5–13% variation seen in the first round).
+
+## Decision 4: Add a row-group-controlled variant, `silver_day_rg24`, to E2
+- One daily file with about 24 row groups inside. Measured with DuckDB × S and M × the same queries as first-round E2 (Q1–Q3).
+- How to read it:
+  - `silver_day` → `silver_day_rg24`: same file count, different row group count.
+  - `silver_day_rg24` → `silver_hourly`: similar row group count, different file count.
+- **Athena can't build it.** Athena accepts only a predefined list of Iceberg table properties, and row group size isn't in it ([AWS docs](https://docs.aws.amazon.com/athena/latest/ug/querying-iceberg-creating-tables.html), checked 2026-12-25).
+  So it is built the same way as the E3 sorted table (ADR-013): DuckDB → PyIceberg. Actual behavior is checked in the preparation PR.
+- **Caution:** the program that writes the Parquet (the writer) then also differs from `silver_day` and `silver_hourly`. Encoding and compression differences could mix into the row group effect,
+  so per-column sizes and encodings are compared using `inspect_files.py` records, and any difference is written as a condition on the conclusion.
+- Each `silver_hourly` file holds only one hour, so its rows are also grouped by time. That difference remains in the second comparison.
+- Why: the cause part of the first-round E2 conclusion is inferred, so it is checked directly. This is approved here as an exception to CLAUDE.md §7 "no unrequested experiments".
+
+## Decision 5: Measure L as in ADR-016 and state the memory condition per engine
+- The period (07-01–30) and hardware (m7i.xlarge, 16 GB memory) don't change. Sizes are estimated as measured M × 30/7 and will be replaced with actual sizes.
+
+| Engine | Expected size at L | Condition |
+|---|---|---|
+| DuckDB | Parquet about 3.4 GB (M 795 MB) | The files still fit in memory. This does not answer "data larger than memory" |
+| PostgreSQL | Heap about 14 GB (M 3.28 GB) | With the OS and 4 GB of `shared_buffers` in 16 GB of memory, it **may not fit entirely**. Warm runs may also include disk reads |
+
+- So the PG vs DuckDB difference at L may mix "does it fit in memory" with storage structure. The results document says so, and PG is checked through the disk reads in `EXPLAIN (ANALYZE, BUFFERS)`.
+- The heap and index schemas together are about 29 GB. The preparation PR calculates whether they fit in the 50 GB gp3 disk along with the Parquet copies, the CSV used for loading and temporary sort files.
+- Larger-than-memory for DuckDB is out of scope. Seeing it would take a new ADR that changes the hardware or period, and costs more.
+
+## Decision 6: Record more about the environment (to investigate the first-round effect)
+- At the start and end of each round, record instance ID, CPU model, and `sar` CPU and disk.
+- Only records that don't affect measured time are added. Even if the cause isn't found, Decision 2's handling stays.
+
+## Not decided yet (in the preparation PR, before pre-registration)
+- **The baseline table for E3.** Under ADR-013 the sorted table is written by PyIceberg while the baseline, `silver_day`, was written by Athena. Comparing them directly mixes writer and row group differences into the sorting effect.
+  Proposal: use `silver_day_rg24`, built with the same writer and the same row group settings, as the unsorted baseline. No new table is needed; Q6 is also measured on `silver_day_rg24`.
+
+## Results (filled in after measuring)
+- The pre-registration file of the first second-round session, the check results, and cells that came out differently than expected
+
+## Related rules and decisions
+- CLAUDE.md §5 benchmark rules 5 (rounds, check) and 9 (change one thing per experiment), §7 (adding experiments)
+- [ADR-013](013-experiment-scope.en.md), [ADR-015](015-review-adjustments.en.md), [ADR-016](016-period-july-and-q4-definition.en.md), [ADR-017](017-benchmark-environment-ec2.en.md), [ADR-028](028-phase4-pg-settings-and-reproducibility.en.md), [ADR-030](030-reproducibility-and-pg-settings-revisited.en.md), [ADR-032](032-direction-only-conclusions.en.md)

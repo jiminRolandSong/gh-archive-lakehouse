@@ -52,6 +52,7 @@ Baseline: Snowflake native tables Q1–Q4 (once, before removal)
 - PostgreSQL is measured with one configuration sized to the server (`shared_buffers` 4 GB, `work_mem` 256 MB, etc., no per-query tuning, actual values recorded in the results). Reproducibility thresholds are 5% for local engines / 15% for Athena; short queries pass if the difference is 0.05 s / 0.5 s or less (ADR-028). The main PG results use the ADR-028 settings; phase 6 also measures the defaults for Q1–Q3 × heap and index (ADR-030)
 - The benchmark reads per-scale frozen tables: `silver_events` and `silver_pr_labels` in the Glue DB `gh_archive_bench_<layout>_<scale>` (copied from silver with CTAS, never changed after creation). SQL uses only table names; the runner picks the DB (Athena), views (DuckDB) or schema (PG). Runner files are `<engine>_engine.py` (ADR-029)
 - Phase 5 variant tables (ADR-031): `silver_nopart` (E1, no partitions) and `silver_hourly` (E2, INSERT one hour at a time) are built from `silver_day`; `bronze_day` (E5) from the production bronze. Each holds only the tables its experiment reads. The E5 bronze query is `bench/queries/e5/duckdb/q4_label_usage.sql` (frozen; the query name is the same as v1, and it is valid only if its hash matches silver Q4). Tables, query sets and queries per layout are in `LAYOUTS` in `bench/engines/common.py`. Files and bytes read by DuckDB are recorded once, separately from the measurements
+- Second-round measurements (ADR-033): before measuring, merge `bench/preregistration/<session date>.md` (cells to measure, judgment rules, expected directions) by PR. 3 rounds = round 1 is warm-up (not used for the check or tables), rounds 2 and 3 are used for the reproducibility check and direction confirmation, tables use round 3. Thresholds stay as in ADR-028. E2 gains `silver_day_rg24` (one daily file, about 24 row groups). At L, state as a condition that the DuckDB files fit in memory while the PG heap may not
 - Q4 is the daily Top 20 per label by "number of PRs with the label" (`count(distinct repo_id, pr_number)`) (ADR-016)
 - Q1 ranks by the 7-day moving sum of distinct contributors (`rolling_7d_contributors`). Q2 uses first-activity-day cohorts, Q3 compares with the previous day (benchmark queries only; the gold marts keep monthly cohorts and 7-days-earlier comparisons). Benchmark query results have only integer, date and string columns, and no ORDER BY (ADR-021)
 - Development and functional checks on the laptop (XS, S); official measurements kept in `bench/results/` only on EC2 m7i.xlarge On-Demand (us-east-1) (ADR-017)
@@ -131,7 +132,7 @@ bench/spike/       Measurement scripts for the phase 1 spike (size table, etc.)
 2. `bench/results/` is append-only. Never edit or delete existing results.
 3. Recorded automatically in every result row: engine and version, hardware, data location, Iceberg snapshot ID, layout ID, scale, cold/warm, repetition number, git SHA, timestamp.
 4. **No result cache is used in any measurement.**
-5. 5 cold runs, 5 warm runs (excluding 1 warm-up). The representative value is the median; min and max are also recorded (ADR-030. Results up to 2026-12-05 used 3 cold runs). If the difference between two settings is within the reproducibility threshold, write "no difference". For cells that failed the reproducibility check (unstable), write a direction conclusion only if every round differs by more than 1.3× in the same direction, and give the size only as a per-round range (ADR-032).
+5. 5 cold runs, 5 warm runs (excluding 1 warm-up). The representative value is the median; min and max are also recorded (ADR-030. Results up to 2026-12-05 used 3 cold runs). If the difference between two settings is within the reproducibility threshold, write "no difference". For cells that failed the reproducibility check (unstable), write a direction conclusion only if every round differs by more than 1.3× in the same direction, and give the size only as a per-round range (ADR-032). Second-round measurements drop round 1 as a warm-up and judge on rounds 2 and 3 (ADR-033).
 6. Shuffle the query order every round. Never run engines at the same time.
 7. If results across engines (row count + hash of sorted results) differ, mark that measurement invalid and investigate the cause.
 8. Never copy numbers by hand. Tables and charts are generated from the result files by `bench/report/`.
@@ -183,7 +184,7 @@ python ingestion/check_hour_sizes.py 2026-07   # check hourly file sizes and gap
 
 ## 9. Completion criteria per phase
 
-Current phase: **phase 7 (wrap-up)**. Phases 5 and 6 first round done (2026-12-06): `docs/phase5-layout-results.en.md`, `docs/phase6-engine-results.en.md`. Phase 4 interpretation: `docs/phase4-repro-results.md`. Phase 1 results: `docs/spike/phase1-results.md`
+Current phase: **second round of phases 5 and 6 (preparing, ADR-033)**. The first-round finish line is complete through phase 7 (2026-12-12). Phase 5 and 6 first-round results (2026-12-06): `docs/phase5-layout-results.en.md`, `docs/phase6-engine-results.en.md`. Phase 4 interpretation: `docs/phase4-repro-results.md`. Phase 1 results: `docs/spike/phase1-results.md`
 
 | Phase | Key completion criteria |
 |---|---|
@@ -192,7 +193,7 @@ Current phase: **phase 7 (wrap-up)**. Phases 5 and 6 first round done (2026-12-0
 | 2 Cloud + CI ✅ | Terraform (S3 state, scan limit and Budgets, benchmark EC2 module), import the existing EventBridge (new Lambda in phase 3, ADR-020), CI (lint, pytest, plan, OIDC) |
 | 3 Pipeline migration ✅ | **Measure the Snowflake baseline first**, bronze→silver→gold, dbt tests and idempotency, daily job runs without the laptop, Streamlit works the same, Snowflake fully removed |
 | 4 Benchmark harness ✅ | Query v1 frozen, configuration-driven runs, automated metadata and consistency checks, reproducibility check (EC2: 38/44, re-checked in the first phase 6 measurement, ADR-030) |
-| 5 Layout experiments (first round ✅) | First round: E1, E2, E4, E5 × DuckDB, E1, E4 × Athena (S, M) / second round: E3, L |
+| 5 Layout experiments (first round ✅) | First round: E1, E2, E4, E5 × DuckDB, E1, E4 × Athena (S, M) / second round: E3, E2 row group control (`silver_day_rg24`), L (ADR-033) |
 | 6 Engine comparison (first round ✅) | First round: DuckDB, Athena × Q1–Q7 × S, M + PG (heap, index) × Q1–Q3 × M / second round: everything |
 | 7 Wrap-up | README, reproduce on a clean EC2, clean up resources |
 

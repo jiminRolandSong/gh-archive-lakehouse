@@ -196,6 +196,11 @@ def print_summary(rows: list[dict], names: list[str]) -> None:
     for name in names:
         for mode in ["cold", "warm"]:
             picked = [r for r in rows if r["query"] == name and r["mode"] == mode]
+            if (
+                not picked
+            ):  # 실행 제한을 넘어 시간이 없는 칸 (PostgreSQL, ADR-033 결정 8)
+                print(f"{name:26} {mode:4} 측정값 없음")
+                continue
             s = summarize([r["client_seconds"] for r in picked])
             hashes = {r["result_hash"] for r in picked}
             scan = ""

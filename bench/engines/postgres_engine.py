@@ -5,6 +5,8 @@ bench/pg_load.py로 적재한 스키마(<레이아웃>_<규모>_<heap|index>)를
 - 콜드: PostgreSQL 서비스 재시작(공유 버퍼 비우기) + OS 페이지 캐시 비우기 (bench/CACHES.md, Linux만).
   웜: 그대로 실행, 쿼리마다 웜업 1회를 버린다. 쿼리 순서는 라운드마다 섞는다. 결과 캐시 기능은 없다.
 - 시간은 쿼리 실행과 결과 받기만 잰다 (접속, search_path 설정은 뺀다).
+- 실행 제한(query_limit_seconds, ADR-033 결정 8)을 넘은 쿼리는 멈춘다. 그 쿼리·모드의 남은 반복은 하지 않고
+  timed_out 행 하나만 남긴다. 이 행에는 시간·해시 칸이 없어 중앙값과 정합성 계산에 들어가지 않는다.
 - 서버 설정(ADR-028)은 서버가 보고하는 값을 결과 행마다 기록한다. 정식 측정은 설정 파일 값과 같을 때만 된다.
 - 접속 정보는 PG 표준 환경 변수(PGHOST, PGPORT, PGUSER, PGPASSWORD, PGDATABASE)로만 받는다.
 
@@ -72,11 +74,19 @@ def connect(schema: str):
     return conn
 
 
-def run_query(schema: str, sql_text: str) -> dict:
-    """새 접속에서 쿼리 하나를 실행하고 시간과 결과 해시를 돌려준다."""
+def run_query(schema: str, sql_text: str, limit_seconds: int) -> dict | None:
+    """새 접속에서 쿼리 하나를 실행하고 시간과 결과 해시를 돌려준다. 실행 제한을 넘으면 None."""
+    from psycopg.errors import QueryCanceled
+
     with connect(schema) as conn:
+        conn.execute(
+            "select set_config('statement_timeout', %s, false)", [f"{limit_seconds}s"]
+        )
         started = time.perf_counter()
-        rows = conn.execute(sql_text).fetchall()
+        try:
+            rows = conn.execute(sql_text).fetchall()
+        except QueryCanceled:
+            return None
         client_seconds = time.perf_counter() - started
     row_count, result_hash = result_fingerprint(rows)
     return {
@@ -136,15 +146,36 @@ def make_cold(service: str, schema: str) -> bool:
 
 def measure(config, schema, sqls, meta, out: Path, seed: int) -> list[dict]:
     rng = random.Random(seed)
+    limit = config["query_limit_seconds"]
     rows = []
+    over_limit = set()  # 실행 제한을 넘은 (쿼리, 모드)
+
+    def record_over_limit(name: str, mode: str, repeat: int) -> None:
+        over_limit.add((name, mode))
+        row = {
+            **meta,
+            "query": name,
+            "mode": mode,
+            "repeat": repeat,
+            "timed_out": True,
+            "query_limit_seconds": limit,
+            "measured_at": datetime.now(UTC).isoformat(),
+        }
+        append_result(out, row)
+        print(f"{mode:4} #{repeat} {name:26} {limit}초 초과, 남은 반복 건너뜀")
 
     def record(name: str, mode: str, repeat: int) -> None:
+        if (name, mode) in over_limit:
+            return
         cold_ok = make_cold(config["service"], schema) if mode == "cold" else None
         if meta["official"] and mode == "cold" and not cold_ok:
             raise RuntimeError(
                 "재시작·캐시 비우기 실패: 콜드 측정이 성립하지 않아 멈춥니다."
             )
-        run = run_query(schema, sqls[name])
+        run = run_query(schema, sqls[name], limit)
+        if run is None:
+            record_over_limit(name, mode, repeat)
+            return
         cost = query_cost_usd(run["client_seconds"], config["ec2_hourly_usd"])
         row = {
             **meta,
@@ -169,7 +200,8 @@ def measure(config, schema, sqls, meta, out: Path, seed: int) -> list[dict]:
             record(name, "cold", repeat)
     for _ in range(config["warm_warmup"]):
         for name in sqls:
-            run_query(schema, sqls[name])
+            if run_query(schema, sqls[name], limit) is None:
+                record_over_limit(name, "warm", 0)  # 0 = 웜업
     for repeat, order in enumerate(
         round_orders(list(sqls), config["warm_repeats"], rng), 1
     ):
@@ -188,7 +220,7 @@ def main() -> None:
         nargs="+",
         choices=QUERIES,
         default=QUERIES,
-        help="실행할 쿼리 (1차 정식 측정은 Q1~Q3, ADR-015)",
+        help="실행할 쿼리 (L 정식 측정은 Q1·Q5·Q6만, ADR-033 결정 8)",
     )
     parser.add_argument(
         "--settings-id",

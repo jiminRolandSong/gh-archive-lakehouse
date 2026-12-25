@@ -65,7 +65,7 @@ The second round (E3 sorting, L scale, PG on all queries) starts with these thre
 | PostgreSQL | Heap about 14 GB (M 3.28 GB) | With the OS and 4 GB of `shared_buffers` in 16 GB of memory, it **may not fit entirely**. Warm runs may also include disk reads |
 
 - So the PG vs DuckDB difference at L may mix "does it fit in memory" with storage structure. The results document says so, and PG is checked through the disk reads in `EXPLAIN (ANALYZE, BUFFERS)`.
-- The heap and index schemas together are about 29 GB. The preparation PR calculates whether they fit in the 50 GB gp3 disk along with the Parquet copies, the CSV used for loading and temporary sort files.
+- The heap and index schemas together are about 29 GB, so the disk is enlarged (Decision 8).
 - Larger-than-memory for DuckDB is out of scope. Seeing it would take a new ADR that changes the hardware or period, and costs more.
 
 ## Decision 6: Record more about the environment (to investigate the first-round effect)
@@ -78,6 +78,16 @@ The second round (E3 sorting, L scale, PG on all queries) starts with these thre
 - Each partition (day) has 1 file, so Q6 skips **row groups inside a file**, not files. The evidence is the per-row-group `repo_id` range recorded by `inspect_files.py`.
 - Local trial (generated data, 3.93M rows per day, PyIceberg 0.12.0): each day came out as 1 file with 24 row groups, `silver_day_rg24` kept the source row order,
   and the sorted table had consecutive `repo_id` ranges across row groups. This is checked on the real data after the tables are built.
+
+## Decision 8: PostgreSQL at L runs only Q1, Q5 and Q6, with a 10-minute limit per query (added 2026-12-25)
+- Queries per scale: M is heap and index × all queries; **L is heap and index × Q1 (aggregation), Q5 (one day, BRIN) and Q6 (one repo, B-tree)**. This narrows ADR-015's "PG all queries and scales" at L.
+- Why: index Q1 cold already took about 211 s at M, and L may not fit in memory, so queries could take hours.
+  Three queries are enough to see both the change past memory size and the effect of the two indexes. Rounds get about 4 hours longer (about 14 hours with all queries; both are rough estimates from M).
+- **600 s limit per query** (`bench/config/postgres.toml`). A query over the limit is stopped and the remaining repeats of that query and mode (cold or warm) are skipped. Results say "over 10 minutes" instead of a time.
+  The cell counts as "over 10 minutes" even if earlier repeats finished within the limit. The limit is the same at every scale.
+- **The disk grows from gp3 50 GB to 100 GB** (supplements ADR-017). The speed settings (3,000 IOPS, 125 MB/s) don't change. Rough peak use while loading:
+  4 GB OS etc. + 10 GB Parquet copies + 7 GB PG M + 29 GB PG L + 11 GB CSV = about 61 GB, plus temporary sort files.
+- Rejected: all queries (time), leaving PG out of L (the past-memory case couldn't be seen).
 
 ## Results (filled in after measuring)
 - The pre-registration file of the first second-round session, the check results, and cells that came out differently than expected

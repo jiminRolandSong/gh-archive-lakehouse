@@ -8,7 +8,10 @@ warm_warmup = 1
 
 # 정식 측정 환경 (ADR-017). --official은 이 인스턴스에서만 실행된다.
 instance_type = "m7i.xlarge"
-disk = "gp3 50GB, 3000 IOPS, 125MB/s"
+disk = "gp3 100GB, 3000 IOPS, 125MB/s"
+# 쿼리 하나의 실행 제한. 넘으면 멈추고 시간 대신 "제한 초과"로 기록한다 (ADR-033 결정 8).
+# M에서 가장 느린 쿼리는 약 214초(인덱스 Q1 콜드)라 M 결과에는 영향이 없다.
+query_limit_seconds = 600
 # 콜드 = 이 서비스 재시작 + OS 캐시 비우기 (bench/CACHES.md). Amazon Linux 2023의 PostgreSQL 16 서비스 이름.
 service = "postgresql"
 

@@ -7,7 +7,7 @@ warm_warmup = 1
 
 # 정식 측정 환경 (ADR-017). --official은 이 인스턴스에서만 실행된다.
 instance_type = "m7i.xlarge"
-disk = "gp3 50GB, 3000 IOPS, 125MB/s"
+disk = "gp3 100GB, 3000 IOPS, 125MB/s"
 
 # 비용 = 실행 시간 × EC2 시간당 요금 (CLAUDE.md §5-11, ADR-017)
 # 출처: AWS EC2 On-Demand 요금, us-east-1 Linux (2026-11-22 조회)

@@ -57,6 +57,11 @@ def bucket() -> str | None:
 
 
 @st.cache_data(ttl=CACHE_SECONDS)
+def read_json(name: str, key: str):
+    """S3 파일 하나를 읽는다. 실패하면 예외를 던진다 (예외는 캐시되지 않아 다음에 다시 읽는다)."""
+    return json.loads(s3_client().get_object(Bucket=name, Key=key)["Body"].read())
+
+
 def load_json(key: str):
     name = bucket()
     if not name:
@@ -65,11 +70,10 @@ def load_json(key: str):
         )
         return None
     try:
-        body = s3_client().get_object(Bucket=name, Key=key)["Body"].read()
+        return read_json(name, key)
     except Exception as e:  # noqa: BLE001 — 화면에 원인을 보여 주고 나머지 탭은 계속 그린다
         st.error(f"Could not read {key}: {type(e).__name__}")
         return None
-    return json.loads(body)
 
 
 def load_table(name: str) -> pd.DataFrame:

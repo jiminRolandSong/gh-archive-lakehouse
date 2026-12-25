@@ -313,6 +313,6 @@ By the second round, all 3 engines are measured at all 4 scales (first-round sco
 | ~~Instance used as the cost basis for laptop engines~~ | ✅ Decided: actual price of the benchmark EC2 m7i.xlarge (ADR-017) |
 | ~~Q1 rank basis (keep stars vs all events or distinct contributors)~~ | ✅ Decided: 7-day sum of distinct contributors (ADR-021) |
 | ~~Reproducibility threshold (median difference within what %)~~ | ✅ Decided: local 5% / Athena 15%; short queries pass if the difference is 0.05 s / 0.5 s or less. Hashes, row counts and bytes scanned must be identical (ADR-028) |
-| PG stop threshold at the L scale (load time, disk) | In the second-round pre-registration file (ADR-033 Decision 1). Measured at M: COPY 53.7 s, heap 3.28 GB → estimated L about 4 min and 14 GB |
+| ~~PG stop threshold at the L scale (load time, disk)~~ | ✅ Decided: drop PG L if loading a schema takes over 60 minutes or the disk runs out; 10 minutes per query (`bench/preregistration/2026-12-26.md`, ADR-033 Decision 8). Measured at M: COPY 53.7 s, heap 3.28 GB → estimated L about 4 min and 14 GB |
 | ~~PG settings (defaults vs tuned)~~ | ✅ Decided: one configuration sized to the server (`shared_buffers` 4 GB, `work_mem` 256 MB, etc.), no per-query tuning. Defaults measured once for Q1 only, for the record (ADR-028). Follow-up: the defaults were faster on Q1 (serial sort vs parallel sort), so phase 6 also measures the defaults for Q1–Q3 × heap, index (ADR-030) |
 | ~~Alternative if silver is "too small"~~ | ✅ Decided: not too small, no alternative needed (ADR-015 §5) |

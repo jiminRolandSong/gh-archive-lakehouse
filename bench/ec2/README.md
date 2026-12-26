@@ -76,10 +76,12 @@ cat ~/session.log                          # 마지막 줄이 "끝"
 ## 5. 결과 받기 (노트북 PowerShell)
 ```powershell
 $bucket = terraform -chdir=infra/terraform/main output -raw lake_bucket
-aws s3 sync s3://$bucket/bench-results/ bench/results/ --exclude "logs/*" --dryrun   # 새 파일만 나오는지 먼저 본다
-aws s3 sync s3://$bucket/bench-results/ bench/results/ --exclude "logs/*"
+$pick = @("--exclude", "*", "--include", "*<시작 날짜>*", "--include", "*<끝난 날짜>*", "--exclude", "logs/*")   # UTC, 예: 20261225와 20261226
+aws s3 sync s3://$bucket/bench-results/ bench/results/ $pick --dryrun   # 이번 세션 파일만 나오는지 먼저 본다
+aws s3 sync s3://$bucket/bench-results/ bench/results/ $pick
 git status --short bench/results           # 기존 파일이 바뀐 것(M)이 없어야 한다
 ```
+날짜로 고르지 않으면 지난 결과까지 다시 받으려고 한다. Windows의 git은 줄바꿈을 바꿔 두어서 같은 내용도 크기가 다르기 때문이다 (2026-12-26에 확인).
 
 ## 6. 리포트
 에이전트가 새 결과 파일을 커밋하고 표와 그래프를 만든다. 1차 리포트를 덮지 않게 다른 폴더에 쓴다.

@@ -22,6 +22,7 @@ REGION = "us-east-1"
 GOLD_PREFIX = "exports/gold"
 INSIGHT_KEY = "exports/insights/latest.json"
 CACHE_SECONDS = 600  # 매일 한 번 바뀌는 파일이라 10분이면 충분하다
+BAR_COLOR = "#338ced"
 
 st.set_page_config(
     page_title="GH Archive Analytics",
@@ -79,6 +80,91 @@ def load_json(key: str):
 def load_table(name: str) -> pd.DataFrame:
     rows = load_json(f"{GOLD_PREFIX}/{name}.json")
     return pd.DataFrame(rows or [])
+
+
+# ── Charts ────────────────────────────────────────────────────────
+
+
+def ranking_chart(df: pd.DataFrame, name: str, value: str, value_label: str):
+    """순위 표를 가로 막대로 그린다. df는 1위가 첫 행이어야 한다."""
+    fig = px.bar(df, x=value, y=name, orientation="h", text=value)
+    fig.update_traces(
+        marker_color=BAR_COLOR,
+        texttemplate="%{x:,}",
+        textposition="outside",
+        cliponaxis=False,
+        hovertemplate="%{y}<br>" + value_label + ": %{x:,}<extra></extra>",
+    )
+    fig.update_xaxes(title=value_label, tickformat=",")
+    fig.update_yaxes(
+        title=None,
+        type="category",  # 라벨 이름이 "2024"처럼 숫자여도 이름으로 다룬다
+        autorange="reversed",  # 1위를 맨 위에
+        dtick=1,  # 자리가 좁아도 이름을 건너뛰지 않는다
+        automargin=True,
+    )
+    # 동점이면 20행을 넘으므로 높이를 행 수에 맞춘다
+    fig.update_layout(height=100 + 26 * len(df), margin=dict(t=10, r=60), bargap=0.3)
+    return fig
+
+
+def categories_by_volume(df: pd.DataFrame) -> list[str]:
+    totals = df.groupby("event_category")["event_count"].sum()
+    return list(totals.sort_values(ascending=False).index)
+
+
+def event_count_chart(df: pd.DataFrame):
+    """분류마다 작은 그래프 하나. 분류별 건수가 1,000배 넘게 달라 y축을 따로 쓴다."""
+    fig = px.line(
+        df,
+        x="date_day",
+        y="event_count",
+        facet_col="event_category",
+        facet_col_wrap=3,
+        facet_row_spacing=0.1,
+        facet_col_spacing=0.06,
+        category_orders={"event_category": categories_by_volume(df)},
+    )
+    fig.update_traces(
+        line=dict(color=BAR_COLOR, width=2),
+        hovertemplate="%{x|%b %d}: %{y:,}<extra></extra>",
+    )
+    fig.for_each_annotation(lambda a: a.update(text=a.text.split("=")[-1]))
+    fig.update_xaxes(title=None, tickformat="%b %d", nticks=5)
+    fig.update_yaxes(title=None, matches=None, showticklabels=True, rangemode="tozero")
+    fig.update_layout(height=620, margin=dict(t=30))
+    return fig
+
+
+def growth_chart(df: pd.DataFrame):
+    """분류 × 날짜 증감률. 색은 ±100%에서 자르고, 실제 값은 마우스를 올리면 보인다."""
+    table = df.pivot(index="event_category", columns="date_day", values="growth_pct")
+    table = table.reindex(categories_by_volume(df))
+    dark = st.context.theme.type == "dark"
+    middle = "#383838" if dark else "#efefef"
+    fig = px.imshow(
+        table,
+        aspect="auto",
+        zmin=-100,
+        zmax=100,
+        color_continuous_scale=["#e34948", middle, BAR_COLOR],
+    )
+    fig.update_traces(
+        xgap=2,
+        ygap=2,
+        hovertemplate="%{y}, %{x|%b %d}: %{z:+,.1f}%<extra></extra>",
+    )
+    fig.update_xaxes(title=None, tickformat="%b %d", showgrid=False)
+    fig.update_yaxes(title=None, dtick=1, showgrid=False)
+    fig.update_coloraxes(
+        colorbar=dict(
+            title=None,
+            tickvals=[-100, 0, 100],
+            ticktext=["−100%", "0%", "+100% or more"],
+        )
+    )
+    fig.update_layout(height=380, margin=dict(t=10))
+    return fig
 
 
 # ── Sidebar ───────────────────────────────────────────────────────
@@ -152,6 +238,17 @@ with tab_trending:
         )
 
         if not repos_df.empty:
+            st.subheader(f"Top 20 Trending Repos — {selected_date}")
+            st.plotly_chart(
+                ranking_chart(
+                    repos_df,
+                    "repo_name",
+                    "rolling_7d_contributors",
+                    "7-day rolling contributors",
+                ),
+                width="stretch",
+            )
+
             st.dataframe(
                 repos_df[
                     [
@@ -163,29 +260,17 @@ with tab_trending:
                         "rolling_7d_forks",
                     ]
                 ],
+                column_config={
+                    "trending_rank": "Rank",
+                    "repo_name": "Repository",
+                    "rolling_7d_contributors": "Contributors (7d rolling)",
+                    "unique_contributors": "Contributors (this day)",
+                    "rolling_7d_stars": "Stars (7d)",
+                    "rolling_7d_forks": "Forks (7d)",
+                },
                 width="stretch",
                 hide_index=True,
             )
-
-            fig = px.bar(
-                repos_df,
-                x="repo_name",
-                y="rolling_7d_contributors",
-                color="rolling_7d_contributors",
-                color_continuous_scale="Blues",
-                labels={
-                    "repo_name": "Repository",
-                    "rolling_7d_contributors": "7-Day Rolling Contributors",
-                },
-                title=f"Top 20 Trending Repos — {selected_date}",
-            )
-            fig.update_layout(
-                coloraxis_showscale=False,
-                plot_bgcolor="rgba(0,0,0,0)",
-                paper_bgcolor="rgba(0,0,0,0)",
-            )
-            fig.update_xaxes(showticklabels=False)
-            st.plotly_chart(fig, width="stretch")
         else:
             st.info("No data available for the selected date.")
 
@@ -199,56 +284,22 @@ with tab_activity:
     if trends_df.empty:
         st.info("No data available in mart_activity_trends.")
     else:
-        trends_df["date_day"] = pd.to_datetime(trends_df["date_day"]).dt.date
-        trends_df = trends_df.sort_values(
-            ["date_day", "event_count"], ascending=[True, False]
-        )
+        trends_df["date_day"] = pd.to_datetime(trends_df["date_day"])
+        trends_df = trends_df.sort_values("date_day")
 
-        fig_count = px.line(
-            trends_df,
-            x="date_day",
-            y="event_count",
-            color="event_category",
-            markers=True,
-            labels={
-                "date_day": "Date",
-                "event_count": "Event Count",
-                "event_category": "Category",
-            },
-            title="Daily Event Count by Category (Last 30 Days)",
-            color_discrete_sequence=px.colors.qualitative.Set2,
-        )
-        fig_count.update_layout(
-            plot_bgcolor="rgba(0,0,0,0)",
-            paper_bgcolor="rgba(0,0,0,0)",
-            legend=dict(orientation="h", yanchor="bottom", y=1.02),
-        )
-        st.plotly_chart(fig_count, width="stretch")
+        st.subheader("Daily Event Count by Category (Last 30 Days)")
+        st.caption("Each chart has its own scale. Compare shapes, not heights.")
+        st.plotly_chart(event_count_chart(trends_df), width="stretch")
 
         st.subheader("Week-over-Week Growth Rate")
         wow_df = trends_df.dropna(subset=["wow_growth_rate"])
         if not wow_df.empty:
-            fig_wow = px.line(
-                wow_df,
-                x="date_day",
-                y="wow_growth_rate",
-                color="event_category",
-                markers=True,
-                labels={
-                    "date_day": "Date",
-                    "wow_growth_rate": "WoW Growth Rate",
-                    "event_category": "Category",
-                },
-                title="Week-over-Week Growth Rate by Category",
-                color_discrete_sequence=px.colors.qualitative.Set2,
+            st.caption(
+                "Compared with the same weekday one week earlier. "
+                "Blue is growth, red is decline. Hover for the exact rate."
             )
-            fig_wow.add_hline(y=0, line_dash="dash", line_color="gray", opacity=0.5)
-            fig_wow.update_layout(
-                plot_bgcolor="rgba(0,0,0,0)",
-                paper_bgcolor="rgba(0,0,0,0)",
-                legend=dict(orientation="h", yanchor="bottom", y=1.02),
-            )
-            st.plotly_chart(fig_wow, width="stretch")
+            wow_df = wow_df.assign(growth_pct=wow_df["wow_growth_rate"] * 100)
+            st.plotly_chart(growth_chart(wow_df), width="stretch")
         else:
             st.info("No WoW growth rate data available yet (needs 7 days of history).")
 
@@ -264,33 +315,23 @@ with tab_labels:
     else:
         latest_day = all_labels_df["date_day"].max()
         labels_df = all_labels_df[all_labels_df["date_day"] == latest_day].sort_values(
-            "labeled_pr_count", ascending=True
+            ["daily_rank", "label_name"]
         )
 
-        fig = px.bar(
-            labels_df,
-            x="labeled_pr_count",
-            y="label_name",
-            orientation="h",
-            color="labeled_pr_count",
-            color_continuous_scale="Teal",
-            text="labeled_pr_count",
-            labels={"labeled_pr_count": "Labeled PRs", "label_name": "Label"},
-            title=f"Top 20 PR Labels — {latest_day}",
+        st.subheader(f"Top 20 PR Labels — {latest_day}")
+        st.plotly_chart(
+            ranking_chart(labels_df, "label_name", "labeled_pr_count", "Labeled PRs"),
+            width="stretch",
         )
-        fig.update_traces(textposition="outside")
-        fig.update_layout(
-            coloraxis_showscale=False,
-            plot_bgcolor="rgba(0,0,0,0)",
-            paper_bgcolor="rgba(0,0,0,0)",
-            yaxis=dict(automargin=True),
-        )
-        st.plotly_chart(fig, width="stretch")
 
         st.dataframe(
-            labels_df.sort_values("daily_rank")[
-                ["daily_rank", "label_name", "labeled_pr_count", "unique_repos"]
-            ],
+            labels_df[["daily_rank", "label_name", "labeled_pr_count", "unique_repos"]],
+            column_config={
+                "daily_rank": "Rank",
+                "label_name": "Label",
+                "labeled_pr_count": "Labeled PRs",
+                "unique_repos": "Repositories",
+            },
             width="stretch",
             hide_index=True,
         )

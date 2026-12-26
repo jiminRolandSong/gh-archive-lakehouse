@@ -2,6 +2,8 @@
 
 한국어 · [English](README.md)
 
+**[▶ 라이브 대시보드 (Streamlit)](https://gh-archive-lakehouse.streamlit.app/)**: 아래 파이프라인이 매일 만드는 인기 저장소, 활동 추이, PR 라벨, AI 요약을 볼 수 있습니다.
+
 GitHub 이벤트 데이터([GH Archive](https://www.gharchive.org/))를 S3 위 Apache Iceberg 테이블로 저장하고,
 **같은 데이터와 같은 쿼리**를 테이블 저장 방식만, 또는 쿼리 엔진만 바꿔 가며 측정한 뒤,
 결과가 **왜** 다른지를 데이터가 저장된 구조로 설명하는 프로젝트입니다.

@@ -2,6 +2,8 @@
 
 [한국어](README.ko.md) · English
 
+**[▶ Live dashboard (Streamlit)](https://gh-archive-lakehouse.streamlit.app/)**: trending repos, activity trends, PR labels and a daily AI summary, built by the pipeline below.
+
 I store GitHub event data ([GH Archive](https://www.gharchive.org/)) as Apache Iceberg tables on S3,
 run **the same queries on the same data** while changing only the table layout or only the query engine,
 and explain **why** the results differ by looking at how the data is stored.

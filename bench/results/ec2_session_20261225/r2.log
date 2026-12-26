@@ -1,0 +1,1242 @@
+cold #1 q1_trending_repos             1.088s  rows 111
+cold #1 q7a_all_columns               1.160s  rows 1
+cold #1 q7b_two_columns               0.152s  rows 1
+cold #1 q6_one_repo                   0.257s  rows 1
+cold #1 q3_language_trends            1.286s  rows 9
+cold #1 q2_contributor_retention      0.465s  rows 1
+cold #1 q4_label_usage                0.047s  rows 20
+cold #1 q5_one_day                    0.665s  rows 16
+cold #2 q3_language_trends            1.267s  rows 9
+cold #2 q4_label_usage                0.048s  rows 20
+cold #2 q1_trending_repos             1.047s  rows 111
+cold #2 q2_contributor_retention      0.504s  rows 1
+cold #2 q7a_all_columns               1.261s  rows 1
+cold #2 q6_one_repo                   0.287s  rows 1
+cold #2 q5_one_day                    0.702s  rows 16
+cold #2 q7b_two_columns               0.125s  rows 1
+cold #3 q3_language_trends            1.344s  rows 9
+cold #3 q2_contributor_retention      0.504s  rows 1
+cold #3 q6_one_repo                   0.247s  rows 1
+cold #3 q7a_all_columns               1.158s  rows 1
+cold #3 q4_label_usage                0.045s  rows 20
+cold #3 q7b_two_columns               0.117s  rows 1
+cold #3 q1_trending_repos             1.102s  rows 111
+cold #3 q5_one_day                    0.664s  rows 16
+cold #4 q1_trending_repos             1.139s  rows 111
+cold #4 q2_contributor_retention      0.493s  rows 1
+cold #4 q6_one_repo                   0.281s  rows 1
+cold #4 q7a_all_columns               1.258s  rows 1
+cold #4 q5_one_day                    0.703s  rows 16
+cold #4 q4_label_usage                0.061s  rows 20
+cold #4 q3_language_trends            1.403s  rows 9
+cold #4 q7b_two_columns               0.134s  rows 1
+cold #5 q5_one_day                    0.738s  rows 16
+cold #5 q7a_all_columns               1.266s  rows 1
+cold #5 q6_one_repo                   0.285s  rows 1
+cold #5 q3_language_trends            1.342s  rows 9
+cold #5 q4_label_usage                0.061s  rows 20
+cold #5 q7b_two_columns               0.130s  rows 1
+cold #5 q1_trending_repos             1.100s  rows 111
+cold #5 q2_contributor_retention      0.492s  rows 1
+warm #1 q5_one_day                    0.499s  rows 16
+warm #1 q2_contributor_retention      0.349s  rows 1
+warm #1 q3_language_trends            1.056s  rows 9
+warm #1 q1_trending_repos             0.880s  rows 111
+warm #1 q6_one_repo                   0.109s  rows 1
+warm #1 q4_label_usage                0.006s  rows 20
+warm #1 q7a_all_columns               0.761s  rows 1
+warm #1 q7b_two_columns               0.062s  rows 1
+warm #2 q2_contributor_retention      0.349s  rows 1
+warm #2 q6_one_repo                   0.110s  rows 1
+warm #2 q5_one_day                    0.527s  rows 16
+warm #2 q7a_all_columns               0.744s  rows 1
+warm #2 q7b_two_columns               0.063s  rows 1
+warm #2 q4_label_usage                0.006s  rows 20
+warm #2 q1_trending_repos             0.897s  rows 111
+warm #2 q3_language_trends            1.046s  rows 9
+warm #3 q1_trending_repos             0.876s  rows 111
+warm #3 q5_one_day                    0.505s  rows 16
+warm #3 q7b_two_columns               0.065s  rows 1
+warm #3 q7a_all_columns               0.736s  rows 1
+warm #3 q3_language_trends            1.056s  rows 9
+warm #3 q4_label_usage                0.006s  rows 20
+warm #3 q2_contributor_retention      0.346s  rows 1
+warm #3 q6_one_repo                   0.109s  rows 1
+warm #4 q7a_all_columns               0.734s  rows 1
+warm #4 q1_trending_repos             0.934s  rows 111
+warm #4 q5_one_day                    0.500s  rows 16
+warm #4 q6_one_repo                   0.106s  rows 1
+warm #4 q4_label_usage                0.007s  rows 20
+warm #4 q2_contributor_retention      0.340s  rows 1
+warm #4 q3_language_trends            1.055s  rows 9
+warm #4 q7b_two_columns               0.065s  rows 1
+warm #5 q7b_two_columns               0.062s  rows 1
+warm #5 q2_contributor_retention      0.389s  rows 1
+warm #5 q4_label_usage                0.006s  rows 20
+warm #5 q3_language_trends            1.092s  rows 9
+warm #5 q1_trending_repos             0.886s  rows 111
+warm #5 q5_one_day                    0.509s  rows 16
+warm #5 q6_one_repo                   0.108s  rows 1
+warm #5 q7a_all_columns               0.786s  rows 1
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q1_trending_repos          cold 1.100s (1.047~1.139), 해시 1개
+q1_trending_repos          warm 0.886s (0.876~0.934), 해시 1개
+q2_contributor_retention   cold 0.493s (0.465~0.504), 해시 1개
+q2_contributor_retention   warm 0.349s (0.340~0.389), 해시 1개
+q3_language_trends         cold 1.342s (1.267~1.403), 해시 1개
+q3_language_trends         warm 1.056s (1.046~1.092), 해시 1개
+q4_label_usage             cold 0.048s (0.045~0.061), 해시 1개
+q4_label_usage             warm 0.006s (0.006~0.007), 해시 1개
+q5_one_day                 cold 0.702s (0.664~0.738), 해시 1개
+q5_one_day                 warm 0.505s (0.499~0.527), 해시 1개
+q6_one_repo                cold 0.281s (0.247~0.287), 해시 1개
+q6_one_repo                warm 0.109s (0.106~0.110), 해시 1개
+q7a_all_columns            cold 1.258s (1.158~1.266), 해시 1개
+q7a_all_columns            warm 0.744s (0.734~0.786), 해시 1개
+q7b_two_columns            cold 0.130s (0.117~0.152), 해시 1개
+q7b_two_columns            warm 0.063s (0.062~0.065), 해시 1개
+
+결과: /home/ec2-user/gh-archive-lakehouse/bench/results/duckdb_silver_day_s_20261225T173200Z.jsonl
+cold #1 q5_one_day                    0.667s  rows 16
+cold #2 q5_one_day                    0.722s  rows 16
+cold #3 q5_one_day                    0.739s  rows 16
+cold #4 q5_one_day                    0.715s  rows 16
+cold #5 q5_one_day                    0.669s  rows 16
+warm #1 q5_one_day                    0.526s  rows 16
+warm #2 q5_one_day                    0.544s  rows 16
+warm #3 q5_one_day                    0.532s  rows 16
+warm #4 q5_one_day                    0.517s  rows 16
+warm #5 q5_one_day                    0.515s  rows 16
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q5_one_day                 cold 0.715s (0.667~0.739), 해시 1개
+q5_one_day                 warm 0.526s (0.515~0.544), 해시 1개
+
+결과: /home/ec2-user/gh-archive-lakehouse/bench/results/duckdb_silver_nopart_s_20261225T173354Z.jsonl
+cold #1 q1_trending_repos             0.599s  rows 111
+cold #1 q2_contributor_retention      0.264s  rows 1
+cold #1 q3_language_trends            0.486s  rows 9
+cold #2 q1_trending_repos             0.605s  rows 111
+cold #2 q2_contributor_retention      0.258s  rows 1
+cold #2 q3_language_trends            0.491s  rows 9
+cold #3 q2_contributor_retention      0.282s  rows 1
+cold #3 q3_language_trends            0.492s  rows 9
+cold #3 q1_trending_repos             0.596s  rows 111
+cold #4 q2_contributor_retention      0.275s  rows 1
+cold #4 q3_language_trends            0.520s  rows 9
+cold #4 q1_trending_repos             0.605s  rows 111
+cold #5 q2_contributor_retention      0.279s  rows 1
+cold #5 q3_language_trends            0.492s  rows 9
+cold #5 q1_trending_repos             0.604s  rows 111
+warm #1 q2_contributor_retention      0.183s  rows 1
+warm #1 q1_trending_repos             0.524s  rows 111
+warm #1 q3_language_trends            0.405s  rows 9
+warm #2 q1_trending_repos             0.514s  rows 111
+warm #2 q2_contributor_retention      0.186s  rows 1
+warm #2 q3_language_trends            0.409s  rows 9
+warm #3 q1_trending_repos             0.516s  rows 111
+warm #3 q2_contributor_retention      0.190s  rows 1
+warm #3 q3_language_trends            0.406s  rows 9
+warm #4 q2_contributor_retention      0.190s  rows 1
+warm #4 q3_language_trends            0.410s  rows 9
+warm #4 q1_trending_repos             0.506s  rows 111
+warm #5 q3_language_trends            0.410s  rows 9
+warm #5 q2_contributor_retention      0.186s  rows 1
+warm #5 q1_trending_repos             0.522s  rows 111
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q1_trending_repos          cold 0.604s (0.596~0.605), 해시 1개
+q1_trending_repos          warm 0.516s (0.506~0.524), 해시 1개
+q2_contributor_retention   cold 0.275s (0.258~0.282), 해시 1개
+q2_contributor_retention   warm 0.186s (0.183~0.190), 해시 1개
+q3_language_trends         cold 0.492s (0.486~0.520), 해시 1개
+q3_language_trends         warm 0.409s (0.405~0.410), 해시 1개
+
+결과: /home/ec2-user/gh-archive-lakehouse/bench/results/duckdb_silver_hourly_s_20261225T173410Z.jsonl
+cold #1 q3_language_trends            0.589s  rows 9
+cold #1 q6_one_repo                   0.109s  rows 1
+cold #1 q1_trending_repos             0.654s  rows 111
+cold #1 q2_contributor_retention      0.292s  rows 1
+cold #2 q2_contributor_retention      0.283s  rows 1
+cold #2 q3_language_trends            0.593s  rows 9
+cold #2 q1_trending_repos             0.697s  rows 111
+cold #2 q6_one_repo                   0.135s  rows 1
+cold #3 q3_language_trends            0.606s  rows 9
+cold #3 q2_contributor_retention      0.318s  rows 1
+cold #3 q1_trending_repos             0.701s  rows 111
+cold #3 q6_one_repo                   0.124s  rows 1
+cold #4 q6_one_repo                   0.110s  rows 1
+cold #4 q3_language_trends            0.573s  rows 9
+cold #4 q2_contributor_retention      0.287s  rows 1
+cold #4 q1_trending_repos             0.686s  rows 111
+cold #5 q2_contributor_retention      0.291s  rows 1
+cold #5 q3_language_trends            0.573s  rows 9
+cold #5 q6_one_repo                   0.124s  rows 1
+cold #5 q1_trending_repos             0.668s  rows 111
+warm #1 q6_one_repo                   0.047s  rows 1
+warm #1 q2_contributor_retention      0.210s  rows 1
+warm #1 q3_language_trends            0.484s  rows 9
+warm #1 q1_trending_repos             0.592s  rows 111
+warm #2 q6_one_repo                   0.045s  rows 1
+warm #2 q3_language_trends            0.497s  rows 9
+warm #2 q1_trending_repos             0.589s  rows 111
+warm #2 q2_contributor_retention      0.214s  rows 1
+warm #3 q6_one_repo                   0.048s  rows 1
+warm #3 q1_trending_repos             0.588s  rows 111
+warm #3 q3_language_trends            0.497s  rows 9
+warm #3 q2_contributor_retention      0.217s  rows 1
+warm #4 q2_contributor_retention      0.216s  rows 1
+warm #4 q1_trending_repos             0.596s  rows 111
+warm #4 q3_language_trends            0.487s  rows 9
+warm #4 q6_one_repo                   0.048s  rows 1
+warm #5 q3_language_trends            0.494s  rows 9
+warm #5 q6_one_repo                   0.047s  rows 1
+warm #5 q2_contributor_retention      0.212s  rows 1
+warm #5 q1_trending_repos             0.596s  rows 111
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q1_trending_repos          cold 0.686s (0.654~0.701), 해시 1개
+q1_trending_repos          warm 0.592s (0.588~0.596), 해시 1개
+q2_contributor_retention   cold 0.291s (0.283~0.318), 해시 1개
+q2_contributor_retention   warm 0.214s (0.210~0.217), 해시 1개
+q3_language_trends         cold 0.589s (0.573~0.606), 해시 1개
+q3_language_trends         warm 0.494s (0.484~0.497), 해시 1개
+q6_one_repo                cold 0.124s (0.109~0.135), 해시 1개
+q6_one_repo                warm 0.047s (0.045~0.048), 해시 1개
+
+결과: /home/ec2-user/gh-archive-lakehouse/bench/results/duckdb_silver_day_rg24_s_20261225T173447Z.jsonl
+cold #1 q6_one_repo                   0.049s  rows 1
+cold #2 q6_one_repo                   0.050s  rows 1
+cold #3 q6_one_repo                   0.050s  rows 1
+cold #4 q6_one_repo                   0.037s  rows 1
+cold #5 q6_one_repo                   0.049s  rows 1
+warm #1 q6_one_repo                   0.008s  rows 1
+warm #2 q6_one_repo                   0.008s  rows 1
+warm #3 q6_one_repo                   0.009s  rows 1
+warm #4 q6_one_repo                   0.008s  rows 1
+warm #5 q6_one_repo                   0.010s  rows 1
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q6_one_repo                cold 0.049s (0.037~0.050), 해시 1개
+q6_one_repo                warm 0.008s (0.008~0.010), 해시 1개
+
+결과: /home/ec2-user/gh-archive-lakehouse/bench/results/duckdb_silver_day_sorted_s_20261225T173536Z.jsonl
+cold #1 q4_label_usage                1.974s  rows 20
+cold #2 q4_label_usage                2.356s  rows 20
+cold #3 q4_label_usage                2.397s  rows 20
+cold #4 q4_label_usage                2.414s  rows 20
+cold #5 q4_label_usage                2.374s  rows 20
+warm #1 q4_label_usage                0.522s  rows 20
+warm #2 q4_label_usage                0.521s  rows 20
+warm #3 q4_label_usage                0.501s  rows 20
+warm #4 q4_label_usage                0.533s  rows 20
+warm #5 q4_label_usage                0.505s  rows 20
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q4_label_usage             cold 2.374s (1.974~2.414), 해시 1개
+q4_label_usage             warm 0.521s (0.501~0.533), 해시 1개
+
+결과: /home/ec2-user/gh-archive-lakehouse/bench/results/duckdb_bronze_day_s_20261225T173545Z.jsonl
+cold #1 q7b_two_columns               0.249s  rows 1
+cold #1 q5_one_day                    0.678s  rows 16
+cold #1 q4_label_usage                0.063s  rows 145
+cold #1 q2_contributor_retention      1.367s  rows 28
+cold #1 q1_trending_repos             3.766s  rows 736
+cold #1 q6_one_repo                   1.135s  rows 7
+cold #1 q3_language_trends            3.470s  rows 63
+cold #1 q7a_all_columns               5.432s  rows 1
+cold #2 q5_one_day                    0.668s  rows 16
+cold #2 q6_one_repo                   1.141s  rows 7
+cold #2 q7a_all_columns               5.810s  rows 1
+cold #2 q2_contributor_retention      1.356s  rows 28
+cold #2 q4_label_usage                0.053s  rows 145
+cold #2 q7b_two_columns               0.254s  rows 1
+cold #2 q3_language_trends            3.450s  rows 63
+cold #2 q1_trending_repos             3.803s  rows 736
+cold #3 q1_trending_repos             3.865s  rows 736
+cold #3 q3_language_trends            3.453s  rows 63
+cold #3 q5_one_day                    0.704s  rows 16
+cold #3 q2_contributor_retention      1.404s  rows 28
+cold #3 q4_label_usage                0.050s  rows 145
+cold #3 q7b_two_columns               0.260s  rows 1
+cold #3 q6_one_repo                   1.404s  rows 7
+cold #3 q7a_all_columns               5.842s  rows 1
+cold #4 q3_language_trends            3.477s  rows 63
+cold #4 q7a_all_columns               5.451s  rows 1
+cold #4 q6_one_repo                   1.473s  rows 7
+cold #4 q2_contributor_retention      1.368s  rows 28
+cold #4 q7b_two_columns               0.252s  rows 1
+cold #4 q1_trending_repos             3.794s  rows 736
+cold #4 q4_label_usage                0.067s  rows 145
+cold #4 q5_one_day                    0.687s  rows 16
+cold #5 q3_language_trends            3.526s  rows 63
+cold #5 q2_contributor_retention      1.413s  rows 28
+cold #5 q7b_two_columns               0.286s  rows 1
+cold #5 q4_label_usage                0.064s  rows 145
+cold #5 q7a_all_columns               5.427s  rows 1
+cold #5 q6_one_repo                   1.504s  rows 7
+cold #5 q1_trending_repos             3.707s  rows 736
+cold #5 q5_one_day                    0.700s  rows 16
+warm #1 q3_language_trends            3.176s  rows 63
+warm #1 q4_label_usage                0.011s  rows 145
+warm #1 q6_one_repo                   0.331s  rows 7
+warm #1 q2_contributor_retention      1.182s  rows 28
+warm #1 q1_trending_repos             3.697s  rows 736
+warm #1 q5_one_day                    0.487s  rows 16
+warm #1 q7a_all_columns               2.163s  rows 1
+warm #1 q7b_two_columns               0.198s  rows 1
+warm #2 q3_language_trends            3.211s  rows 63
+warm #2 q7a_all_columns               2.166s  rows 1
+warm #2 q6_one_repo                   0.332s  rows 7
+warm #2 q1_trending_repos             3.649s  rows 736
+warm #2 q5_one_day                    0.512s  rows 16
+warm #2 q2_contributor_retention      1.259s  rows 28
+warm #2 q4_label_usage                0.012s  rows 145
+warm #2 q7b_two_columns               0.200s  rows 1
+warm #3 q2_contributor_retention      1.242s  rows 28
+warm #3 q1_trending_repos             3.621s  rows 736
+warm #3 q6_one_repo                   0.338s  rows 7
+warm #3 q7b_two_columns               0.197s  rows 1
+warm #3 q3_language_trends            3.288s  rows 63
+warm #3 q4_label_usage                0.011s  rows 145
+warm #3 q5_one_day                    0.497s  rows 16
+warm #3 q7a_all_columns               2.162s  rows 1
+warm #4 q1_trending_repos             3.509s  rows 736
+warm #4 q5_one_day                    0.520s  rows 16
+warm #4 q4_label_usage                0.012s  rows 145
+warm #4 q7b_two_columns               0.190s  rows 1
+warm #4 q7a_all_columns               2.145s  rows 1
+warm #4 q2_contributor_retention      1.188s  rows 28
+warm #4 q6_one_repo                   0.331s  rows 7
+warm #4 q3_language_trends            2.993s  rows 63
+warm #5 q5_one_day                    0.509s  rows 16
+warm #5 q2_contributor_retention      1.247s  rows 28
+warm #5 q3_language_trends            3.263s  rows 63
+warm #5 q7b_two_columns               0.190s  rows 1
+warm #5 q1_trending_repos             3.690s  rows 736
+warm #5 q7a_all_columns               2.162s  rows 1
+warm #5 q6_one_repo                   0.330s  rows 7
+warm #5 q4_label_usage                0.011s  rows 145
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q1_trending_repos          cold 3.794s (3.707~3.865), 해시 1개
+q1_trending_repos          warm 3.649s (3.509~3.697), 해시 1개
+q2_contributor_retention   cold 1.368s (1.356~1.413), 해시 1개
+q2_contributor_retention   warm 1.242s (1.182~1.259), 해시 1개
+q3_language_trends         cold 3.470s (3.450~3.526), 해시 1개
+q3_language_trends         warm 3.211s (2.993~3.288), 해시 1개
+q4_label_usage             cold 0.063s (0.050~0.067), 해시 1개
+q4_label_usage             warm 0.011s (0.011~0.012), 해시 1개
+q5_one_day                 cold 0.687s (0.668~0.704), 해시 1개
+q5_one_day                 warm 0.509s (0.487~0.520), 해시 1개
+q6_one_repo                cold 1.404s (1.135~1.504), 해시 1개
+q6_one_repo                warm 0.331s (0.330~0.338), 해시 1개
+q7a_all_columns            cold 5.451s (5.427~5.842), 해시 1개
+q7a_all_columns            warm 2.162s (2.145~2.166), 해시 1개
+q7b_two_columns            cold 0.254s (0.249~0.286), 해시 1개
+q7b_two_columns            warm 0.197s (0.190~0.200), 해시 1개
+
+결과: /home/ec2-user/gh-archive-lakehouse/bench/results/duckdb_silver_day_m_20261225T173607Z.jsonl
+cold #1 q5_one_day                    1.445s  rows 16
+cold #2 q5_one_day                    1.761s  rows 16
+cold #3 q5_one_day                    1.778s  rows 16
+cold #4 q5_one_day                    1.825s  rows 16
+cold #5 q5_one_day                    1.792s  rows 16
+warm #1 q5_one_day                    0.641s  rows 16
+warm #2 q5_one_day                    0.656s  rows 16
+warm #3 q5_one_day                    0.651s  rows 16
+warm #4 q5_one_day                    0.652s  rows 16
+warm #5 q5_one_day                    0.671s  rows 16
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q5_one_day                 cold 1.778s (1.445~1.825), 해시 1개
+q5_one_day                 warm 0.652s (0.641~0.671), 해시 1개
+
+결과: /home/ec2-user/gh-archive-lakehouse/bench/results/duckdb_silver_nopart_m_20261225T173941Z.jsonl
+cold #1 q1_trending_repos             3.594s  rows 736
+cold #1 q3_language_trends            2.894s  rows 63
+cold #1 q2_contributor_retention      1.364s  rows 28
+cold #2 q2_contributor_retention      1.261s  rows 28
+cold #2 q3_language_trends            2.892s  rows 63
+cold #2 q1_trending_repos             3.668s  rows 736
+cold #3 q3_language_trends            2.877s  rows 63
+cold #3 q2_contributor_retention      1.350s  rows 28
+cold #3 q1_trending_repos             3.629s  rows 736
+cold #4 q2_contributor_retention      1.349s  rows 28
+cold #4 q3_language_trends            2.820s  rows 63
+cold #4 q1_trending_repos             3.664s  rows 736
+cold #5 q2_contributor_retention      1.357s  rows 28
+cold #5 q1_trending_repos             3.672s  rows 736
+cold #5 q3_language_trends            2.884s  rows 63
+warm #1 q3_language_trends            2.530s  rows 63
+warm #1 q1_trending_repos             3.345s  rows 736
+warm #1 q2_contributor_retention      1.128s  rows 28
+warm #2 q1_trending_repos             3.347s  rows 736
+warm #2 q2_contributor_retention      1.122s  rows 28
+warm #2 q3_language_trends            2.476s  rows 63
+warm #3 q2_contributor_retention      1.113s  rows 28
+warm #3 q3_language_trends            2.487s  rows 63
+warm #3 q1_trending_repos             3.316s  rows 736
+warm #4 q1_trending_repos             3.321s  rows 736
+warm #4 q2_contributor_retention      1.132s  rows 28
+warm #4 q3_language_trends            2.476s  rows 63
+warm #5 q1_trending_repos             3.297s  rows 736
+warm #5 q3_language_trends            2.475s  rows 63
+warm #5 q2_contributor_retention      1.121s  rows 28
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q1_trending_repos          cold 3.664s (3.594~3.672), 해시 1개
+q1_trending_repos          warm 3.321s (3.297~3.347), 해시 1개
+q2_contributor_retention   cold 1.350s (1.261~1.364), 해시 1개
+q2_contributor_retention   warm 1.122s (1.113~1.132), 해시 1개
+q3_language_trends         cold 2.884s (2.820~2.894), 해시 1개
+q3_language_trends         warm 2.476s (2.475~2.530), 해시 1개
+
+결과: /home/ec2-user/gh-archive-lakehouse/bench/results/duckdb_silver_hourly_m_20261225T174001Z.jsonl
+cold #1 q2_contributor_retention      1.544s  rows 28
+cold #1 q6_one_repo                   1.560s  rows 7
+cold #1 q1_trending_repos             4.022s  rows 736
+cold #1 q3_language_trends            3.389s  rows 63
+cold #2 q1_trending_repos             4.122s  rows 736
+cold #2 q2_contributor_retention      1.474s  rows 28
+cold #2 q6_one_repo                   1.542s  rows 7
+cold #2 q3_language_trends            3.317s  rows 63
+cold #3 q1_trending_repos             4.052s  rows 736
+cold #3 q3_language_trends            3.306s  rows 63
+cold #3 q2_contributor_retention      1.525s  rows 28
+cold #3 q6_one_repo                   1.574s  rows 7
+cold #4 q2_contributor_retention      1.588s  rows 28
+cold #4 q1_trending_repos             3.996s  rows 736
+cold #4 q3_language_trends            3.342s  rows 63
+cold #4 q6_one_repo                   1.567s  rows 7
+cold #5 q6_one_repo                   1.966s  rows 7
+cold #5 q2_contributor_retention      1.659s  rows 28
+cold #5 q1_trending_repos             4.088s  rows 736
+cold #5 q3_language_trends            3.373s  rows 63
+warm #1 q3_language_trends            2.874s  rows 63
+warm #1 q2_contributor_retention      1.287s  rows 28
+warm #1 q1_trending_repos             3.655s  rows 736
+warm #1 q6_one_repo                   0.279s  rows 7
+warm #2 q2_contributor_retention      1.277s  rows 28
+warm #2 q1_trending_repos             3.695s  rows 736
+warm #2 q3_language_trends            2.947s  rows 63
+warm #2 q6_one_repo                   0.280s  rows 7
+warm #3 q3_language_trends            2.967s  rows 63
+warm #3 q2_contributor_retention      1.283s  rows 28
+warm #3 q1_trending_repos             3.733s  rows 736
+warm #3 q6_one_repo                   0.281s  rows 7
+warm #4 q2_contributor_retention      1.251s  rows 28
+warm #4 q6_one_repo                   0.282s  rows 7
+warm #4 q3_language_trends            2.890s  rows 63
+warm #4 q1_trending_repos             3.715s  rows 736
+warm #5 q1_trending_repos             3.727s  rows 736
+warm #5 q3_language_trends            3.050s  rows 63
+warm #5 q2_contributor_retention      1.286s  rows 28
+warm #5 q6_one_repo                   0.271s  rows 7
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q1_trending_repos          cold 4.052s (3.996~4.122), 해시 1개
+q1_trending_repos          warm 3.715s (3.655~3.733), 해시 1개
+q2_contributor_retention   cold 1.544s (1.474~1.659), 해시 1개
+q2_contributor_retention   warm 1.283s (1.251~1.287), 해시 1개
+q3_language_trends         cold 3.342s (3.306~3.389), 해시 1개
+q3_language_trends         warm 2.947s (2.874~3.050), 해시 1개
+q6_one_repo                cold 1.567s (1.542~1.966), 해시 1개
+q6_one_repo                warm 0.280s (0.271~0.282), 해시 1개
+
+결과: /home/ec2-user/gh-archive-lakehouse/bench/results/duckdb_silver_day_rg24_m_20261225T174150Z.jsonl
+cold #1 q6_one_repo                   0.066s  rows 7
+cold #2 q6_one_repo                   0.054s  rows 7
+cold #3 q6_one_repo                   0.052s  rows 7
+cold #4 q6_one_repo                   0.054s  rows 7
+cold #5 q6_one_repo                   0.054s  rows 7
+warm #1 q6_one_repo                   0.017s  rows 7
+warm #2 q6_one_repo                   0.017s  rows 7
+warm #3 q6_one_repo                   0.017s  rows 7
+warm #4 q6_one_repo                   0.017s  rows 7
+warm #5 q6_one_repo                   0.017s  rows 7
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q6_one_repo                cold 0.054s (0.052~0.066), 해시 1개
+q6_one_repo                warm 0.017s (0.017~0.017), 해시 1개
+
+결과: /home/ec2-user/gh-archive-lakehouse/bench/results/duckdb_silver_day_sorted_m_20261225T174405Z.jsonl
+cold #1 q4_label_usage               17.458s  rows 145
+cold #2 q4_label_usage               17.632s  rows 145
+cold #3 q4_label_usage               17.613s  rows 145
+cold #4 q4_label_usage               17.723s  rows 145
+cold #5 q4_label_usage               17.603s  rows 145
+warm #1 q4_label_usage                3.022s  rows 145
+warm #2 q4_label_usage                3.078s  rows 145
+warm #3 q4_label_usage                3.162s  rows 145
+warm #4 q4_label_usage                3.102s  rows 145
+warm #5 q4_label_usage                3.125s  rows 145
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q4_label_usage             cold 17.613s (17.458~17.723), 해시 1개
+q4_label_usage             warm 3.102s (3.022~3.162), 해시 1개
+
+결과: /home/ec2-user/gh-archive-lakehouse/bench/results/duckdb_bronze_day_m_20261225T174414Z.jsonl
+cold #1 q4_label_usage                0.089s  rows 620
+cold #1 q3_language_trends           16.799s  rows 270
+cold #1 q7a_all_columns              26.211s  rows 1
+cold #1 q7b_two_columns               2.890s  rows 1
+cold #1 q2_contributor_retention      6.326s  rows 465
+cold #1 q6_one_repo                   7.113s  rows 30
+cold #1 q5_one_day                    0.664s  rows 16
+cold #1 q1_trending_repos            18.444s  rows 3043
+cold #2 q7b_two_columns               2.743s  rows 1
+cold #2 q6_one_repo                   7.512s  rows 30
+cold #2 q1_trending_repos            18.767s  rows 3043
+cold #2 q7a_all_columns              26.215s  rows 1
+cold #2 q4_label_usage                0.092s  rows 620
+cold #2 q5_one_day                    0.649s  rows 16
+cold #2 q3_language_trends           16.619s  rows 270
+cold #2 q2_contributor_retention      5.991s  rows 465
+cold #3 q3_language_trends           16.661s  rows 270
+cold #3 q6_one_repo                   7.091s  rows 30
+cold #3 q4_label_usage                0.095s  rows 620
+cold #3 q7b_two_columns               2.826s  rows 1
+cold #3 q5_one_day                    0.688s  rows 16
+cold #3 q2_contributor_retention      5.857s  rows 465
+cold #3 q7a_all_columns              26.209s  rows 1
+cold #3 q1_trending_repos            18.553s  rows 3043
+cold #4 q7b_two_columns               2.751s  rows 1
+cold #4 q4_label_usage                0.091s  rows 620
+cold #4 q2_contributor_retention      6.014s  rows 465
+cold #4 q6_one_repo                   7.094s  rows 30
+cold #4 q7a_all_columns              26.655s  rows 1
+cold #4 q3_language_trends           16.646s  rows 270
+cold #4 q1_trending_repos            18.710s  rows 3043
+cold #4 q5_one_day                    0.718s  rows 16
+cold #5 q5_one_day                    0.714s  rows 16
+cold #5 q7b_two_columns               2.740s  rows 1
+cold #5 q4_label_usage                0.094s  rows 620
+cold #5 q3_language_trends           16.621s  rows 270
+cold #5 q2_contributor_retention      5.878s  rows 465
+cold #5 q7a_all_columns              26.201s  rows 1
+cold #5 q1_trending_repos            18.652s  rows 3043
+cold #5 q6_one_repo                   7.114s  rows 30
+warm #1 q5_one_day                    0.500s  rows 16
+warm #1 q7a_all_columns               9.271s  rows 1
+warm #1 q2_contributor_retention      5.198s  rows 465
+warm #1 q7b_two_columns               0.755s  rows 1
+warm #1 q3_language_trends           13.724s  rows 270
+warm #1 q4_label_usage                0.044s  rows 620
+warm #1 q6_one_repo                   1.271s  rows 30
+warm #1 q1_trending_repos            18.334s  rows 3043
+warm #2 q4_label_usage                0.045s  rows 620
+warm #2 q6_one_repo                   1.288s  rows 30
+warm #2 q1_trending_repos            18.179s  rows 3043
+warm #2 q5_one_day                    0.505s  rows 16
+warm #2 q7a_all_columns               9.222s  rows 1
+warm #2 q3_language_trends           13.764s  rows 270
+warm #2 q2_contributor_retention      5.337s  rows 465
+warm #2 q7b_two_columns               0.795s  rows 1
+warm #3 q2_contributor_retention      5.240s  rows 465
+warm #3 q5_one_day                    0.492s  rows 16
+warm #3 q7b_two_columns               0.737s  rows 1
+warm #3 q3_language_trends           13.662s  rows 270
+warm #3 q4_label_usage                0.044s  rows 620
+warm #3 q6_one_repo                   1.268s  rows 30
+warm #3 q1_trending_repos            17.983s  rows 3043
+warm #3 q7a_all_columns               9.243s  rows 1
+warm #4 q5_one_day                    0.512s  rows 16
+warm #4 q1_trending_repos            18.421s  rows 3043
+warm #4 q7a_all_columns               9.232s  rows 1
+warm #4 q7b_two_columns               0.739s  rows 1
+warm #4 q6_one_repo                   1.260s  rows 30
+warm #4 q4_label_usage                0.043s  rows 620
+warm #4 q3_language_trends           13.801s  rows 270
+warm #4 q2_contributor_retention      5.172s  rows 465
+warm #5 q7b_two_columns               0.761s  rows 1
+warm #5 q3_language_trends           14.006s  rows 270
+warm #5 q7a_all_columns               9.199s  rows 1
+warm #5 q4_label_usage                0.048s  rows 620
+warm #5 q1_trending_repos            17.940s  rows 3043
+warm #5 q5_one_day                    0.502s  rows 16
+warm #5 q6_one_repo                   1.269s  rows 30
+warm #5 q2_contributor_retention      5.186s  rows 465
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q1_trending_repos          cold 18.652s (18.444~18.767), 해시 1개
+q1_trending_repos          warm 18.179s (17.940~18.421), 해시 1개
+q2_contributor_retention   cold 5.991s (5.857~6.326), 해시 1개
+q2_contributor_retention   warm 5.198s (5.172~5.337), 해시 1개
+q3_language_trends         cold 16.646s (16.619~16.799), 해시 1개
+q3_language_trends         warm 13.764s (13.662~14.006), 해시 1개
+q4_label_usage             cold 0.092s (0.089~0.095), 해시 1개
+q4_label_usage             warm 0.044s (0.043~0.048), 해시 1개
+q5_one_day                 cold 0.688s (0.649~0.718), 해시 1개
+q5_one_day                 warm 0.502s (0.492~0.512), 해시 1개
+q6_one_repo                cold 7.113s (7.091~7.512), 해시 1개
+q6_one_repo                warm 1.269s (1.260~1.288), 해시 1개
+q7a_all_columns            cold 26.211s (26.201~26.655), 해시 1개
+q7a_all_columns            warm 9.232s (9.199~9.271), 해시 1개
+q7b_two_columns            cold 2.751s (2.740~2.890), 해시 1개
+q7b_two_columns            warm 0.755s (0.737~0.795), 해시 1개
+
+결과: /home/ec2-user/gh-archive-lakehouse/bench/results/duckdb_silver_day_l_20261225T174609Z.jsonl
+cold #1 q3_language_trends            3.467s  engine   2.894s  scan     63.1MB  rows 9
+cold #1 q2_contributor_retention      2.405s  engine   1.841s  scan     19.4MB  rows 1
+cold #1 q1_trending_repos             3.673s  engine   3.168s  scan     33.0MB  rows 111
+cold #1 q7a_all_columns               4.082s  engine   3.607s  scan    116.6MB  rows 1
+cold #1 q7b_two_columns               1.248s  engine   0.895s  scan     13.9MB  rows 1
+cold #1 q5_one_day                    1.689s  engine   1.318s  scan     26.6MB  rows 16
+cold #1 q6_one_repo                   1.913s  engine   1.449s  scan     33.0MB  rows 1
+cold #1 q4_label_usage                1.033s  engine   0.686s  scan      0.0MB  rows 20
+cold #2 q7a_all_columns               3.882s  engine   3.524s  scan    116.6MB  rows 1
+cold #2 q2_contributor_retention      2.169s  engine   1.750s  scan     19.4MB  rows 1
+cold #2 q5_one_day                    1.912s  engine   1.433s  scan     26.6MB  rows 16
+cold #2 q4_label_usage                1.052s  engine   0.655s  scan      0.0MB  rows 20
+cold #2 q1_trending_repos             3.896s  engine   3.476s  scan     33.0MB  rows 111
+cold #2 q3_language_trends            2.597s  engine   2.229s  scan     63.1MB  rows 9
+cold #2 q7b_two_columns               1.704s  engine   1.207s  scan     13.9MB  rows 1
+cold #2 q6_one_repo                   1.692s  engine   1.306s  scan     33.0MB  rows 1
+cold #3 q3_language_trends            2.774s  engine   2.371s  scan     63.1MB  rows 9
+cold #3 q4_label_usage                1.474s  engine   0.929s  scan      0.0MB  rows 20
+cold #3 q6_one_repo                   2.805s  engine   2.371s  scan     33.0MB  rows 1
+cold #3 q7a_all_columns               3.869s  engine   3.542s  scan    116.6MB  rows 1
+cold #3 q2_contributor_retention      2.350s  engine   1.961s  scan     19.4MB  rows 1
+cold #3 q1_trending_repos             2.807s  engine   2.248s  scan     33.0MB  rows 111
+cold #3 q7b_two_columns               2.585s  engine   1.888s  scan     13.9MB  rows 1
+cold #3 q5_one_day                    4.106s  engine   3.604s  scan     26.6MB  rows 16
+cold #4 q7b_two_columns               1.475s  engine   1.074s  scan     13.9MB  rows 1
+cold #4 q2_contributor_retention      2.574s  engine   2.157s  scan     19.4MB  rows 1
+cold #4 q4_label_usage                1.037s  engine   0.614s  scan      0.0MB  rows 20
+cold #4 q7a_all_columns               4.309s  engine   3.897s  scan    116.6MB  rows 1
+cold #4 q3_language_trends            2.791s  engine   2.426s  scan     63.1MB  rows 9
+cold #4 q6_one_repo                   1.706s  engine   1.211s  scan     33.0MB  rows 1
+cold #4 q1_trending_repos             6.999s  engine   6.412s  scan     33.0MB  rows 111
+cold #4 q5_one_day                    1.898s  engine   1.511s  scan     26.6MB  rows 16
+cold #5 q1_trending_repos             3.873s  engine   3.317s  scan     33.0MB  rows 111
+cold #5 q6_one_repo                   1.980s  engine   1.439s  scan     33.0MB  rows 1
+cold #5 q3_language_trends            3.457s  engine   2.868s  scan     63.1MB  rows 9
+cold #5 q2_contributor_retention      2.354s  engine   1.950s  scan     19.4MB  rows 1
+cold #5 q4_label_usage                1.702s  engine   1.325s  scan      0.0MB  rows 20
+cold #5 q7b_two_columns               1.256s  engine   0.945s  scan     13.9MB  rows 1
+cold #5 q7a_all_columns               4.952s  engine   4.466s  scan    116.6MB  rows 1
+cold #5 q5_one_day                    1.693s  engine   1.353s  scan     26.6MB  rows 16
+warm #1 q7b_two_columns               1.325s  engine   0.910s  scan     13.9MB  rows 1
+warm #1 q3_language_trends            3.014s  engine   2.533s  scan     63.1MB  rows 9
+warm #1 q2_contributor_retention      2.553s  engine   2.105s  scan     19.4MB  rows 1
+warm #1 q5_one_day                    1.699s  engine   1.397s  scan     26.6MB  rows 16
+warm #1 q1_trending_repos             3.018s  engine   2.489s  scan     33.0MB  rows 111
+warm #1 q6_one_repo                   2.372s  engine   1.978s  scan     33.0MB  rows 1
+warm #1 q4_label_usage                1.308s  engine   0.716s  scan      0.0MB  rows 20
+warm #1 q7a_all_columns               4.950s  engine   4.459s  scan    116.6MB  rows 1
+warm #2 q1_trending_repos             3.042s  engine   2.498s  scan     33.0MB  rows 111
+warm #2 q7b_two_columns               1.256s  engine   0.913s  scan     13.9MB  rows 1
+warm #2 q2_contributor_retention      2.141s  engine   1.712s  scan     19.4MB  rows 1
+warm #2 q3_language_trends            3.739s  engine   3.246s  scan     63.1MB  rows 9
+warm #2 q6_one_repo                   1.919s  engine   1.487s  scan     33.0MB  rows 1
+warm #2 q5_one_day                    2.581s  engine   2.154s  scan     26.6MB  rows 16
+warm #2 q4_label_usage                1.307s  engine   0.828s  scan      0.0MB  rows 20
+warm #2 q7a_all_columns               3.911s  engine   3.416s  scan    116.6MB  rows 1
+warm #3 q1_trending_repos             3.903s  engine   3.430s  scan     33.0MB  rows 111
+warm #3 q6_one_repo                   2.167s  engine   1.647s  scan     33.0MB  rows 1
+warm #3 q7b_two_columns               3.012s  engine   2.618s  scan     13.9MB  rows 1
+warm #3 q3_language_trends            2.580s  engine   2.148s  scan     63.1MB  rows 9
+warm #3 q5_one_day                    4.119s  engine   3.684s  scan     26.6MB  rows 16
+warm #3 q2_contributor_retention      2.818s  engine   2.312s  scan     19.4MB  rows 1
+warm #3 q7a_all_columns               4.111s  engine   3.599s  scan    116.6MB  rows 1
+warm #3 q4_label_usage                1.264s  engine   0.842s  scan      0.0MB  rows 20
+warm #4 q7a_all_columns               4.098s  engine   3.796s  scan    116.6MB  rows 1
+warm #4 q7b_two_columns               1.474s  engine   0.937s  scan     13.9MB  rows 1
+warm #4 q6_one_repo                   1.700s  engine   1.212s  scan     33.0MB  rows 1
+warm #4 q4_label_usage                1.306s  engine   0.719s  scan      0.0MB  rows 20
+warm #4 q1_trending_repos             2.840s  engine   2.441s  scan     33.0MB  rows 111
+warm #4 q5_one_day                    2.596s  engine   2.211s  scan     26.6MB  rows 16
+warm #4 q3_language_trends            3.885s  engine   3.430s  scan     63.1MB  rows 9
+warm #4 q2_contributor_retention      3.219s  engine   2.782s  scan     19.4MB  rows 1
+warm #5 q6_one_repo                   1.718s  engine   1.215s  scan     33.0MB  rows 1
+warm #5 q4_label_usage                1.069s  engine   0.692s  scan      0.0MB  rows 20
+warm #5 q7a_all_columns               5.881s  engine   5.311s  scan    116.6MB  rows 1
+warm #5 q2_contributor_retention      4.526s  engine   4.038s  scan     19.4MB  rows 1
+warm #5 q5_one_day                    2.152s  engine   1.740s  scan     26.6MB  rows 16
+warm #5 q7b_two_columns               1.285s  engine   0.917s  scan     13.9MB  rows 1
+warm #5 q3_language_trends            2.999s  engine   2.397s  scan     63.1MB  rows 9
+warm #5 q1_trending_repos             2.592s  engine   2.229s  scan     33.0MB  rows 111
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q1_trending_repos          cold 3.873s (2.807~6.999), scan 33.0MB, 해시 1개
+q1_trending_repos          warm 3.018s (2.592~3.903), scan 33.0MB, 해시 1개
+q2_contributor_retention   cold 2.354s (2.169~2.574), scan 19.4MB, 해시 1개
+q2_contributor_retention   warm 2.818s (2.141~4.526), scan 19.4MB, 해시 1개
+q3_language_trends         cold 2.791s (2.597~3.467), scan 63.1MB, 해시 1개
+q3_language_trends         warm 3.014s (2.580~3.885), scan 63.1MB, 해시 1개
+q4_label_usage             cold 1.052s (1.033~1.702), scan 0.0MB, 해시 1개
+q4_label_usage             warm 1.306s (1.069~1.308), scan 0.0MB, 해시 1개
+q5_one_day                 cold 1.898s (1.689~4.106), scan 26.6MB, 해시 1개
+q5_one_day                 warm 2.581s (1.699~4.119), scan 26.6MB, 해시 1개
+q6_one_repo                cold 1.913s (1.692~2.805), scan 33.0MB, 해시 1개
+q6_one_repo                warm 1.919s (1.700~2.372), scan 33.0MB, 해시 1개
+q7a_all_columns            cold 4.082s (3.869~4.952), scan 116.6MB, 해시 1개
+q7a_all_columns            warm 4.111s (3.911~5.881), scan 116.6MB, 해시 1개
+q7b_two_columns            cold 1.475s (1.248~2.585), scan 13.9MB, 해시 1개
+q7b_two_columns            warm 1.325s (1.256~3.012), scan 13.9MB, 해시 1개
+
+결과: /home/ec2-user/gh-archive-lakehouse/bench/results/athena_silver_day_s_20261225T175843Z.jsonl
+cold #1 q5_one_day                    2.580s  engine   2.198s  scan     33.0MB  rows 16
+cold #2 q5_one_day                    1.934s  engine   1.553s  scan     33.0MB  rows 16
+cold #3 q5_one_day                    2.137s  engine   1.629s  scan     33.0MB  rows 16
+cold #4 q5_one_day                    2.367s  engine   1.789s  scan     33.0MB  rows 16
+cold #5 q5_one_day                    2.155s  engine   1.604s  scan     33.0MB  rows 16
+warm #1 q5_one_day                    2.139s  engine   1.539s  scan     33.0MB  rows 16
+warm #2 q5_one_day                    2.156s  engine   1.720s  scan     33.0MB  rows 16
+warm #3 q5_one_day                    1.899s  engine   1.605s  scan     33.0MB  rows 16
+warm #4 q5_one_day                    2.557s  engine   2.100s  scan     33.0MB  rows 16
+warm #5 q5_one_day                    2.797s  engine   2.269s  scan     33.0MB  rows 16
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q5_one_day                 cold 2.155s (1.934~2.580), scan 33.0MB, 해시 1개
+q5_one_day                 warm 2.156s (1.899~2.797), scan 33.0MB, 해시 1개
+
+결과: /home/ec2-user/gh-archive-lakehouse/bench/results/athena_silver_nopart_s_20261225T180236Z.jsonl
+cold #1 q3_language_trends            4.140s  engine   3.624s  scan    427.5MB  rows 63
+cold #1 q7a_all_columns               8.505s  engine   8.139s  scan    794.9MB  rows 1
+cold #1 q4_label_usage                1.293s  engine   0.837s  scan      0.3MB  rows 145
+cold #1 q6_one_repo                   1.976s  engine   1.637s  scan    228.8MB  rows 7
+cold #1 q1_trending_repos             3.292s  engine   2.875s  scan    228.8MB  rows 736
+cold #1 q7b_two_columns               1.892s  engine   1.365s  scan     96.3MB  rows 1
+cold #1 q5_one_day                    3.023s  engine   2.557s  scan     26.6MB  rows 16
+cold #1 q2_contributor_retention      2.776s  engine   2.373s  scan    135.0MB  rows 28
+cold #2 q6_one_repo                   1.888s  engine   1.540s  scan    228.8MB  rows 7
+cold #2 q7b_two_columns               2.593s  engine   2.135s  scan     96.3MB  rows 1
+cold #2 q7a_all_columns               7.791s  engine   7.423s  scan    794.9MB  rows 1
+cold #2 q2_contributor_retention      4.994s  engine   4.390s  scan    135.0MB  rows 28
+cold #2 q3_language_trends            4.328s  engine   3.920s  scan    427.5MB  rows 63
+cold #2 q4_label_usage                1.282s  engine   0.799s  scan      0.3MB  rows 145
+cold #2 q5_one_day                    2.350s  engine   1.844s  scan     26.6MB  rows 16
+cold #2 q1_trending_repos             3.989s  engine   3.509s  scan    228.8MB  rows 736
+cold #3 q6_one_repo                   3.689s  engine   3.301s  scan    228.8MB  rows 7
+cold #3 q7b_two_columns               1.559s  engine   1.065s  scan     96.3MB  rows 1
+cold #3 q2_contributor_retention      2.601s  engine   2.220s  scan    135.0MB  rows 28
+cold #3 q5_one_day                    3.426s  engine   2.939s  scan     26.6MB  rows 16
+cold #3 q3_language_trends            3.529s  engine   2.998s  scan    427.5MB  rows 63
+cold #3 q7a_all_columns               8.651s  engine   8.219s  scan    794.9MB  rows 1
+cold #3 q4_label_usage                1.519s  engine   0.996s  scan      0.3MB  rows 145
+cold #3 q1_trending_repos             4.812s  engine   4.356s  scan    228.8MB  rows 736
+cold #4 q1_trending_repos             4.381s  engine   3.893s  scan    228.8MB  rows 736
+cold #4 q5_one_day                    2.138s  engine   1.738s  scan     26.6MB  rows 16
+cold #4 q6_one_repo                   2.584s  engine   2.183s  scan    228.8MB  rows 7
+cold #4 q3_language_trends            6.496s  engine   6.047s  scan    427.5MB  rows 63
+cold #4 q7b_two_columns               1.699s  engine   1.347s  scan     96.3MB  rows 1
+cold #4 q4_label_usage                1.287s  engine   0.817s  scan      0.3MB  rows 145
+cold #4 q7a_all_columns               8.684s  engine   8.223s  scan    794.9MB  rows 1
+cold #4 q2_contributor_retention      5.675s  engine   5.135s  scan    135.0MB  rows 28
+cold #5 q3_language_trends            6.340s  engine   5.647s  scan    427.5MB  rows 63
+cold #5 q5_one_day                    1.935s  engine   1.412s  scan     26.6MB  rows 16
+cold #5 q4_label_usage                2.147s  engine   1.601s  scan      0.3MB  rows 145
+cold #5 q2_contributor_retention      3.047s  engine   2.509s  scan    135.0MB  rows 28
+cold #5 q1_trending_repos             5.756s  engine   5.312s  scan    228.8MB  rows 736
+cold #5 q6_one_repo                   2.146s  engine   1.758s  scan    228.8MB  rows 7
+cold #5 q7b_two_columns               2.796s  engine   2.219s  scan     96.3MB  rows 1
+cold #5 q7a_all_columns               8.891s  engine   8.464s  scan    794.9MB  rows 1
+warm #1 q3_language_trends            6.793s  engine   6.211s  scan    427.5MB  rows 63
+warm #1 q7b_two_columns               1.723s  engine   1.216s  scan     96.3MB  rows 1
+warm #1 q1_trending_repos             3.322s  engine   2.871s  scan    228.8MB  rows 736
+warm #1 q6_one_repo                   2.575s  engine   2.105s  scan    228.8MB  rows 7
+warm #1 q2_contributor_retention      3.917s  engine   3.511s  scan    135.0MB  rows 28
+warm #1 q7a_all_columns               9.090s  engine   8.643s  scan    794.9MB  rows 1
+warm #1 q5_one_day                    1.713s  engine   1.323s  scan     26.6MB  rows 16
+warm #1 q4_label_usage                1.707s  engine   1.127s  scan      0.3MB  rows 145
+warm #2 q4_label_usage                1.313s  engine   0.725s  scan      0.3MB  rows 145
+warm #2 q1_trending_repos             4.605s  engine   4.170s  scan    228.8MB  rows 736
+warm #2 q7a_all_columns               9.362s  engine   8.997s  scan    794.9MB  rows 1
+warm #2 q6_one_repo                   1.940s  engine   1.522s  scan    228.8MB  rows 7
+warm #2 q3_language_trends            3.277s  engine   2.738s  scan    427.5MB  rows 63
+warm #2 q5_one_day                    1.939s  engine   1.467s  scan     26.6MB  rows 16
+warm #2 q2_contributor_retention      3.016s  engine   2.587s  scan    135.0MB  rows 28
+warm #2 q7b_two_columns               1.524s  engine   1.153s  scan     96.3MB  rows 1
+warm #3 q5_one_day                    2.797s  engine   2.277s  scan     26.6MB  rows 16
+warm #3 q7a_all_columns               8.942s  engine   8.513s  scan    794.9MB  rows 1
+warm #3 q1_trending_repos             4.438s  engine   3.977s  scan    228.8MB  rows 736
+warm #3 q3_language_trends            4.532s  engine   4.067s  scan    427.5MB  rows 63
+warm #3 q7b_two_columns               1.264s  engine   0.940s  scan     96.3MB  rows 1
+warm #3 q6_one_repo                   2.143s  engine   1.750s  scan    228.8MB  rows 7
+warm #3 q4_label_usage                1.271s  engine   0.825s  scan      0.3MB  rows 145
+warm #3 q2_contributor_retention      4.345s  engine   3.884s  scan    135.0MB  rows 28
+warm #4 q5_one_day                    1.912s  engine   1.419s  scan     26.6MB  rows 16
+warm #4 q6_one_repo                   2.781s  engine   2.329s  scan    228.8MB  rows 7
+warm #4 q3_language_trends            3.442s  engine   3.003s  scan    427.5MB  rows 63
+warm #4 q4_label_usage                1.484s  engine   1.014s  scan      0.3MB  rows 145
+warm #4 q7a_all_columns               8.243s  engine   7.786s  scan    794.9MB  rows 1
+warm #4 q7b_two_columns               3.244s  engine   2.715s  scan     96.3MB  rows 1
+warm #4 q2_contributor_retention      2.594s  engine   2.118s  scan    135.0MB  rows 28
+warm #4 q1_trending_repos             9.595s  engine   8.967s  scan    228.8MB  rows 736
+warm #5 q3_language_trends            4.758s  engine   4.240s  scan    427.5MB  rows 63
+warm #5 q4_label_usage                1.923s  engine   1.552s  scan      0.3MB  rows 145
+warm #5 q7a_all_columns               8.886s  engine   8.551s  scan    794.9MB  rows 1
+warm #5 q6_one_repo                   2.578s  engine   2.027s  scan    228.8MB  rows 7
+warm #5 q2_contributor_retention      4.553s  engine   4.027s  scan    135.0MB  rows 28
+warm #5 q5_one_day                    2.603s  engine   2.036s  scan     26.6MB  rows 16
+warm #5 q7b_two_columns               2.124s  engine   1.831s  scan     96.3MB  rows 1
+warm #5 q1_trending_repos             3.730s  engine   3.162s  scan    228.8MB  rows 736
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q1_trending_repos          cold 4.381s (3.292~5.756), scan 228.8MB, 해시 1개
+q1_trending_repos          warm 4.438s (3.322~9.595), scan 228.8MB, 해시 1개
+q2_contributor_retention   cold 3.047s (2.601~5.675), scan 135.0MB, 해시 1개
+q2_contributor_retention   warm 3.917s (2.594~4.553), scan 135.0MB, 해시 1개
+q3_language_trends         cold 4.328s (3.529~6.496), scan 427.5MB, 해시 1개
+q3_language_trends         warm 4.532s (3.277~6.793), scan 427.5MB, 해시 1개
+q4_label_usage             cold 1.293s (1.282~2.147), scan 0.3MB, 해시 1개
+q4_label_usage             warm 1.484s (1.271~1.923), scan 0.3MB, 해시 1개
+q5_one_day                 cold 2.350s (1.935~3.426), scan 26.6MB, 해시 1개
+q5_one_day                 warm 1.939s (1.713~2.797), scan 26.6MB, 해시 1개
+q6_one_repo                cold 2.146s (1.888~3.689), scan 228.8MB, 해시 1개
+q6_one_repo                warm 2.575s (1.940~2.781), scan 228.8MB, 해시 1개
+q7a_all_columns            cold 8.651s (7.791~8.891), scan 794.9MB, 해시 1개
+q7a_all_columns            warm 8.942s (8.243~9.362), scan 794.9MB, 해시 1개
+q7b_two_columns            cold 1.892s (1.559~2.796), scan 96.3MB, 해시 1개
+q7b_two_columns            warm 1.723s (1.264~3.244), scan 96.3MB, 해시 1개
+
+결과: /home/ec2-user/gh-archive-lakehouse/bench/results/athena_silver_day_m_20261225T180302Z.jsonl
+cold #1 q5_one_day                    2.372s  engine   1.964s  scan    262.6MB  rows 16
+cold #2 q5_one_day                    2.144s  engine   1.740s  scan    262.6MB  rows 16
+cold #3 q5_one_day                    2.155s  engine   1.664s  scan    262.6MB  rows 16
+cold #4 q5_one_day                    2.582s  engine   2.211s  scan    262.6MB  rows 16
+cold #5 q5_one_day                    2.138s  engine   1.664s  scan    262.6MB  rows 16
+warm #1 q5_one_day                    2.786s  engine   2.494s  scan    262.6MB  rows 16
+warm #2 q5_one_day                    2.143s  engine   1.694s  scan    262.6MB  rows 16
+warm #3 q5_one_day                    2.999s  engine   2.467s  scan    262.6MB  rows 16
+warm #4 q5_one_day                    3.250s  engine   2.776s  scan    262.6MB  rows 16
+warm #5 q5_one_day                    4.591s  engine   4.253s  scan    262.6MB  rows 16
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q5_one_day                 cold 2.155s (2.138~2.582), scan 262.6MB, 해시 1개
+q5_one_day                 warm 2.999s (2.143~4.591), scan 262.6MB, 해시 1개
+
+결과: /home/ec2-user/gh-archive-lakehouse/bench/results/athena_silver_nopart_m_20261225T180839Z.jsonl
+cold #1 q7b_two_columns               2.138s  engine   1.814s  scan    430.3MB  rows 1
+cold #1 q2_contributor_retention      4.166s  engine   3.634s  scan    584.7MB  rows 465
+cold #1 q3_language_trends           13.068s  engine  12.694s  scan   1913.4MB  rows 270
+cold #1 q1_trending_repos             5.718s  engine   4.833s  scan   1001.7MB  rows 3043
+cold #1 q6_one_repo                   3.441s  engine   2.883s  scan   1001.7MB  rows 30
+cold #1 q7a_all_columns               9.362s  engine   8.967s  scan   3514.8MB  rows 1
+cold #1 q4_label_usage                1.774s  engine   1.250s  scan      2.0MB  rows 620
+cold #1 q5_one_day                    2.571s  engine   2.179s  scan     26.6MB  rows 16
+cold #2 q5_one_day                    1.966s  engine   1.475s  scan     26.6MB  rows 16
+cold #2 q7b_two_columns               1.900s  engine   1.415s  scan    430.3MB  rows 1
+cold #2 q1_trending_repos             5.197s  engine   4.335s  scan   1001.7MB  rows 3043
+cold #2 q6_one_repo                   3.007s  engine   2.504s  scan   1001.7MB  rows 30
+cold #2 q4_label_usage                1.509s  engine   1.123s  scan      2.0MB  rows 620
+cold #2 q3_language_trends            8.019s  engine   7.434s  scan   1913.4MB  rows 270
+cold #2 q2_contributor_retention      4.137s  engine   3.619s  scan    584.7MB  rows 465
+cold #2 q7a_all_columns              12.080s  engine  11.463s  scan   3514.8MB  rows 1
+cold #3 q6_one_repo                   3.003s  engine   2.557s  scan   1001.7MB  rows 30
+cold #3 q7b_two_columns               1.900s  engine   1.409s  scan    430.3MB  rows 1
+cold #3 q5_one_day                    1.916s  engine   1.542s  scan     26.6MB  rows 16
+cold #3 q4_label_usage                1.916s  engine   1.557s  scan      2.0MB  rows 620
+cold #3 q3_language_trends            7.166s  engine   6.811s  scan   1913.4MB  rows 270
+cold #3 q1_trending_repos            10.490s  engine   9.453s  scan   1001.7MB  rows 3043
+cold #3 q2_contributor_retention      3.687s  engine   3.122s  scan    584.7MB  rows 465
+cold #3 q7a_all_columns               9.052s  engine   8.575s  scan   3514.8MB  rows 1
+cold #4 q3_language_trends           11.310s  engine  10.896s  scan   1913.4MB  rows 270
+cold #4 q2_contributor_retention      3.454s  engine   2.846s  scan    584.7MB  rows 465
+cold #4 q1_trending_repos             4.765s  engine   3.776s  scan   1001.7MB  rows 3043
+cold #4 q7b_two_columns               1.690s  engine   1.303s  scan    430.3MB  rows 1
+cold #4 q7a_all_columns               9.346s  engine   8.876s  scan   3514.8MB  rows 1
+cold #4 q6_one_repo                   2.562s  engine   2.159s  scan   1001.7MB  rows 30
+cold #4 q4_label_usage                2.159s  engine   1.740s  scan      2.0MB  rows 620
+cold #4 q5_one_day                    1.918s  engine   1.599s  scan     26.6MB  rows 16
+cold #5 q3_language_trends            9.105s  engine   8.734s  scan   1913.4MB  rows 270
+cold #5 q7a_all_columns               8.683s  engine   8.220s  scan   3514.8MB  rows 1
+cold #5 q1_trending_repos             6.507s  engine   5.529s  scan   1001.7MB  rows 3043
+cold #5 q5_one_day                    1.934s  engine   1.551s  scan     26.6MB  rows 16
+cold #5 q2_contributor_retention      3.260s  engine   2.721s  scan    584.7MB  rows 465
+cold #5 q6_one_repo                   2.551s  engine   2.013s  scan   1001.7MB  rows 30
+cold #5 q7b_two_columns               2.758s  engine   2.324s  scan    430.3MB  rows 1
+cold #5 q4_label_usage                1.952s  engine   1.507s  scan      2.0MB  rows 620
+warm #1 q4_label_usage                2.010s  engine   1.554s  scan      2.0MB  rows 620
+warm #1 q7a_all_columns               8.478s  engine   7.973s  scan   3514.8MB  rows 1
+warm #1 q1_trending_repos             8.923s  engine   8.145s  scan   1001.7MB  rows 3043
+warm #1 q6_one_repo                   2.798s  engine   2.347s  scan   1001.7MB  rows 30
+warm #1 q2_contributor_retention      3.228s  engine   2.808s  scan    584.7MB  rows 465
+warm #1 q3_language_trends            8.688s  engine   8.209s  scan   1913.4MB  rows 270
+warm #1 q5_one_day                    1.900s  engine   1.377s  scan     26.6MB  rows 16
+warm #1 q7b_two_columns               2.575s  engine   2.166s  scan    430.3MB  rows 1
+warm #2 q4_label_usage                1.924s  engine   1.462s  scan      2.0MB  rows 620
+warm #2 q2_contributor_retention      4.349s  engine   3.856s  scan    584.7MB  rows 465
+warm #2 q6_one_repo                   3.853s  engine   3.463s  scan   1001.7MB  rows 30
+warm #2 q7b_two_columns               1.921s  engine   1.568s  scan    430.3MB  rows 1
+warm #2 q5_one_day                    1.906s  engine   1.518s  scan     26.6MB  rows 16
+warm #2 q7a_all_columns              10.127s  engine   9.634s  scan   3514.8MB  rows 1
+warm #2 q3_language_trends            8.442s  engine   8.062s  scan   1913.4MB  rows 270
+warm #2 q1_trending_repos             7.799s  engine   6.846s  scan   1001.7MB  rows 3043
+warm #3 q7b_two_columns               4.289s  engine   3.863s  scan    430.3MB  rows 1
+warm #3 q6_one_repo                   2.547s  engine   2.184s  scan   1001.7MB  rows 30
+warm #3 q3_language_trends            9.086s  engine   8.661s  scan   1913.4MB  rows 270
+warm #3 q7a_all_columns               9.284s  engine   8.844s  scan   3514.8MB  rows 1
+warm #3 q5_one_day                    3.222s  engine   2.745s  scan     26.6MB  rows 16
+warm #3 q1_trending_repos             7.161s  engine   6.252s  scan   1001.7MB  rows 3043
+warm #3 q2_contributor_retention      3.464s  engine   2.959s  scan    584.7MB  rows 465
+warm #3 q4_label_usage                1.492s  engine   0.909s  scan      2.0MB  rows 620
+warm #4 q3_language_trends            8.234s  engine   7.680s  scan   1913.4MB  rows 270
+warm #4 q4_label_usage                2.007s  engine   1.559s  scan      2.0MB  rows 620
+warm #4 q7a_all_columns              10.429s  engine  10.042s  scan   3514.8MB  rows 1
+warm #4 q7b_two_columns               3.435s  engine   3.051s  scan    430.3MB  rows 1
+warm #4 q2_contributor_retention      4.594s  engine   3.974s  scan    584.7MB  rows 465
+warm #4 q1_trending_repos             7.867s  engine   6.808s  scan   1001.7MB  rows 3043
+warm #4 q6_one_repo                   3.037s  engine   2.681s  scan   1001.7MB  rows 30
+warm #4 q5_one_day                    1.924s  engine   1.440s  scan     26.6MB  rows 16
+warm #5 q7a_all_columns               5.182s  engine   4.837s  scan   3514.8MB  rows 1
+warm #5 q1_trending_repos             7.826s  engine   6.993s  scan   1001.7MB  rows 3043
+warm #5 q3_language_trends            7.803s  engine   7.349s  scan   1913.4MB  rows 270
+warm #5 q6_one_repo                   3.010s  engine   2.677s  scan   1001.7MB  rows 30
+warm #5 q2_contributor_retention      4.795s  engine   4.378s  scan    584.7MB  rows 465
+warm #5 q5_one_day                    2.036s  engine   1.629s  scan     26.6MB  rows 16
+warm #5 q4_label_usage                2.150s  engine   1.590s  scan      2.0MB  rows 620
+warm #5 q7b_two_columns               1.700s  engine   1.208s  scan    430.3MB  rows 1
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q1_trending_repos          cold 5.718s (4.765~10.490), scan 1001.7MB, 해시 1개
+q1_trending_repos          warm 7.826s (7.161~8.923), scan 1001.7MB, 해시 1개
+q2_contributor_retention   cold 3.687s (3.260~4.166), scan 584.7MB, 해시 1개
+q2_contributor_retention   warm 4.349s (3.228~4.795), scan 584.7MB, 해시 1개
+q3_language_trends         cold 9.105s (7.166~13.068), scan 1913.4MB, 해시 1개
+q3_language_trends         warm 8.442s (7.803~9.086), scan 1913.4MB, 해시 1개
+q4_label_usage             cold 1.916s (1.509~2.159), scan 2.0MB, 해시 1개
+q4_label_usage             warm 2.007s (1.492~2.150), scan 2.0MB, 해시 1개
+q5_one_day                 cold 1.934s (1.916~2.571), scan 26.6MB, 해시 1개
+q5_one_day                 warm 1.924s (1.900~3.222), scan 26.6MB, 해시 1개
+q6_one_repo                cold 3.003s (2.551~3.441), scan 1001.7MB, 해시 1개
+q6_one_repo                warm 3.010s (2.547~3.853), scan 1001.7MB, 해시 1개
+q7a_all_columns            cold 9.346s (8.683~12.080), scan 3514.8MB, 해시 1개
+q7a_all_columns            warm 9.284s (5.182~10.429), scan 3514.8MB, 해시 1개
+q7b_two_columns            cold 1.900s (1.690~2.758), scan 430.3MB, 해시 1개
+q7b_two_columns            warm 2.575s (1.700~4.289), scan 430.3MB, 해시 1개
+
+결과: /home/ec2-user/gh-archive-lakehouse/bench/results/athena_silver_day_l_20261225T180908Z.jsonl
+cold #1 q2_contributor_retention     29.142s  rows 28
+cold #1 q4_label_usage                0.107s  rows 145
+cold #1 q6_one_repo                  24.094s  rows 7
+cold #1 q7a_all_columns              24.539s  rows 1
+cold #1 q7b_two_columns              24.612s  rows 1
+cold #1 q5_one_day                   26.934s  rows 16
+cold #1 q3_language_trends           55.024s  rows 63
+cold #1 q1_trending_repos            37.869s  rows 736
+cold #2 q7b_two_columns              24.083s  rows 1
+cold #2 q6_one_repo                  24.597s  rows 7
+cold #2 q3_language_trends           55.250s  rows 63
+cold #2 q2_contributor_retention     29.540s  rows 28
+cold #2 q1_trending_repos            37.280s  rows 736
+cold #2 q7a_all_columns              24.092s  rows 1
+cold #2 q4_label_usage                0.107s  rows 145
+cold #2 q5_one_day                   26.658s  rows 16
+cold #3 q3_language_trends           55.129s  rows 63
+cold #3 q2_contributor_retention     29.583s  rows 28
+cold #3 q6_one_repo                  24.102s  rows 7
+cold #3 q4_label_usage                0.106s  rows 145
+cold #3 q7a_all_columns              24.097s  rows 1
+cold #3 q5_one_day                   26.966s  rows 16
+cold #3 q1_trending_repos            37.450s  rows 736
+cold #3 q7b_two_columns              24.083s  rows 1
+cold #4 q1_trending_repos            37.893s  rows 736
+cold #4 q3_language_trends           55.662s  rows 63
+cold #4 q2_contributor_retention     29.449s  rows 28
+cold #4 q5_one_day                   26.576s  rows 16
+cold #4 q7b_two_columns              24.083s  rows 1
+cold #4 q6_one_repo                  24.585s  rows 7
+cold #4 q7a_all_columns              24.556s  rows 1
+cold #4 q4_label_usage                0.107s  rows 145
+cold #5 q7a_all_columns              24.204s  rows 1
+cold #5 q2_contributor_retention     29.454s  rows 28
+cold #5 q7b_two_columns              24.084s  rows 1
+cold #5 q6_one_repo                  24.539s  rows 7
+cold #5 q3_language_trends           56.605s  rows 63
+cold #5 q4_label_usage                0.106s  rows 145
+cold #5 q5_one_day                   26.716s  rows 16
+cold #5 q1_trending_repos            37.732s  rows 736
+warm #1 q7a_all_columns               3.765s  rows 1
+warm #1 q4_label_usage                0.066s  rows 145
+warm #1 q5_one_day                    3.384s  rows 16
+warm #1 q6_one_repo                   0.771s  rows 7
+warm #1 q2_contributor_retention     13.607s  rows 28
+warm #1 q7b_two_columns               1.101s  rows 1
+warm #1 q1_trending_repos            24.410s  rows 736
+warm #1 q3_language_trends           35.035s  rows 63
+warm #2 q7b_two_columns               1.105s  rows 1
+warm #2 q3_language_trends           35.519s  rows 63
+warm #2 q7a_all_columns               3.762s  rows 1
+warm #2 q1_trending_repos            24.458s  rows 736
+warm #2 q4_label_usage                0.068s  rows 145
+warm #2 q6_one_repo                   0.785s  rows 7
+warm #2 q2_contributor_retention     13.717s  rows 28
+warm #2 q5_one_day                    3.440s  rows 16
+warm #3 q7b_two_columns               1.063s  rows 1
+warm #3 q5_one_day                    3.408s  rows 16
+warm #3 q4_label_usage                0.066s  rows 145
+warm #3 q6_one_repo                   0.775s  rows 7
+warm #3 q3_language_trends           35.163s  rows 63
+warm #3 q2_contributor_retention     13.883s  rows 28
+warm #3 q1_trending_repos            24.299s  rows 736
+warm #3 q7a_all_columns               3.775s  rows 1
+warm #4 q2_contributor_retention     13.504s  rows 28
+warm #4 q7a_all_columns               3.867s  rows 1
+warm #4 q1_trending_repos            24.290s  rows 736
+warm #4 q5_one_day                    3.441s  rows 16
+warm #4 q3_language_trends           35.094s  rows 63
+warm #4 q4_label_usage                0.067s  rows 145
+warm #4 q6_one_repo                   0.775s  rows 7
+warm #4 q7b_two_columns               1.097s  rows 1
+warm #5 q6_one_repo                   0.792s  rows 7
+warm #5 q2_contributor_retention     13.990s  rows 28
+warm #5 q7a_all_columns               3.749s  rows 1
+warm #5 q5_one_day                    3.369s  rows 16
+warm #5 q7b_two_columns               1.065s  rows 1
+warm #5 q1_trending_repos            24.206s  rows 736
+warm #5 q3_language_trends           34.859s  rows 63
+warm #5 q4_label_usage                0.066s  rows 145
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q1_trending_repos          cold 37.732s (37.280~37.893), 해시 1개
+q1_trending_repos          warm 24.299s (24.206~24.458), 해시 1개
+q2_contributor_retention   cold 29.454s (29.142~29.583), 해시 1개
+q2_contributor_retention   warm 13.717s (13.504~13.990), 해시 1개
+q3_language_trends         cold 55.250s (55.024~56.605), 해시 1개
+q3_language_trends         warm 35.094s (34.859~35.519), 해시 1개
+q4_label_usage             cold 0.107s (0.106~0.107), 해시 1개
+q4_label_usage             warm 0.066s (0.066~0.068), 해시 1개
+q5_one_day                 cold 26.716s (26.576~26.966), 해시 1개
+q5_one_day                 warm 3.408s (3.369~3.441), 해시 1개
+q6_one_repo                cold 24.539s (24.094~24.597), 해시 1개
+q6_one_repo                warm 0.775s (0.771~0.792), 해시 1개
+q7a_all_columns            cold 24.204s (24.092~24.556), 해시 1개
+q7a_all_columns            warm 3.765s (3.749~3.867), 해시 1개
+q7b_two_columns            cold 24.083s (24.083~24.612), 해시 1개
+q7b_two_columns            warm 1.097s (1.063~1.105), 해시 1개
+
+결과: /home/ec2-user/gh-archive-lakehouse/bench/results/postgres_silver_day_m_heap_tuned_20261225T181619Z.jsonl
+cold #1 q5_one_day                   22.400s  rows 16
+cold #1 q4_label_usage                0.103s  rows 145
+cold #1 q2_contributor_retention     29.082s  rows 28
+cold #1 q7b_two_columns              24.134s  rows 1
+cold #1 q6_one_repo                  24.197s  rows 7
+cold #1 q7a_all_columns              24.114s  rows 1
+cold #1 q1_trending_repos           227.241s  rows 736
+cold #1 q3_language_trends           54.601s  rows 63
+cold #2 q7a_all_columns              24.546s  rows 1
+cold #2 q1_trending_repos           227.448s  rows 736
+cold #2 q2_contributor_retention     29.221s  rows 28
+cold #2 q5_one_day                   22.413s  rows 16
+cold #2 q4_label_usage                0.105s  rows 145
+cold #2 q3_language_trends           55.091s  rows 63
+cold #2 q7b_two_columns              24.572s  rows 1
+cold #2 q6_one_repo                  24.281s  rows 7
+cold #3 q4_label_usage                0.128s  rows 145
+cold #3 q2_contributor_retention     29.030s  rows 28
+cold #3 q7b_two_columns              24.086s  rows 1
+cold #3 q1_trending_repos           227.225s  rows 736
+cold #3 q3_language_trends           54.720s  rows 63
+cold #3 q6_one_repo                  24.436s  rows 7
+cold #3 q7a_all_columns              24.118s  rows 1
+cold #3 q5_one_day                   22.571s  rows 16
+cold #4 q5_one_day                   22.403s  rows 16
+cold #4 q4_label_usage                0.106s  rows 145
+cold #4 q3_language_trends           54.981s  rows 63
+cold #4 q7a_all_columns              24.570s  rows 1
+cold #4 q1_trending_repos           226.102s  rows 736
+cold #4 q6_one_repo                  25.040s  rows 7
+cold #4 q2_contributor_retention     29.010s  rows 28
+cold #4 q7b_two_columns              24.098s  rows 1
+cold #5 q7b_two_columns              24.525s  rows 1
+cold #5 q5_one_day                   22.239s  rows 16
+cold #5 q6_one_repo                  24.141s  rows 7
+cold #5 q4_label_usage                0.123s  rows 145
+cold #5 q7a_all_columns              24.106s  rows 1
+cold #5 q2_contributor_retention     29.437s  rows 28
+cold #5 q3_language_trends           54.244s  rows 63
+cold #5 q1_trending_repos           225.423s  rows 736
+warm #1 q1_trending_repos            40.645s  rows 736
+warm #1 q2_contributor_retention     13.480s  rows 28
+warm #1 q5_one_day                    5.899s  rows 16
+warm #1 q3_language_trends           34.451s  rows 63
+warm #1 q7b_two_columns               1.280s  rows 1
+warm #1 q4_label_usage                0.070s  rows 145
+warm #1 q6_one_repo                   0.126s  rows 7
+warm #1 q7a_all_columns               4.017s  rows 1
+warm #2 q2_contributor_retention     13.398s  rows 28
+warm #2 q3_language_trends           34.532s  rows 63
+warm #2 q7b_two_columns               1.269s  rows 1
+warm #2 q5_one_day                    5.973s  rows 16
+warm #2 q4_label_usage                0.070s  rows 145
+warm #2 q6_one_repo                   0.124s  rows 7
+warm #2 q1_trending_repos            40.534s  rows 736
+warm #2 q7a_all_columns               3.932s  rows 1
+warm #3 q3_language_trends           34.578s  rows 63
+warm #3 q6_one_repo                   0.124s  rows 7
+warm #3 q7a_all_columns               3.915s  rows 1
+warm #3 q5_one_day                    5.824s  rows 16
+warm #3 q1_trending_repos            40.628s  rows 736
+warm #3 q4_label_usage                0.067s  rows 145
+warm #3 q7b_two_columns               1.251s  rows 1
+warm #3 q2_contributor_retention     13.475s  rows 28
+warm #4 q1_trending_repos            40.651s  rows 736
+warm #4 q7a_all_columns               3.968s  rows 1
+warm #4 q3_language_trends           34.344s  rows 63
+warm #4 q5_one_day                    5.875s  rows 16
+warm #4 q7b_two_columns               1.265s  rows 1
+warm #4 q4_label_usage                0.066s  rows 145
+warm #4 q6_one_repo                   0.123s  rows 7
+warm #4 q2_contributor_retention     13.652s  rows 28
+warm #5 q1_trending_repos            40.183s  rows 736
+warm #5 q7b_two_columns               1.287s  rows 1
+warm #5 q2_contributor_retention     13.432s  rows 28
+warm #5 q6_one_repo                   0.123s  rows 7
+warm #5 q3_language_trends           34.425s  rows 63
+warm #5 q7a_all_columns               3.923s  rows 1
+warm #5 q5_one_day                    5.871s  rows 16
+warm #5 q4_label_usage                0.066s  rows 145
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q1_trending_repos          cold 227.225s (225.423~227.448), 해시 1개
+q1_trending_repos          warm 40.628s (40.183~40.651), 해시 1개
+q2_contributor_retention   cold 29.082s (29.010~29.437), 해시 1개
+q2_contributor_retention   warm 13.475s (13.398~13.652), 해시 1개
+q3_language_trends         cold 54.720s (54.244~55.091), 해시 1개
+q3_language_trends         warm 34.451s (34.344~34.578), 해시 1개
+q4_label_usage             cold 0.106s (0.103~0.128), 해시 1개
+q4_label_usage             warm 0.067s (0.066~0.070), 해시 1개
+q5_one_day                 cold 22.403s (22.239~22.571), 해시 1개
+q5_one_day                 warm 5.875s (5.824~5.973), 해시 1개
+q6_one_repo                cold 24.281s (24.141~25.040), 해시 1개
+q6_one_repo                warm 0.124s (0.123~0.126), 해시 1개
+q7a_all_columns            cold 24.118s (24.106~24.570), 해시 1개
+q7a_all_columns            warm 3.932s (3.915~4.017), 해시 1개
+q7b_two_columns            cold 24.134s (24.086~24.572), 해시 1개
+q7b_two_columns            warm 1.269s (1.251~1.287), 해시 1개
+
+결과: /home/ec2-user/gh-archive-lakehouse/bench/results/postgres_silver_day_m_index_tuned_20261225T184330Z.jsonl
+cold #1 q5_one_day                  110.015s  rows 16
+cold #1 q1_trending_repos           196.854s  rows 3043
+cold #1 q6_one_repo                 107.622s  rows 30
+cold #2 q5_one_day                  110.467s  rows 16
+cold #2 q6_one_repo                 107.661s  rows 30
+cold #2 q1_trending_repos           196.462s  rows 3043
+cold #3 q1_trending_repos           194.439s  rows 3043
+cold #3 q5_one_day                  109.929s  rows 16
+cold #3 q6_one_repo                 107.618s  rows 30
+cold #4 q1_trending_repos           198.321s  rows 3043
+cold #4 q5_one_day                  109.904s  rows 16
+cold #4 q6_one_repo                 107.624s  rows 30
+cold #5 q5_one_day                  110.333s  rows 16
+cold #5 q1_trending_repos           196.019s  rows 3043
+cold #5 q6_one_repo                 107.663s  rows 30
+warm #1 q6_one_repo                   3.279s  rows 30
+warm #1 q5_one_day                    5.441s  rows 16
+warm #1 q1_trending_repos           142.353s  rows 3043
+warm #2 q6_one_repo                  43.174s  rows 30
+warm #2 q5_one_day                    5.446s  rows 16
+warm #2 q1_trending_repos           131.914s  rows 3043
+warm #3 q1_trending_repos           152.913s  rows 3043
+warm #3 q6_one_repo                  39.529s  rows 30
+warm #3 q5_one_day                    5.568s  rows 16
+warm #4 q5_one_day                    5.429s  rows 16
+warm #4 q1_trending_repos           111.394s  rows 3043
+warm #4 q6_one_repo                  40.226s  rows 30
+warm #5 q1_trending_repos           135.550s  rows 3043
+warm #5 q6_one_repo                  41.148s  rows 30
+warm #5 q5_one_day                    5.520s  rows 16
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q1_trending_repos          cold 196.462s (194.439~198.321), 해시 1개
+q1_trending_repos          warm 135.550s (111.394~152.913), 해시 1개
+q5_one_day                 cold 110.015s (109.904~110.467), 해시 1개
+q5_one_day                 warm 5.446s (5.429~5.568), 해시 1개
+q6_one_repo                cold 107.624s (107.618~107.663), 해시 1개
+q6_one_repo                warm 40.226s (3.279~43.174), 해시 1개
+
+결과: /home/ec2-user/gh-archive-lakehouse/bench/results/postgres_silver_day_l_heap_tuned_20261225T192747Z.jsonl
+cold #1 q5_one_day                   21.206s  rows 16
+cold #1 q6_one_repo                  58.382s  rows 30
+cold #1 q1_trending_repos           196.545s  rows 3043
+cold #2 q5_one_day                   21.292s  rows 16
+cold #2 q1_trending_repos           195.155s  rows 3043
+cold #2 q6_one_repo                  58.365s  rows 30
+cold #3 q6_one_repo                  58.856s  rows 30
+cold #3 q5_one_day                   21.641s  rows 16
+cold #3 q1_trending_repos           195.136s  rows 3043
+cold #4 q6_one_repo                  58.352s  rows 30
+cold #4 q1_trending_repos           197.809s  rows 3043
+cold #4 q5_one_day                   21.190s  rows 16
+cold #5 q1_trending_repos           198.008s  rows 3043
+cold #5 q6_one_repo                  58.351s  rows 30
+cold #5 q5_one_day                   21.684s  rows 16
+warm #1 q5_one_day                    2.787s  rows 16
+warm #1 q1_trending_repos           154.654s  rows 3043
+warm #1 q6_one_repo                   0.307s  rows 30
+warm #2 q1_trending_repos           168.966s  rows 3043
+warm #2 q6_one_repo                   0.305s  rows 30
+warm #2 q5_one_day                    2.800s  rows 16
+warm #3 q6_one_repo                   0.301s  rows 30
+warm #3 q5_one_day                    2.782s  rows 16
+warm #3 q1_trending_repos           162.677s  rows 3043
+warm #4 q6_one_repo                   0.310s  rows 30
+warm #4 q5_one_day                    2.944s  rows 16
+warm #4 q1_trending_repos           169.031s  rows 3043
+warm #5 q1_trending_repos           170.265s  rows 3043
+warm #5 q6_one_repo                   0.304s  rows 30
+warm #5 q5_one_day                    2.755s  rows 16
+
+쿼리 / 모드: 클라이언트 시간 중앙값(최소~최대), 결과 해시 개수
+q1_trending_repos          cold 196.545s (195.136~198.008), 해시 1개
+q1_trending_repos          warm 168.966s (154.654~170.265), 해시 1개
+q5_one_day                 cold 21.292s (21.190~21.684), 해시 1개
+q5_one_day                 warm 2.787s (2.755~2.944), 해시 1개
+q6_one_repo                cold 58.365s (58.351~58.856), 해시 1개
+q6_one_repo                warm 0.305s (0.301~0.310), 해시 1개
+
+결과: /home/ec2-user/gh-archive-lakehouse/bench/results/postgres_silver_day_l_index_tuned_20261225T201952Z.jsonl
+회차 r2 결과 파일:
+bench/results/athena_silver_day_l_20261225T180908Z.jsonl
+bench/results/athena_silver_day_m_20261225T180302Z.jsonl
+bench/results/athena_silver_day_s_20261225T175843Z.jsonl
+bench/results/athena_silver_nopart_m_20261225T180839Z.jsonl
+bench/results/athena_silver_nopart_s_20261225T180236Z.jsonl
+bench/results/duckdb_bronze_day_m_20261225T174414Z.jsonl
+bench/results/duckdb_bronze_day_s_20261225T173545Z.jsonl
+bench/results/duckdb_silver_day_l_20261225T174609Z.jsonl
+bench/results/duckdb_silver_day_m_20261225T173607Z.jsonl
+bench/results/duckdb_silver_day_rg24_m_20261225T174150Z.jsonl
+bench/results/duckdb_silver_day_rg24_s_20261225T173447Z.jsonl
+bench/results/duckdb_silver_day_s_20261225T173200Z.jsonl
+bench/results/duckdb_silver_day_sorted_m_20261225T174405Z.jsonl
+bench/results/duckdb_silver_day_sorted_s_20261225T173536Z.jsonl
+bench/results/duckdb_silver_hourly_m_20261225T174001Z.jsonl
+bench/results/duckdb_silver_hourly_s_20261225T173410Z.jsonl
+bench/results/duckdb_silver_nopart_m_20261225T173941Z.jsonl
+bench/results/duckdb_silver_nopart_s_20261225T173354Z.jsonl
+bench/results/postgres_silver_day_l_heap_tuned_20261225T192747Z.jsonl
+bench/results/postgres_silver_day_l_index_tuned_20261225T201952Z.jsonl
+bench/results/postgres_silver_day_m_heap_tuned_20261225T181619Z.jsonl
+bench/results/postgres_silver_day_m_index_tuned_20261225T184330Z.jsonl
+L  q1_trending_repos          match     athena/silver_day, duckdb/silver_day, postgres/silver_day/heap, postgres/silver_day/index
+L  q2_contributor_retention   match     athena/silver_day, duckdb/silver_day
+L  q3_language_trends         match     athena/silver_day, duckdb/silver_day
+L  q4_label_usage             match     athena/silver_day, duckdb/silver_day
+L  q5_one_day                 match     athena/silver_day, duckdb/silver_day, postgres/silver_day/heap, postgres/silver_day/index
+L  q6_one_repo                match     athena/silver_day, duckdb/silver_day, postgres/silver_day/heap, postgres/silver_day/index
+L  q7a_all_columns            match     athena/silver_day, duckdb/silver_day
+L  q7b_two_columns            match     athena/silver_day, duckdb/silver_day
+M  q1_trending_repos          match     athena/silver_day, duckdb/silver_day, duckdb/silver_day/s3, duckdb/silver_day_rg24, duckdb/silver_hourly, postgres/silver_day/heap, postgres/silver_day/index, snowflake_native
+M  q2_contributor_retention   match     athena/silver_day, duckdb/silver_day, duckdb/silver_day/s3, duckdb/silver_day_rg24, duckdb/silver_hourly, postgres/silver_day/heap, postgres/silver_day/index, snowflake_native
+M  q3_language_trends         match     athena/silver_day, duckdb/silver_day, duckdb/silver_day/s3, duckdb/silver_day_rg24, duckdb/silver_hourly, postgres/silver_day/heap, postgres/silver_day/index, snowflake_native
+M  q4_label_usage             match     athena/silver_day, duckdb/bronze_day, duckdb/silver_day, duckdb/silver_day/s3, postgres/silver_day/heap, postgres/silver_day/index, snowflake_native
+M  q5_one_day                 match     athena/silver_day, athena/silver_nopart, duckdb/silver_day, duckdb/silver_day/s3, duckdb/silver_nopart, postgres/silver_day/heap, postgres/silver_day/index
+M  q6_one_repo                match     athena/silver_day, duckdb/silver_day, duckdb/silver_day/s3, duckdb/silver_day_rg24, duckdb/silver_day_sorted, postgres/silver_day/heap, postgres/silver_day/index
+M  q7a_all_columns            match     athena/silver_day, duckdb/silver_day, duckdb/silver_day/s3, postgres/silver_day/heap, postgres/silver_day/index
+M  q7b_two_columns            match     athena/silver_day, duckdb/silver_day, duckdb/silver_day/s3, postgres/silver_day/heap, postgres/silver_day/index
+S  q1_trending_repos          match     athena/silver_day, duckdb/silver_day, duckdb/silver_day/s3, duckdb/silver_day_rg24, duckdb/silver_hourly
+S  q2_contributor_retention   match     athena/silver_day, duckdb/silver_day, duckdb/silver_day/s3, duckdb/silver_day_rg24, duckdb/silver_hourly
+S  q3_language_trends         match     athena/silver_day, duckdb/silver_day, duckdb/silver_day/s3, duckdb/silver_day_rg24, duckdb/silver_hourly
+S  q4_label_usage             match     athena/silver_day, duckdb/bronze_day, duckdb/silver_day, duckdb/silver_day/s3
+S  q5_one_day                 match     athena/silver_day, athena/silver_nopart, duckdb/silver_day, duckdb/silver_day/s3, duckdb/silver_nopart
+S  q6_one_repo                match     athena/silver_day, duckdb/silver_day, duckdb/silver_day/s3, duckdb/silver_day_rg24, duckdb/silver_day_sorted
+S  q7a_all_columns            match     athena/silver_day, duckdb/silver_day, duckdb/silver_day/s3
+S  q7b_two_columns            match     athena/silver_day, duckdb/silver_day, duckdb/silver_day/s3
+
+24개 (규모, 쿼리) 중 무효 0개
+판정 기록: bench/results/consistency_20261225T210045Z.jsonl

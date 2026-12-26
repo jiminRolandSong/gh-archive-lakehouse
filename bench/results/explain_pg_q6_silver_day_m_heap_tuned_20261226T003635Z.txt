@@ -1,0 +1,30 @@
+SET
+SET
+                                                                                            QUERY PLAN                                                                                             
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=489439.17..495113.61 rows=39655 width=30) (actual time=765.513..774.545 rows=7 loops=1)
+   Group Key: ((created_at)::date), event_type
+   Buffers: shared hit=677 read=400335
+   ->  Gather Merge  (cost=489439.17..494218.74 rows=39918 width=22) (actual time=764.544..770.946 rows=41581 loops=1)
+         Workers Planned: 4
+         Workers Launched: 4
+         Buffers: shared hit=677 read=400335
+         ->  Sort  (cost=488439.11..488464.06 rows=9980 width=22) (actual time=761.572..761.940 rows=8316 loops=5)
+               Sort Key: ((created_at)::date), event_type, actor_id
+               Sort Method: quicksort  Memory: 777kB
+               Buffers: shared hit=677 read=400335
+               Worker 0:  Sort Method: quicksort  Memory: 545kB
+               Worker 1:  Sort Method: quicksort  Memory: 817kB
+               Worker 2:  Sort Method: quicksort  Memory: 772kB
+               Worker 3:  Sort Method: quicksort  Memory: 769kB
+               ->  Parallel Seq Scan on silver_events  (cost=0.00..487776.20 rows=9980 width=22) (actual time=0.104..757.972 rows=8316 loops=5)
+                     Filter: (repo_id = 1196782692)
+                     Rows Removed by Filter: 5561522
+                     Buffers: shared hit=385 read=400335
+ Settings: effective_cache_size = '12GB', work_mem = '256MB', max_parallel_workers_per_gather = '4', random_page_cost = '1.1', effective_io_concurrency = '200', search_path = 'silver_day_m_heap'
+ Planning:
+   Buffers: shared hit=76
+ Planning Time: 0.258 ms
+ Execution Time: 774.671 ms
+(24 rows)
+

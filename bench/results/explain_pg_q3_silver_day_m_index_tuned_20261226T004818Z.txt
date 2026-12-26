@@ -1,0 +1,34 @@
+SET
+SET
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                            QUERY PLAN                                                                                                                                                                                                                                                                                                                                                                                                                                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ WindowAgg  (cost=5852512.23..5908208.17 rows=2784797 width=68) (actual time=38052.467..38088.333 rows=63 loops=1)
+   Buffers: shared hit=401008 read=4, temp read=188725 written=188735
+   ->  Sort  (cost=5852512.23..5859474.23 rows=2784797 width=60) (actual time=38052.450..38088.296 rows=63 loops=1)
+         Sort Key: (CASE silver_events.event_type WHEN 'WatchEvent'::text THEN 'star'::text WHEN 'ForkEvent'::text THEN 'fork'::text WHEN 'PushEvent'::text THEN 'code'::text WHEN 'PullRequestEvent'::text THEN 'code'::text WHEN 'PullRequestReviewEvent'::text THEN 'code'::text WHEN 'PullRequestReviewCommentEvent'::text THEN 'code'::text WHEN 'CommitCommentEvent'::text THEN 'code'::text WHEN 'IssuesEvent'::text THEN 'issue'::text WHEN 'IssueCommentEvent'::text THEN 'issue'::text WHEN 'CreateEvent'::text THEN 'repo_activity'::text WHEN 'DeleteEvent'::text THEN 'repo_activity'::text WHEN 'ReleaseEvent'::text THEN 'release'::text WHEN 'MemberEvent'::text THEN 'community'::text WHEN 'SponsorshipEvent'::text THEN 'community'::text WHEN 'GollumEvent'::text THEN 'wiki'::text WHEN 'PublicEvent'::text THEN 'repo_activity'::text ELSE 'other'::text END), ((silver_events.created_at)::date)
+         Sort Method: quicksort  Memory: 28kB
+         Buffers: shared hit=401008 read=4, temp read=188725 written=188735
+         ->  GroupAggregate  (cost=1725743.54..5554411.68 rows=2784797 width=60) (actual time=19754.258..38088.187 rows=63 loops=1)
+               Group Key: ((silver_events.created_at)::date), (CASE silver_events.event_type WHEN 'WatchEvent'::text THEN 'star'::text WHEN 'ForkEvent'::text THEN 'fork'::text WHEN 'PushEvent'::text THEN 'code'::text WHEN 'PullRequestEvent'::text THEN 'code'::text WHEN 'PullRequestReviewEvent'::text THEN 'code'::text WHEN 'PullRequestReviewCommentEvent'::text THEN 'code'::text WHEN 'CommitCommentEvent'::text THEN 'code'::text WHEN 'IssuesEvent'::text THEN 'issue'::text WHEN 'IssueCommentEvent'::text THEN 'issue'::text WHEN 'CreateEvent'::text THEN 'repo_activity'::text WHEN 'DeleteEvent'::text THEN 'repo_activity'::text WHEN 'ReleaseEvent'::text THEN 'release'::text WHEN 'MemberEvent'::text THEN 'community'::text WHEN 'SponsorshipEvent'::text THEN 'community'::text WHEN 'GollumEvent'::text THEN 'wiki'::text WHEN 'PublicEvent'::text THEN 'repo_activity'::text ELSE 'other'::text END)
+               Buffers: shared hit=401008 read=4, temp read=188725 written=188735
+               ->  Gather Merge  (cost=1725743.54..5060110.21 rows=27847970 width=65) (actual time=16982.685..21728.887 rows=27849189 loops=1)
+                     Workers Planned: 4
+                     Workers Launched: 4
+                     Buffers: shared hit=401008 read=4, temp read=188725 written=188735
+                     ->  Sort  (cost=1724743.48..1742148.46 rows=6961992 width=65) (actual time=16667.544..17288.641 rows=5569838 loops=5)
+                           Sort Key: ((silver_events.created_at)::date), (CASE silver_events.event_type WHEN 'WatchEvent'::text THEN 'star'::text WHEN 'ForkEvent'::text THEN 'fork'::text WHEN 'PushEvent'::text THEN 'code'::text WHEN 'PullRequestEvent'::text THEN 'code'::text WHEN 'PullRequestReviewEvent'::text THEN 'code'::text WHEN 'PullRequestReviewCommentEvent'::text THEN 'code'::text WHEN 'CommitCommentEvent'::text THEN 'code'::text WHEN 'IssuesEvent'::text THEN 'issue'::text WHEN 'IssueCommentEvent'::text THEN 'issue'::text WHEN 'CreateEvent'::text THEN 'repo_activity'::text WHEN 'DeleteEvent'::text THEN 'repo_activity'::text WHEN 'ReleaseEvent'::text THEN 'release'::text WHEN 'MemberEvent'::text THEN 'community'::text WHEN 'SponsorshipEvent'::text THEN 'community'::text WHEN 'GollumEvent'::text THEN 'wiki'::text WHEN 'PublicEvent'::text THEN 'repo_activity'::text ELSE 'other'::text END), silver_events.actor_id
+                           Sort Method: external merge  Disk: 295600kB
+                           Buffers: shared hit=401008 read=4, temp read=188725 written=188735
+                           Worker 0:  Sort Method: external merge  Disk: 296160kB
+                           Worker 1:  Sort Method: external merge  Disk: 301744kB
+                           Worker 2:  Sort Method: external merge  Disk: 299408kB
+                           Worker 3:  Sort Method: external merge  Disk: 316888kB
+                           ->  Parallel Seq Scan on silver_events  (cost=0.00..766224.58 rows=6961992 width=65) (actual time=0.025..2224.742 rows=5569838 loops=5)
+                                 Buffers: shared hit=400717 read=3
+ Settings: effective_cache_size = '12GB', work_mem = '256MB', max_parallel_workers_per_gather = '4', random_page_cost = '1.1', effective_io_concurrency = '200', search_path = 'silver_day_m_index'
+ Planning:
+   Buffers: shared hit=148 read=3
+ Planning Time: 3.055 ms
+ Execution Time: 38104.767 ms
+(28 rows)
+

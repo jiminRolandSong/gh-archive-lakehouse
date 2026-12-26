@@ -1,0 +1,26 @@
+SET
+SET
+                                                                                             QUERY PLAN                                                                                             
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=1008931.47..1060579.92 rows=11 width=34) (actual time=5660.738..6681.928 rows=16 loops=1)
+   Group Key: event_type
+   Buffers: shared hit=57232 read=14, temp read=20191 written=20192
+   ->  Sort  (cost=1008931.47..1019261.14 rows=4131867 width=26) (actual time=5660.693..6011.234 rows=3927554 loops=1)
+         Sort Key: event_type, actor_id
+         Sort Method: external merge  Disk: 161528kB
+         Buffers: shared hit=57232 read=14, temp read=20191 written=20192
+         ->  Bitmap Heap Scan on silver_events  (cost=1085.98..554873.12 rows=4131867 width=26) (actual time=6.788..621.622 rows=3927554 loops=1)
+               Recheck Cond: ((created_at >= '2026-07-22 00:00:00'::timestamp without time zone) AND (created_at < '2026-07-23 00:00:00'::timestamp without time zone))
+               Rows Removed by Index Recheck: 28883
+               Heap Blocks: lossy=57216
+               Buffers: shared hit=57226 read=14
+               ->  Bitmap Index Scan on silver_events_brin_created_at  (cost=0.00..53.01 rows=10204476 width=0) (actual time=4.190..4.191 rows=572160 loops=1)
+                     Index Cond: ((created_at >= '2026-07-22 00:00:00'::timestamp without time zone) AND (created_at < '2026-07-23 00:00:00'::timestamp without time zone))
+                     Buffers: shared hit=10 read=14
+ Settings: effective_cache_size = '12GB', work_mem = '256MB', max_parallel_workers_per_gather = '4', random_page_cost = '1.1', effective_io_concurrency = '200', search_path = 'silver_day_m_index'
+ Planning:
+   Buffers: shared hit=118 read=1
+ Planning Time: 1.079 ms
+ Execution Time: 6689.014 ms
+(20 rows)
+

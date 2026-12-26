@@ -1,0 +1,8 @@
+SET
+    schemaname     |   tablename   |  attname   | correlation | n_distinct | null_frac 
+-------------------+---------------+------------+-------------+------------+-----------
+ silver_day_l_heap | silver_events | actor_id   | 0.024122374 |      86692 |         0
+ silver_day_l_heap | silver_events | created_at |  0.06387392 |     803749 |         0
+ silver_day_l_heap | silver_events | repo_id    | 0.022576496 |     163201 |         0
+(3 rows)
+

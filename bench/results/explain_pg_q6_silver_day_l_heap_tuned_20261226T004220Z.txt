@@ -1,0 +1,30 @@
+SET
+SET
+                                                                                            QUERY PLAN                                                                                             
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=2113314.08..2142021.90 rows=200072 width=30) (actual time=106910.843..106950.589 rows=30 loops=1)
+   Group Key: ((created_at)::date), event_type
+   Buffers: shared hit=612 read=1736592
+   ->  Gather Merge  (cost=2113314.08..2137500.96 rows=202004 width=22) (actual time=106908.427..106934.757 rows=193904 loops=1)
+         Workers Planned: 4
+         Workers Launched: 4
+         Buffers: shared hit=612 read=1736592
+         ->  Sort  (cost=2112314.02..2112440.27 rows=50501 width=22) (actual time=106902.985..106904.719 rows=38781 loops=5)
+               Sort Key: ((created_at)::date), event_type, actor_id
+               Sort Method: quicksort  Memory: 3338kB
+               Buffers: shared hit=612 read=1736592
+               Worker 0:  Sort Method: quicksort  Memory: 3364kB
+               Worker 1:  Sort Method: quicksort  Memory: 3348kB
+               Worker 2:  Sort Method: quicksort  Memory: 3352kB
+               Worker 3:  Sort Method: quicksort  Memory: 3370kB
+               ->  Parallel Seq Scan on silver_events  (cost=0.00..2108368.88 rows=50501 width=22) (actual time=3.080..106857.799 rows=38781 loops=5)
+                     Filter: (repo_id = 1196782692)
+                     Rows Removed by Filter: 23724617
+                     Buffers: shared hit=320 read=1736592
+ Settings: effective_cache_size = '12GB', work_mem = '256MB', max_parallel_workers_per_gather = '4', random_page_cost = '1.1', effective_io_concurrency = '200', search_path = 'silver_day_l_heap'
+ Planning:
+   Buffers: shared hit=76
+ Planning Time: 0.283 ms
+ Execution Time: 106950.783 ms
+(24 rows)
+

@@ -2,6 +2,8 @@
 
 [한국어](phase5-layout-results.md) · English
 
+> These are first-round results. The [second round](phase5-6-second-round-results.en.md) adds the L scale, sorting (E3) and a row group control, and lists the conclusions that changed.
+
 ## Summary
 
 - **Removing partitions kept Athena's time the same but made bytes scanned (= cost) about 10×** (one-day query on M, 26.6 MB → 262.6 MB).

@@ -1,0 +1,31 @@
+SET
+SET
+                                                                                                                                           QUERY PLAN                                                                                                                                           
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ WindowAgg  (cost=3040.22..4269.76 rows=11937 width=41) (actual time=68.950..83.790 rows=145 loops=1)
+   Run Condition: (rank() OVER (?) <= 20)
+   Buffers: shared hit=59 read=464
+   ->  Incremental Sort  (cost=3040.22..4060.86 rows=11937 width=33) (actual time=68.938..83.364 rows=7337 loops=1)
+         Sort Key: daily_counts.date_day, daily_counts.labeled_pr_count DESC
+         Presorted Key: daily_counts.date_day
+         Full-sort Groups: 7  Sort Method: quicksort  Average Memory: 29kB  Peak Memory: 29kB
+         Pre-sorted Groups: 7  Sort Method: quicksort  Average Memory: 116kB  Peak Memory: 131kB
+         Buffers: shared hit=59 read=464
+         ->  Subquery Scan on daily_counts  (cost=3035.86..3555.55 rows=11937 width=33) (actual time=66.695..81.915 rows=7337 loops=1)
+               Buffers: shared hit=53 read=464
+               ->  GroupAggregate  (cost=3035.86..3555.55 rows=11937 width=33) (actual time=66.693..81.330 rows=7337 loops=1)
+                     Group Key: ((silver_pr_labels.created_at)::date), silver_pr_labels.label_name
+                     Buffers: shared hit=53 read=464
+                     ->  Sort  (cost=3035.86..3109.96 rows=29638 width=29) (actual time=66.606..68.876 rows=29638 loops=1)
+                           Sort Key: ((silver_pr_labels.created_at)::date), silver_pr_labels.label_name, (CASE WHEN ((silver_pr_labels.repo_id IS NOT NULL) AND (silver_pr_labels.pr_number IS NOT NULL)) THEN ROW(silver_pr_labels.repo_id, silver_pr_labels.pr_number) ELSE NULL::record END)
+                           Sort Method: quicksort  Memory: 3473kB
+                           Buffers: shared hit=47 read=464
+                           ->  Seq Scan on silver_pr_labels  (cost=0.00..834.48 rows=29638 width=29) (actual time=0.789..17.796 rows=29638 loops=1)
+                                 Buffers: shared read=464
+ Settings: effective_cache_size = '12GB', work_mem = '256MB', max_parallel_workers_per_gather = '4', random_page_cost = '1.1', effective_io_concurrency = '200', search_path = 'silver_day_m_index'
+ Planning:
+   Buffers: shared hit=122 read=3
+ Planning Time: 2.188 ms
+ Execution Time: 84.657 ms
+(25 rows)
+

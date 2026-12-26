@@ -1,0 +1,25 @@
+SET
+SET
+                                                                                             QUERY PLAN                                                                                             
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=205242.07..209780.03 rows=180837 width=30) (actual time=57983.537..58005.236 rows=30 loops=1)
+   Group Key: ((created_at)::date), event_type
+   Buffers: shared hit=145 read=177394
+   ->  Sort  (cost=205242.07..205697.57 rows=182200 width=22) (actual time=57982.125..57989.399 rows=193904 loops=1)
+         Sort Key: ((created_at)::date), event_type, actor_id
+         Sort Method: quicksort  Memory: 15234kB
+         Buffers: shared hit=145 read=177394
+         ->  Bitmap Heap Scan on silver_events  (cost=1622.72..189322.19 rows=182200 width=22) (actual time=61.683..57893.423 rows=193904 loops=1)
+               Recheck Cond: (repo_id = 1196782692)
+               Heap Blocks: exact=177359
+               Buffers: shared hit=136 read=177394
+               ->  Bitmap Index Scan on silver_events_btree_repo_id  (cost=0.00..1577.17 rows=182200 width=0) (actual time=32.834..32.835 rows=193904 loops=1)
+                     Index Cond: (repo_id = 1196782692)
+                     Buffers: shared hit=3 read=168
+ Settings: effective_cache_size = '12GB', work_mem = '256MB', max_parallel_workers_per_gather = '4', random_page_cost = '1.1', effective_io_concurrency = '200', search_path = 'silver_day_l_index'
+ Planning:
+   Buffers: shared hit=124
+ Planning Time: 0.405 ms
+ Execution Time: 58006.883 ms
+(19 rows)
+

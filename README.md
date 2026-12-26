@@ -73,7 +73,7 @@ Each experiment changes **one thing**. Layout experiments fix the engine; the en
 | E5 | Storage format | typed columns (silver) → raw JSON string (bronze) | Q4 | DuckDB | Cost of semi-structured data |
 | Engines | Query engine | DuckDB (local copy), Athena (S3), PostgreSQL (heap, heap + indexes) | Q1–Q7 | all | Where each engine's time goes |
 
-E3 (sort order) and the L scale (one month) are planned for a second round and were not measured.
+The numbers on this page are from the first round. A second round (2026-12-26) added E3 (sort order), a row group control for E2 and the L scale (one month), and changed some of the conclusions here: [second-round results](docs/phase5-6-second-round-results.en.md).
 
 ### Queries and data
 

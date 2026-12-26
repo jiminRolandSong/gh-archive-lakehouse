@@ -1,0 +1,21 @@
+SET
+SET
+                                                                                             QUERY PLAN                                                                                             
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=523555.31..523555.32 rows=1 width=40) (actual time=1771.133..1848.939 rows=1 loops=1)
+   Buffers: shared hit=400720
+   ->  Gather  (cost=523554.87..523555.28 rows=4 width=40) (actual time=1770.699..1848.916 rows=5 loops=1)
+         Workers Planned: 4
+         Workers Launched: 4
+         Buffers: shared hit=400720
+         ->  Partial Aggregate  (cost=522554.87..522554.88 rows=1 width=40) (actual time=1764.533..1764.534 rows=1 loops=5)
+               Buffers: shared hit=400720
+               ->  Parallel Seq Scan on silver_events  (cost=0.00..470339.92 rows=6961992 width=18) (actual time=0.017..730.957 rows=5569838 loops=5)
+                     Buffers: shared hit=400720
+ Settings: effective_cache_size = '12GB', work_mem = '256MB', max_parallel_workers_per_gather = '4', random_page_cost = '1.1', effective_io_concurrency = '200', search_path = 'silver_day_m_index'
+ Planning:
+   Buffers: shared hit=98
+ Planning Time: 0.305 ms
+ Execution Time: 1849.013 ms
+(15 rows)
+

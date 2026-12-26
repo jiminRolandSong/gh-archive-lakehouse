@@ -1,0 +1,30 @@
+SET
+SET
+                                                                                            QUERY PLAN                                                                                             
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=2285265.49..2814388.73 rows=12 width=34) (actual time=109016.555..110456.926 rows=16 loops=1)
+   Group Key: event_type
+   Buffers: shared hit=420 read=1736752
+   ->  Gather Merge  (cost=2285265.49..2773603.58 rows=4078503 width=26) (actual time=109016.507..109762.561 rows=3927554 loops=1)
+         Workers Planned: 4
+         Workers Launched: 4
+         Buffers: shared hit=420 read=1736752
+         ->  Sort  (cost=2284265.43..2286814.49 rows=1019626 width=26) (actual time=108896.584..109055.483 rows=785511 loops=5)
+               Sort Key: event_type, actor_id
+               Sort Method: quicksort  Memory: 71064kB
+               Buffers: shared hit=420 read=1736752
+               Worker 0:  Sort Method: quicksort  Memory: 67196kB
+               Worker 1:  Sort Method: quicksort  Memory: 65539kB
+               Worker 2:  Sort Method: quicksort  Memory: 67192kB
+               Worker 3:  Sort Method: quicksort  Memory: 66788kB
+               ->  Parallel Seq Scan on silver_events  (cost=0.00..2182508.75 rows=1019626 width=26) (actual time=78828.416..107431.831 rows=785511 loops=5)
+                     Filter: ((created_at >= '2026-07-22 00:00:00'::timestamp without time zone) AND (created_at < '2026-07-23 00:00:00'::timestamp without time zone))
+                     Rows Removed by Filter: 22977887
+                     Buffers: shared hit=160 read=1736752
+ Settings: effective_cache_size = '12GB', work_mem = '256MB', max_parallel_workers_per_gather = '4', random_page_cost = '1.1', effective_io_concurrency = '200', search_path = 'silver_day_l_heap'
+ Planning:
+   Buffers: shared hit=67
+ Planning Time: 0.646 ms
+ Execution Time: 110460.832 ms
+(24 rows)
+

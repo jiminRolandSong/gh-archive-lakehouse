@@ -2,6 +2,8 @@
 
 [한국어](phase6-engine-results.md) · English
 
+> These are first-round results. The [second round](phase5-6-second-round-results.en.md) adds the L scale, sorting (E3) and a row group control, and lists the conclusions that changed.
+
 ## Summary
 
 - **DuckDB (EC2 local copy) was fastest in all 32 cells** (28 direction confirmed). On small queries Athena's fixed cost of 1–1.5 s per query makes the gap large (Q4 128×); on the full 795 MB scan it narrows to 1.7×.

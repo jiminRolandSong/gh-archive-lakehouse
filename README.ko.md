@@ -73,7 +73,7 @@ GitHub 이벤트 데이터([GH Archive](https://www.gharchive.org/))를 S3 위 A
 | E5 | 저장 형식 | 타입 칸(silver) → 원본 JSON 문자열(bronze) | Q4 | DuckDB | 반정형 데이터의 비용 |
 | 엔진 | 쿼리 엔진 | DuckDB(로컬 사본), Athena(S3), PostgreSQL(힙, 힙 + 인덱스) | Q1\~Q7 | 전부 | 엔진마다 시간이 어디에 쓰이나 |
 
-E3(정렬)와 L 규모(한 달)는 2차 범위로 남겨 두었고 재지 않았습니다.
+이 페이지의 숫자는 1차 측정 결과입니다. 2차 측정(2026-12-26)에서 E3(정렬), E2의 행 그룹 통제, L 규모(한 달)를 더했고, 여기 적힌 결론 중 일부가 바뀌었습니다: [2차 결과](docs/phase5-6-second-round-results.md).
 
 ### 쿼리와 데이터
 

@@ -1,0 +1,48 @@
+인스턴스: m7i.xlarge
+자동 중지 예약: USEC=1798269878135980
+gh_archive_bench_silver_day_s.silver_events: 파일 4개 (116.6MB, 새로 받음 4개) → /home/ec2-user/gh-archive-lakehouse/data/bench/silver_day_s/silver_events
+gh_archive_bench_silver_day_s.silver_pr_labels: 파일 4개 (0.1MB, 새로 받음 4개) → /home/ec2-user/gh-archive-lakehouse/data/bench/silver_day_s/silver_pr_labels
+gh_archive_bench_silver_day_m.silver_events: 파일 10개 (794.9MB, 새로 받음 10개) → /home/ec2-user/gh-archive-lakehouse/data/bench/silver_day_m/silver_events
+gh_archive_bench_silver_day_m.silver_pr_labels: 파일 10개 (0.7MB, 새로 받음 10개) → /home/ec2-user/gh-archive-lakehouse/data/bench/silver_day_m/silver_pr_labels
+gh_archive_bench_silver_nopart_s.silver_events: 파일 4개 (116.7MB, 새로 받음 4개) → /home/ec2-user/gh-archive-lakehouse/data/bench/silver_nopart_s/silver_events
+gh_archive_bench_silver_nopart_m.silver_events: 파일 7개 (873.2MB, 새로 받음 7개) → /home/ec2-user/gh-archive-lakehouse/data/bench/silver_nopart_m/silver_events
+gh_archive_bench_silver_hourly_s.silver_events: 파일 97개 (84.7MB, 새로 받음 97개) → /home/ec2-user/gh-archive-lakehouse/data/bench/silver_hourly_s/silver_events
+gh_archive_bench_silver_hourly_m.silver_events: 파일 674개 (597.0MB, 새로 받음 674개) → /home/ec2-user/gh-archive-lakehouse/data/bench/silver_hourly_m/silver_events
+gh_archive_bench_silver_day_rg24_s.silver_events: 파일 4개 (112.3MB, 새로 받음 4개) → /home/ec2-user/gh-archive-lakehouse/data/bench/silver_day_rg24_s/silver_events
+gh_archive_bench_silver_day_rg24_m.silver_events: 파일 22개 (765.7MB, 새로 받음 22개) → /home/ec2-user/gh-archive-lakehouse/data/bench/silver_day_rg24_m/silver_events
+gh_archive_bench_silver_day_sorted_s.silver_events: 파일 4개 (60.0MB, 새로 받음 4개) → /home/ec2-user/gh-archive-lakehouse/data/bench/silver_day_sorted_s/silver_events
+gh_archive_bench_silver_day_sorted_m.silver_events: 파일 22개 (414.9MB, 새로 받음 22개) → /home/ec2-user/gh-archive-lakehouse/data/bench/silver_day_sorted_m/silver_events
+gh_archive_bench_bronze_day_s.bronze_events: 파일 4개 (434.1MB, 새로 받음 4개) → /home/ec2-user/gh-archive-lakehouse/data/bench/bronze_day_s/bronze_events
+gh_archive_bench_bronze_day_m.bronze_events: 파일 10개 (3033.5MB, 새로 받음 10개) → /home/ec2-user/gh-archive-lakehouse/data/bench/bronze_day_m/bronze_events
+gh_archive_bench_silver_day_l.silver_events: 파일 33개 (3514.8MB, 새로 받음 33개) → /home/ec2-user/gh-archive-lakehouse/data/bench/silver_day_l/silver_events
+gh_archive_bench_silver_day_l.silver_pr_labels: 파일 33개 (4.4MB, 새로 받음 33개) → /home/ec2-user/gh-archive-lakehouse/data/bench/silver_day_l/silver_pr_labels
+shared_buffers = 4GB
+effective_cache_size = 12GB
+work_mem = 256MB
+maintenance_work_mem = 1GB
+max_parallel_workers_per_gather = 4
+random_page_cost = 1.1
+effective_io_concurrency = 200
+silver_day_m_heap.silver_events: 27849189행, COPY 73.6초, 3283.6MB
+silver_day_m_heap.silver_pr_labels: 29638행, COPY 0.1초, 3.8MB
+
+기록: /home/ec2-user/gh-archive-lakehouse/bench/results/postgres_load_silver_day_m_heap_20261225T132737Z.jsonl
+silver_day_m_index.silver_events: 27849189행, COPY 68.1초, 3283.6MB
+silver_day_m_index.silver_pr_labels: 29638행, COPY 0.3초, 3.8MB
+silver_day_m_index.silver_events_brin_created_at: 2.8초, 0.1MB
+silver_day_m_index.silver_events_btree_repo_id: 20.5초, 245.8MB
+
+기록: /home/ec2-user/gh-archive-lakehouse/bench/results/postgres_load_silver_day_m_index_20261225T132920Z.jsonl
+silver_day_l_heap.silver_events: 118816990행, COPY 319.9초, 14232.7MB
+silver_day_l_heap.silver_pr_labels: 218514행, COPY 0.3초, 27.4MB
+
+기록: /home/ec2-user/gh-archive-lakehouse/bench/results/postgres_load_silver_day_l_heap_20261225T133123Z.jsonl
+silver_day_l_index.silver_events: 118816990행, COPY 322.7초, 14232.7MB
+silver_day_l_index.silver_pr_labels: 218514행, COPY 0.3초, 27.4MB
+silver_day_l_index.silver_events_brin_created_at: 67.5초, 0.5MB
+silver_day_l_index.silver_events_btree_repo_id: 66.5초, 1016.6MB
+
+기록: /home/ec2-user/gh-archive-lakehouse/bench/results/postgres_load_silver_day_l_index_20261225T134317Z.jsonl
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p1  100G   49G   52G  49% /
+준비 끝. 다음은 bench/ec2/README.md 3번 (run_session.sh를 백그라운드로 실행)

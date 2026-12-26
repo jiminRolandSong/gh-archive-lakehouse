@@ -1,0 +1,1577 @@
+
+silver_events: 파일 7개, 행 그룹 7개, 794,883,518 바이트 (스냅샷 1593588239951527266)
+  created_at_day=2026-07-20    rg0    3,968,948행   112,144,662B  created_at 2026-07-20 00:00:01 ~ 2026-07-20 23:59:59  repo_id 1252 ~ 1307106312
+  created_at_day=2026-07-21    rg0    3,958,927행   112,670,578B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:59  repo_id 3314 ~ 1308217670
+  created_at_day=2026-07-22    rg0    3,927,554행   116,635,361B  created_at 2026-07-22 00:00:00 ~ 2026-07-22 23:59:57  repo_id 3314 ~ 1309359105
+  created_at_day=2026-07-23    rg0    3,881,678행   113,001,517B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:59:59  repo_id 2019 ~ 1310467043
+  created_at_day=2026-07-24    rg0    3,983,981행   114,069,178B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 3282 ~ 1311524480
+  created_at_day=2026-07-25    rg0    4,063,884행   112,414,007B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:59:59  repo_id 3314 ~ 1312381633
+  created_at_day=2026-07-26    rg0    4,064,217행   113,940,989B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:59:59  repo_id 3314 ~ 1313253908
+  칸별 압축 바이트:
+    repo_name        292,548,669
+    actor_login      153,540,409
+    event_id         120,015,691
+    repo_id           93,799,978
+    actor_id          86,644,696
+    created_at        45,827,056
+    event_type         2,499,793
+
+silver_pr_labels: 파일 7개, 행 그룹 7개, 693,021 바이트 (스냅샷 2635039960876848086)
+  created_at_day=2026-07-20    rg0        4,077행        94,589B  created_at 2026-07-20 00:04:31 ~ 2026-07-20 23:57:44  repo_id 507775 ~ 1307078406
+  created_at_day=2026-07-21    rg0        3,039행        72,732B  created_at 2026-07-21 00:01:38 ~ 2026-07-21 23:59:59  repo_id 117646 ~ 1308208479
+  created_at_day=2026-07-22    rg0        4,542행       103,538B  created_at 2026-07-22 00:00:11 ~ 2026-07-22 23:57:58  repo_id 206317 ~ 1309332023
+  created_at_day=2026-07-23    rg0        5,088행       115,611B  created_at 2026-07-23 00:00:58 ~ 2026-07-23 23:57:00  repo_id 103766 ~ 1310447610
+  created_at_day=2026-07-24    rg0        5,431행       126,586B  created_at 2026-07-24 00:01:28 ~ 2026-07-24 23:59:42  repo_id 206317 ~ 1311516492
+  created_at_day=2026-07-25    rg0        4,373행       101,768B  created_at 2026-07-25 00:00:12 ~ 2026-07-25 23:58:29  repo_id 316598 ~ 1312335200
+  created_at_day=2026-07-26    rg0        3,088행        70,826B  created_at 2026-07-26 00:03:45 ~ 2026-07-26 23:58:25  repo_id 507775 ~ 1313233341
+  칸별 압축 바이트:
+    repo_name            211,353
+    event_id              98,829
+    created_at            96,582
+    label_name            87,591
+    repo_id               85,346
+    pr_number             49,392
+    label_color           35,236
+    actor_id              21,321
+
+기록: /home/ec2-user/gh-archive-lakehouse/bench/results/files_silver_day_m_20261226T003309Z.jsonl
+
+q1_trending_repos: rows 736
+  total_bytes_written: 0
+  total_bytes_read: 266805
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 2585508900
+  rows_returned: 736
+  wal_replay_entry_count: 0
+  result_set_size: 79488
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.1
+  cpu_time: 13.044483676999995
+  extra_info: {}
+  total_memory_allocated: 5373427712
+  cumulative_cardinality: 80497852
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 3.759716077
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 27849189, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id", "repo_id"], "Estimated Cardinality": "27849189", "Total Files Read": "7", "Filename(s)": "data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-20/20261129_064000_00124_evgcx-02744668-6625-4a91-a42f-11f0985fe966.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-21/20261129_064000_00124_evgcx-8bafe039-2e26-4c76-b81b-dc6a6fd9a5c9.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-25/20261129_064000_00124_evgcx-af58a114-b0cc-4307-94a1-1f69ec6ec7e4.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-26/20261129_064000_00124_evgcx-8ea79376-a59b-4900-ae2a-72b501c9f7b9.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-23/20261129_064000_00124_evgcx-c8420de0-2f34-437a-a583-de1b3c72a78c.parquet, ..."}
+
+q2_contributor_retention: rows 28
+  total_bytes_written: 0
+  total_bytes_read: 209973
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 1017158692
+  rows_returned: 28
+  wal_replay_entry_count: 0
+  result_set_size: 1344
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.02
+  cpu_time: 4.291185883000002
+  extra_info: {}
+  total_memory_allocated: 1498939392
+  cumulative_cardinality: 66714938
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 1.26689507
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 27849189, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id"], "Estimated Cardinality": "27849189", "Total Files Read": "7", "Filename(s)": "data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-20/20261129_064000_00124_evgcx-02744668-6625-4a91-a42f-11f0985fe966.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-21/20261129_064000_00124_evgcx-8bafe039-2e26-4c76-b81b-dc6a6fd9a5c9.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-25/20261129_064000_00124_evgcx-af58a114-b0cc-4307-94a1-1f69ec6ec7e4.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-26/20261129_064000_00124_evgcx-8ea79376-a59b-4900-ae2a-72b501c9f7b9.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-23/20261129_064000_00124_evgcx-c8420de0-2f34-437a-a583-de1b3c72a78c.parquet, ..."}
+
+q3_language_trends: rows 63
+  total_bytes_written: 0
+  total_bytes_read: 371253
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 2129465492
+  rows_returned: 63
+  wal_replay_entry_count: 0
+  result_set_size: 3276
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 10.712097931000004
+  extra_info: {}
+  total_memory_allocated: 2600206336
+  cumulative_cardinality: 111397008
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 3.37885332
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 27849189, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id", "repo_name"], "Estimated Cardinality": "27849189", "Total Files Read": "7", "Filename(s)": "data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-20/20261129_064000_00124_evgcx-02744668-6625-4a91-a42f-11f0985fe966.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-21/20261129_064000_00124_evgcx-8bafe039-2e26-4c76-b81b-dc6a6fd9a5c9.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-25/20261129_064000_00124_evgcx-af58a114-b0cc-4307-94a1-1f69ec6ec7e4.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-26/20261129_064000_00124_evgcx-8ea79376-a59b-4900-ae2a-72b501c9f7b9.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-23/20261129_064000_00124_evgcx-c8420de0-2f34-437a-a583-de1b3c72a78c.parquet, ..."}
+
+q4_label_usage: rows 145
+  total_bytes_written: 0
+  total_bytes_read: 21679
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 40475968
+  rows_returned: 145
+  wal_replay_entry_count: 0
+  result_set_size: 6380
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 0.033633153000000006
+  extra_info: {}
+  total_memory_allocated: 53215232
+  cumulative_cardinality: 81432
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 118552
+  write_to_wal_latency: 0.0
+  latency: 0.017693923
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 29638, rows_scanned 118552 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["created_at", "repo_id", "pr_number", "label_name"], "Estimated Cardinality": "29638", "Total Files Read": "7", "Filename(s)": "data/bench/silver_day_m/silver_pr_labels/data/created_at_day=2026-07-22/20261129_064034_00034_4vutx-5147e7d6-5215-45b4-87a8-5698804329ad.parquet, data/bench/silver_day_m/silver_pr_labels/data/created_at_day=2026-07-25/20261129_064034_00034_4vutx-e3350543-ee15-480e-91cb-0083e653e32e.parquet, data/bench/silver_day_m/silver_pr_labels/data/created_at_day=2026-07-23/20261129_064034_00034_4vutx-f9dab701-6b76-45f4-afd0-594ffe7c75c1.parquet, data/bench/silver_day_m/silver_pr_labels/data/created_at_day=2026-07-21/20261129_064034_00034_4vutx-5c8d9599-c9f1-49bf-94ba-944571cc3412.parquet, data/bench/silver_day_m/silver_pr_labels/data/created_at_day=2026-07-20/20261129_064034_00034_4vutx-5a68aa10-813f-45cc-9609-f659abe0f11a.parquet, ..."}
+
+q5_one_day: rows 16
+  total_bytes_written: 0
+  total_bytes_read: 37309
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 344826468
+  rows_returned: 16
+  wal_replay_entry_count: 0
+  result_set_size: 640
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 0.48368147499999986
+  extra_info: {}
+  total_memory_allocated: 297533440
+  cumulative_cardinality: 7855124
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 0.52863644
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 3927554, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "actor_id", "repo_id"], "Filters": "created_at>='2026-07-22 00:00:00'::TIMESTAMP AND created_at<'2026-07-23 00:00:00'::TIMESTAMP", "Estimated Cardinality": "5569837", "Total Files Read": "1", "Filename(s)": "data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-22/20261129_064000_00124_evgcx-ce5df994-4817-4134-ab6a-343576973c0b.parquet"}
+
+q6_one_repo: rows 7
+  total_bytes_written: 0
+  total_bytes_read: 266805
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 51226544
+  rows_returned: 7
+  wal_replay_entry_count: 0
+  result_set_size: 252
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 1.0803034920000016
+  extra_info: {}
+  total_memory_allocated: 7340032
+  cumulative_cardinality: 83169
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 0.331191176
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 41581, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id"], "Filters": "repo_id=1196782692", "Estimated Cardinality": "5569837", "Total Files Read": "7", "Filename(s)": "data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-20/20261129_064000_00124_evgcx-02744668-6625-4a91-a42f-11f0985fe966.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-21/20261129_064000_00124_evgcx-8bafe039-2e26-4c76-b81b-dc6a6fd9a5c9.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-25/20261129_064000_00124_evgcx-af58a114-b0cc-4307-94a1-1f69ec6ec7e4.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-26/20261129_064000_00124_evgcx-8ea79376-a59b-4900-ae2a-72b501c9f7b9.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-23/20261129_064000_00124_evgcx-c8420de0-2f34-437a-a583-de1b3c72a78c.parquet, ..."}
+
+q7a_all_columns: rows 1
+  total_bytes_written: 0
+  total_bytes_read: 625461
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 129342188
+  rows_returned: 1
+  wal_replay_entry_count: 0
+  result_set_size: 112
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 8.141585418000002
+  extra_info: {}
+  total_memory_allocated: 0
+  cumulative_cardinality: 55698379
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 2.397753995
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 27849189, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_id", "event_type", "created_at", "actor_id", "actor_login", "repo_id", "repo_name"], "Estimated Cardinality": "27849189", "Total Files Read": "7", "Filename(s)": "data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-20/20261129_064000_00124_evgcx-02744668-6625-4a91-a42f-11f0985fe966.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-21/20261129_064000_00124_evgcx-8bafe039-2e26-4c76-b81b-dc6a6fd9a5c9.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-25/20261129_064000_00124_evgcx-af58a114-b0cc-4307-94a1-1f69ec6ec7e4.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-26/20261129_064000_00124_evgcx-8ea79376-a59b-4900-ae2a-72b501c9f7b9.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-23/20261129_064000_00124_evgcx-c8420de0-2f34-437a-a583-de1b3c72a78c.parquet, ..."}
+
+q7b_two_columns: rows 1
+  total_bytes_written: 0
+  total_bytes_read: 153141
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 20238916
+  rows_returned: 1
+  wal_replay_entry_count: 0
+  result_set_size: 32
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 0.6466602260000003
+  extra_info: {}
+  total_memory_allocated: 0
+  cumulative_cardinality: 55698379
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 0.192967565
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 27849189, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "repo_id"], "Estimated Cardinality": "27849189", "Total Files Read": "7", "Filename(s)": "data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-20/20261129_064000_00124_evgcx-02744668-6625-4a91-a42f-11f0985fe966.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-21/20261129_064000_00124_evgcx-8bafe039-2e26-4c76-b81b-dc6a6fd9a5c9.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-25/20261129_064000_00124_evgcx-af58a114-b0cc-4307-94a1-1f69ec6ec7e4.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-26/20261129_064000_00124_evgcx-8ea79376-a59b-4900-ae2a-72b501c9f7b9.parquet, data/bench/silver_day_m/silver_events/data/created_at_day=2026-07-23/20261129_064000_00124_evgcx-c8420de0-2f34-437a-a583-de1b3c72a78c.parquet, ..."}
+
+기록: /home/ec2-user/gh-archive-lakehouse/bench/results/explain_duckdb_silver_day_m_20261226T003309Z.jsonl
+
+silver_events: 파일 4개, 행 그룹 8개, 873,173,654 바이트 (스냅샷 4987402353633921517)
+  (파티션 없음)                     rg0    4,254,851행   133,499,715B  created_at 2026-07-20 00:00:02 ~ 2026-07-26 23:59:44  repo_id 3314 ~ 1313253603
+  (파티션 없음)                     rg1    2,586,215행    80,708,220B  created_at 2026-07-20 00:01:26 ~ 2026-07-26 23:59:59  repo_id 2019 ~ 1313253844
+  (파티션 없음)                     rg0    4,252,890행   133,749,215B  created_at 2026-07-20 00:00:02 ~ 2026-07-26 23:59:45  repo_id 2019 ~ 1313253777
+  (파티션 없음)                     rg1    2,895,872행    90,161,691B  created_at 2026-07-20 00:00:09 ~ 2026-07-26 23:59:59  repo_id 2019 ~ 1313253868
+  (파티션 없음)                     rg0    4,256,099행   133,576,590B  created_at 2026-07-20 00:00:01 ~ 2026-07-26 23:59:59  repo_id 1252 ~ 1313253647
+  (파티션 없음)                     rg1    2,343,700행    73,623,719B  created_at 2026-07-20 00:00:07 ~ 2026-07-26 23:59:59  repo_id 3314 ~ 1313253845
+  (파티션 없음)                     rg0    4,250,937행   133,839,212B  created_at 2026-07-20 00:00:02 ~ 2026-07-26 23:59:47  repo_id 3314 ~ 1313253706
+  (파티션 없음)                     rg1    3,008,625행    94,007,887B  created_at 2026-07-20 00:00:07 ~ 2026-07-26 23:59:59  repo_id 2019 ~ 1313253908
+  칸별 압축 바이트:
+    repo_name        320,016,078
+    actor_login      170,234,631
+    event_id         120,292,497
+    repo_id           98,997,149
+    actor_id          94,786,427
+    created_at        66,335,784
+    event_type         2,503,683
+
+기록: /home/ec2-user/gh-archive-lakehouse/bench/results/files_silver_nopart_m_20261226T003322Z.jsonl
+
+q5_one_day: rows 16
+  total_bytes_written: 0
+  total_bytes_read: 264357
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 768162096
+  rows_returned: 16
+  wal_replay_entry_count: 0
+  result_set_size: 640
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 3.3878129090000026
+  extra_info: {}
+  total_memory_allocated: 608436224
+  cumulative_cardinality: 7855124
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 1.109466075
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 3927554, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "actor_id", "repo_id"], "Filters": "created_at>='2026-07-22 00:00:00'::TIMESTAMP AND created_at<'2026-07-23 00:00:00'::TIMESTAMP", "Estimated Cardinality": "5569837", "Total Files Read": "4", "Filename(s)": "data/bench/silver_nopart_m/silver_events/data/20261206_005541_00133_tqywe-0d8c8647-c608-43cf-8df5-ec3b246e2a2a.parquet, data/bench/silver_nopart_m/silver_events/data/20261206_005541_00133_tqywe-5e16e831-f38a-4a1a-b3fe-1464a27d42c1.parquet, data/bench/silver_nopart_m/silver_events/data/20261206_005541_00133_tqywe-5a918485-f9f0-4f23-8120-b3dfc294adfc.parquet, data/bench/silver_nopart_m/silver_events/data/20261206_005541_00133_tqywe-a3a07251-31ee-4035-8869-fa731505598b.parquet"}
+
+기록: /home/ec2-user/gh-archive-lakehouse/bench/results/explain_duckdb_silver_nopart_m_20261226T003322Z.jsonl
+
+silver_events: 파일 168개, 행 그룹 168개, 579,048,508 바이트 (스냅샷 4045527257703416960)
+  created_at_day=2026-07-20    rg0      165,572행     3,865,084B  created_at 2026-07-20 17:00:00 ~ 2026-07-20 17:59:59  repo_id 69609 ~ 1306880874
+  created_at_day=2026-07-23    rg0      160,284행     3,214,165B  created_at 2026-07-23 12:00:00 ~ 2026-07-23 12:59:59  repo_id 2019 ~ 1309945250
+  created_at_day=2026-07-23    rg0      164,954행     4,393,016B  created_at 2026-07-23 02:00:01 ~ 2026-07-23 02:59:59  repo_id 108110 ~ 1309459825
+  created_at_day=2026-07-21    rg0      167,086행     3,000,230B  created_at 2026-07-21 06:00:00 ~ 2026-07-21 06:59:59  repo_id 192904 ~ 1307381442
+  created_at_day=2026-07-24    rg0      164,277행     3,348,615B  created_at 2026-07-24 14:00:00 ~ 2026-07-24 14:59:59  repo_id 69609 ~ 1311149965
+  created_at_day=2026-07-24    rg0      173,520행     4,031,304B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 00:59:59  repo_id 69609 ~ 1310498502
+  created_at_day=2026-07-23    rg0      158,182행     3,532,843B  created_at 2026-07-23 14:00:00 ~ 2026-07-23 14:59:59  repo_id 81577 ~ 1310063430
+  created_at_day=2026-07-20    rg0      162,180행     3,073,772B  created_at 2026-07-20 12:00:00 ~ 2026-07-20 12:59:57  repo_id 3314 ~ 1306611199
+  created_at_day=2026-07-26    rg0      163,496행     3,645,859B  created_at 2026-07-26 20:00:00 ~ 2026-07-26 20:59:59  repo_id 4525 ~ 1313157998
+  created_at_day=2026-07-23    rg0      165,170행     3,871,118B  created_at 2026-07-23 20:00:00 ~ 2026-07-23 20:59:56  repo_id 108110 ~ 1310362540
+  created_at_day=2026-07-21    rg0      164,186행     3,006,145B  created_at 2026-07-21 04:00:02 ~ 2026-07-21 04:59:59  repo_id 16267 ~ 1307283939
+  created_at_day=2026-07-26    rg0      172,385행     2,961,967B  created_at 2026-07-26 09:00:01 ~ 2026-07-26 09:59:59  repo_id 27931 ~ 1312683635
+  created_at_day=2026-07-20    rg0      159,481행     3,392,291B  created_at 2026-07-20 13:00:01 ~ 2026-07-20 13:59:57  repo_id 3314 ~ 1306666562
+  created_at_day=2026-07-21    rg0      166,383행     3,683,223B  created_at 2026-07-21 17:00:00 ~ 2026-07-21 17:59:55  repo_id 3314 ~ 1307986820
+  created_at_day=2026-07-22    rg0      165,788행     3,163,970B  created_at 2026-07-22 13:00:00 ~ 2026-07-22 13:59:58  repo_id 108110 ~ 1308888381
+  created_at_day=2026-07-26    rg0      170,575행     3,104,802B  created_at 2026-07-26 13:00:00 ~ 2026-07-26 13:59:59  repo_id 156586 ~ 1312847880
+  created_at_day=2026-07-22    rg0      165,892행     2,900,584B  created_at 2026-07-22 05:00:00 ~ 2026-07-22 05:59:59  repo_id 302322 ~ 1308441204
+  created_at_day=2026-07-25    rg0      167,373행     3,742,014B  created_at 2026-07-25 17:00:00 ~ 2026-07-25 17:59:59  repo_id 16143 ~ 1312201362
+  created_at_day=2026-07-22    rg0      163,760행     3,979,639B  created_at 2026-07-22 21:00:00 ~ 2026-07-22 21:59:59  repo_id 69609 ~ 1309292885
+  created_at_day=2026-07-20    rg0      170,481행     3,108,322B  created_at 2026-07-20 08:00:00 ~ 2026-07-20 08:59:59  repo_id 100695 ~ 1306414567
+  created_at_day=2026-07-25    rg0      172,972행     3,799,095B  created_at 2026-07-25 22:00:00 ~ 2026-07-25 22:59:58  repo_id 27931 ~ 1312357515
+  created_at_day=2026-07-23    rg0      164,479행     3,791,390B  created_at 2026-07-23 18:00:01 ~ 2026-07-23 18:59:57  repo_id 48037 ~ 1310276740
+  created_at_day=2026-07-20    rg0      161,577행     3,107,335B  created_at 2026-07-20 11:00:00 ~ 2026-07-20 11:59:59  repo_id 152521 ~ 1306560851
+  created_at_day=2026-07-24    rg0      166,479행     3,828,107B  created_at 2026-07-24 18:00:02 ~ 2026-07-24 18:59:59  repo_id 3314 ~ 1311347084
+  created_at_day=2026-07-26    rg0      173,580행     3,498,415B  created_at 2026-07-26 15:00:02 ~ 2026-07-26 15:59:59  repo_id 3314 ~ 1312940992
+  created_at_day=2026-07-21    rg0      164,487행     3,781,233B  created_at 2026-07-21 19:00:01 ~ 2026-07-21 19:59:58  repo_id 8514 ~ 1308077726
+  created_at_day=2026-07-23    rg0      165,757행     3,990,227B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 00:59:59  repo_id 36502 ~ 1309389732
+  created_at_day=2026-07-22    rg0      167,392행     3,671,732B  created_at 2026-07-22 02:00:00 ~ 2026-07-22 02:59:59  repo_id 100695 ~ 1308320151
+  created_at_day=2026-07-26    rg0      168,903행     3,643,779B  created_at 2026-07-26 16:00:00 ~ 2026-07-26 16:59:59  repo_id 3314 ~ 1312988026
+  created_at_day=2026-07-20    rg0      168,873행     3,250,479B  created_at 2026-07-20 05:00:00 ~ 2026-07-20 05:59:59  repo_id 1252 ~ 1306269510
+  created_at_day=2026-07-26    rg0      170,129행     2,909,849B  created_at 2026-07-26 08:00:00 ~ 2026-07-26 08:59:58  repo_id 27931 ~ 1312646559
+  created_at_day=2026-07-20    rg0      163,967행     3,896,326B  created_at 2026-07-20 20:00:01 ~ 2026-07-20 20:59:59  repo_id 69609 ~ 1307011789
+  created_at_day=2026-07-25    rg0      168,133행     3,381,470B  created_at 2026-07-25 16:00:00 ~ 2026-07-25 16:59:59  repo_id 35649 ~ 1312159346
+  created_at_day=2026-07-22    rg0      166,083행     2,953,697B  created_at 2026-07-22 07:00:01 ~ 2026-07-22 07:59:59  repo_id 10664 ~ 1308546850
+  created_at_day=2026-07-26    rg0      169,587행     3,001,975B  created_at 2026-07-26 10:00:00 ~ 2026-07-26 10:59:59  repo_id 59141 ~ 1312723583
+  created_at_day=2026-07-25    rg0      170,678행     3,136,715B  created_at 2026-07-25 14:00:00 ~ 2026-07-25 14:59:59  repo_id 27931 ~ 1312071863
+  created_at_day=2026-07-22    rg0      167,688행     2,956,286B  created_at 2026-07-22 03:00:00 ~ 2026-07-22 03:59:59  repo_id 88384 ~ 1308357859
+  created_at_day=2026-07-24    rg0      166,258행     3,817,437B  created_at 2026-07-24 23:00:00 ~ 2026-07-24 23:59:59  repo_id 16899 ~ 1311524480
+  created_at_day=2026-07-25    rg0      166,959행     3,813,492B  created_at 2026-07-25 01:00:00 ~ 2026-07-25 01:59:59  repo_id 69609 ~ 1311579611
+  created_at_day=2026-07-24    rg0      168,343행     3,970,914B  created_at 2026-07-24 19:00:00 ~ 2026-07-24 19:59:59  repo_id 36502 ~ 1311389651
+  created_at_day=2026-07-22    rg0      160,180행     4,030,544B  created_at 2026-07-22 01:00:00 ~ 2026-07-22 01:59:59  repo_id 206370 ~ 1308282550
+  created_at_day=2026-07-22    rg0      149,589행     3,542,343B  created_at 2026-07-22 00:00:00 ~ 2026-07-22 00:59:59  repo_id 8514 ~ 1308248822
+  created_at_day=2026-07-23    rg0      165,565행     3,850,195B  created_at 2026-07-23 17:00:00 ~ 2026-07-23 17:59:58  repo_id 5625 ~ 1310229490
+  created_at_day=2026-07-21    rg0      168,190행     3,111,031B  created_at 2026-07-21 08:00:00 ~ 2026-07-21 08:59:59  repo_id 206317 ~ 1307492108
+  created_at_day=2026-07-24    rg0      166,160행     3,899,026B  created_at 2026-07-24 22:00:00 ~ 2026-07-24 22:59:59  repo_id 11707 ~ 1311494419
+  created_at_day=2026-07-24    rg0      168,870행     3,132,809B  created_at 2026-07-24 07:00:00 ~ 2026-07-24 07:59:59  repo_id 3314 ~ 1310785596
+  created_at_day=2026-07-26    rg0      168,057행     2,885,435B  created_at 2026-07-26 04:00:03 ~ 2026-07-26 04:59:59  repo_id 27931 ~ 1312507257
+  created_at_day=2026-07-21    rg0      160,882행     3,108,927B  created_at 2026-07-21 03:00:00 ~ 2026-07-21 03:59:59  repo_id 73755 ~ 1307242350
+  created_at_day=2026-07-23    rg0      142,025행     2,720,837B  created_at 2026-07-23 09:00:00 ~ 2026-07-23 09:59:57  repo_id 302583 ~ 1309791596
+  created_at_day=2026-07-21    rg0      164,974행     3,270,328B  created_at 2026-07-21 10:00:01 ~ 2026-07-21 10:59:59  repo_id 151628 ~ 1307601311
+  created_at_day=2026-07-20    rg0      168,169행     3,765,298B  created_at 2026-07-20 01:00:00 ~ 2026-07-20 01:59:58  repo_id 73755 ~ 1306131849
+  created_at_day=2026-07-20    rg0      166,760행     3,847,319B  created_at 2026-07-20 23:00:01 ~ 2026-07-20 23:59:59  repo_id 73755 ~ 1307106312
+  created_at_day=2026-07-26    rg0      171,982행     2,998,088B  created_at 2026-07-26 12:00:00 ~ 2026-07-26 12:59:58  repo_id 146842 ~ 1312804063
+  created_at_day=2026-07-21    rg0      167,128행     3,012,708B  created_at 2026-07-21 12:00:05 ~ 2026-07-21 12:59:56  repo_id 112633 ~ 1307706323
+  created_at_day=2026-07-24    rg0      165,260행     3,934,298B  created_at 2026-07-24 21:00:01 ~ 2026-07-24 21:59:58  repo_id 79107 ~ 1311463507
+  created_at_day=2026-07-22    rg0      165,671행     2,959,347B  created_at 2026-07-22 06:00:01 ~ 2026-07-22 06:59:59  repo_id 274782 ~ 1308493476
+  created_at_day=2026-07-25    rg0      169,278행     2,901,921B  created_at 2026-07-25 08:00:00 ~ 2026-07-25 08:59:58  repo_id 187344 ~ 1311833106
+  created_at_day=2026-07-22    rg0      165,083행     3,322,377B  created_at 2026-07-22 10:00:01 ~ 2026-07-22 10:59:59  repo_id 73755 ~ 1308712709
+  created_at_day=2026-07-24    rg0      167,593행     3,243,964B  created_at 2026-07-24 03:00:00 ~ 2026-07-24 03:59:58  repo_id 187344 ~ 1310606287
+  created_at_day=2026-07-20    rg0      172,477행     3,519,379B  created_at 2026-07-20 03:00:02 ~ 2026-07-20 03:59:59  repo_id 16267 ~ 1306197673
+  created_at_day=2026-07-20    rg0      163,172행     3,841,359B  created_at 2026-07-20 18:00:00 ~ 2026-07-20 18:59:59  repo_id 69609 ~ 1306928593
+  created_at_day=2026-07-20    rg0      171,499행     3,560,803B  created_at 2026-07-20 00:00:01 ~ 2026-07-20 00:59:59  repo_id 208168 ~ 1306105104
+  created_at_day=2026-07-20    rg0      167,891행     3,095,635B  created_at 2026-07-20 04:00:00 ~ 2026-07-20 04:59:56  repo_id 73755 ~ 1306231080
+  created_at_day=2026-07-25    rg0      171,168행     2,934,460B  created_at 2026-07-25 05:00:00 ~ 2026-07-25 05:59:59  repo_id 27931 ~ 1311707140
+  created_at_day=2026-07-22    rg0      167,366행     3,088,903B  created_at 2026-07-22 09:00:00 ~ 2026-07-22 09:59:59  repo_id 3314 ~ 1308660330
+  created_at_day=2026-07-22    rg0      173,986행     3,242,039B  created_at 2026-07-22 12:00:02 ~ 2026-07-22 12:59:59  repo_id 247278 ~ 1308829732
+  created_at_day=2026-07-22    rg0      160,369행     4,034,658B  created_at 2026-07-22 18:00:01 ~ 2026-07-22 18:59:56  repo_id 21099 ~ 1309160423
+  created_at_day=2026-07-20    rg0      169,973행     4,066,941B  created_at 2026-07-20 19:00:00 ~ 2026-07-20 19:59:58  repo_id 103766 ~ 1306971846
+  created_at_day=2026-07-21    rg0      162,067행     3,673,776B  created_at 2026-07-21 16:00:01 ~ 2026-07-21 16:59:57  repo_id 82614 ~ 1307935633
+  created_at_day=2026-07-23    rg0      165,766행     3,124,505B  created_at 2026-07-23 06:00:00 ~ 2026-07-23 06:59:59  repo_id 73755 ~ 1309630040
+  created_at_day=2026-07-25    rg0      173,172행     2,933,782B  created_at 2026-07-25 04:00:02 ~ 2026-07-25 04:59:58  repo_id 36502 ~ 1311673991
+  created_at_day=2026-07-21    rg0      165,770행     3,867,781B  created_at 2026-07-21 22:00:04 ~ 2026-07-21 22:59:59  repo_id 8514 ~ 1308188460
+  created_at_day=2026-07-22    rg0      160,219행     3,966,185B  created_at 2026-07-22 17:00:00 ~ 2026-07-22 17:59:58  repo_id 72221 ~ 1309111020
+  created_at_day=2026-07-21    rg0      166,086행     3,640,461B  created_at 2026-07-21 15:00:00 ~ 2026-07-21 15:59:59  repo_id 8514 ~ 1307877823
+  created_at_day=2026-07-24    rg0      166,488행     4,025,206B  created_at 2026-07-24 01:00:00 ~ 2026-07-24 01:59:59  repo_id 45720 ~ 1310532833
+  created_at_day=2026-07-24    rg0      167,393행     3,089,441B  created_at 2026-07-24 04:00:00 ~ 2026-07-24 04:59:59  repo_id 117646 ~ 1310645076
+  created_at_day=2026-07-26    rg0      168,767행     3,729,163B  created_at 2026-07-26 21:00:00 ~ 2026-07-26 21:59:59  repo_id 13966 ~ 1313192367
+  created_at_day=2026-07-26    rg0      169,283행     3,022,281B  created_at 2026-07-26 11:00:00 ~ 2026-07-26 11:59:59  repo_id 35649 ~ 1312762638
+  created_at_day=2026-07-20    rg0      161,288행     3,602,276B  created_at 2026-07-20 14:00:00 ~ 2026-07-20 14:59:59  repo_id 112633 ~ 1306723906
+  created_at_day=2026-07-25    rg0      167,565행     2,925,191B  created_at 2026-07-25 06:00:00 ~ 2026-07-25 06:59:59  repo_id 8514 ~ 1311753590
+  created_at_day=2026-07-21    rg0      169,288행     3,037,788B  created_at 2026-07-21 05:00:00 ~ 2026-07-21 05:59:59  repo_id 16267 ~ 1307330636
+  created_at_day=2026-07-25    rg0      168,684행     3,084,009B  created_at 2026-07-25 13:00:01 ~ 2026-07-25 13:59:59  repo_id 541162 ~ 1312028853
+  created_at_day=2026-07-20    rg0      164,273행     3,760,531B  created_at 2026-07-20 22:00:03 ~ 2026-07-20 22:59:58  repo_id 108278 ~ 1307077259
+  created_at_day=2026-07-24    rg0      166,785행     3,321,267B  created_at 2026-07-24 13:00:00 ~ 2026-07-24 13:59:59  repo_id 108110 ~ 1311095774
+  created_at_day=2026-07-24    rg0      168,188행     3,084,077B  created_at 2026-07-24 09:00:00 ~ 2026-07-24 09:59:59  repo_id 187344 ~ 1310892735
+  created_at_day=2026-07-21    rg0      165,175행     3,724,293B  created_at 2026-07-21 18:00:00 ~ 2026-07-21 18:59:59  repo_id 8514 ~ 1308034069
+  created_at_day=2026-07-25    rg0      173,678행     3,110,100B  created_at 2026-07-25 11:00:00 ~ 2026-07-25 11:59:59  repo_id 206317 ~ 1311946976
+  created_at_day=2026-07-20    rg0      161,384행     2,980,855B  created_at 2026-07-20 09:00:00 ~ 2026-07-20 09:59:59  repo_id 3314 ~ 1306465413
+  created_at_day=2026-07-23    rg0      149,345행     2,814,962B  created_at 2026-07-23 08:00:00 ~ 2026-07-23 08:59:54  repo_id 184460 ~ 1309734932
+  created_at_day=2026-07-20    rg0      168,865행     3,918,855B  created_at 2026-07-20 21:00:00 ~ 2026-07-20 21:59:58  repo_id 33714 ~ 1307047263
+  created_at_day=2026-07-20    rg0      168,385행     3,382,871B  created_at 2026-07-20 10:00:00 ~ 2026-07-20 10:59:59  repo_id 72690 ~ 1306512895
+  created_at_day=2026-07-25    rg0      172,286행     3,811,827B  created_at 2026-07-25 18:00:00 ~ 2026-07-25 18:59:59  repo_id 3314 ~ 1312238913
+  created_at_day=2026-07-23    rg0      167,790행     3,055,805B  created_at 2026-07-23 05:00:00 ~ 2026-07-23 05:59:59  repo_id 117646 ~ 1309579439
+  created_at_day=2026-07-26    rg0      164,972행     3,779,720B  created_at 2026-07-26 17:00:00 ~ 2026-07-26 17:59:58  repo_id 81577 ~ 1313036245
+  created_at_day=2026-07-26    rg0      170,155행     3,757,963B  created_at 2026-07-26 01:00:01 ~ 2026-07-26 01:59:59  repo_id 73755 ~ 1312428803
+  created_at_day=2026-07-22    rg0      164,671행     4,375,170B  created_at 2026-07-22 19:00:02 ~ 2026-07-22 19:59:59  repo_id 10664 ~ 1309207580
+  created_at_day=2026-07-24    rg0      169,075행     3,113,237B  created_at 2026-07-24 08:00:00 ~ 2026-07-24 08:59:59  repo_id 8514 ~ 1310840652
+  created_at_day=2026-07-24    rg0      167,368행     3,075,700B  created_at 2026-07-24 05:00:00 ~ 2026-07-24 05:59:59  repo_id 206317 ~ 1310685674
+  created_at_day=2026-07-23    rg0      166,049행     3,766,124B  created_at 2026-07-23 23:00:00 ~ 2026-07-23 23:59:59  repo_id 69609 ~ 1310467043
+  created_at_day=2026-07-24    rg0      170,656행     4,048,114B  created_at 2026-07-24 20:00:00 ~ 2026-07-24 20:59:58  repo_id 3314 ~ 1311429091
+  created_at_day=2026-07-25    rg0      168,666행     3,786,007B  created_at 2026-07-25 20:00:00 ~ 2026-07-25 20:59:59  repo_id 65252 ~ 1312303864
+  created_at_day=2026-07-26    rg0      167,561행     3,564,769B  created_at 2026-07-26 02:00:00 ~ 2026-07-26 02:59:58  repo_id 205402 ~ 1312453526
+  created_at_day=2026-07-21    rg0      161,070행     3,267,634B  created_at 2026-07-21 14:00:00 ~ 2026-07-21 14:59:59  repo_id 32710 ~ 1307821206
+  created_at_day=2026-07-26    rg0      172,680행     3,063,522B  created_at 2026-07-26 06:00:00 ~ 2026-07-26 06:59:59  repo_id 8514 ~ 1312573630
+  created_at_day=2026-07-21    rg0      162,234행     3,240,427B  created_at 2026-07-21 13:00:00 ~ 2026-07-21 13:59:58  repo_id 73755 ~ 1307763613
+  created_at_day=2026-07-21    rg0      167,375행     3,923,477B  created_at 2026-07-21 01:00:00 ~ 2026-07-21 01:59:59  repo_id 16143 ~ 1307169426
+  created_at_day=2026-07-23    rg0      162,682행     3,476,387B  created_at 2026-07-23 03:00:01 ~ 2026-07-23 03:59:57  repo_id 117646 ~ 1309496955
+  created_at_day=2026-07-23    rg0      162,875행     3,671,105B  created_at 2026-07-23 16:00:02 ~ 2026-07-23 16:59:58  repo_id 3314 ~ 1310177365
+  created_at_day=2026-07-21    rg0      166,282행     3,890,461B  created_at 2026-07-21 02:00:03 ~ 2026-07-21 02:59:59  repo_id 16143 ~ 1307205650
+  created_at_day=2026-07-23    rg0      160,178행     3,091,299B  created_at 2026-07-23 11:00:00 ~ 2026-07-23 11:59:59  repo_id 8514 ~ 1309892669
+  created_at_day=2026-07-26    rg0      166,876행     3,441,467B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 00:59:59  repo_id 104252 ~ 1312404865
+  created_at_day=2026-07-20    rg0      167,080행     3,077,911B  created_at 2026-07-20 06:00:00 ~ 2026-07-20 06:59:57  repo_id 302322 ~ 1306315166
+  created_at_day=2026-07-25    rg0      167,280행     3,271,841B  created_at 2026-07-25 15:00:01 ~ 2026-07-25 15:59:59  repo_id 27931 ~ 1312113832
+  created_at_day=2026-07-23    rg0      161,379행     3,546,212B  created_at 2026-07-23 13:00:00 ~ 2026-07-23 13:59:59  repo_id 108278 ~ 1310002981
+  created_at_day=2026-07-23    rg0      170,276행     3,091,607B  created_at 2026-07-23 04:00:00 ~ 2026-07-23 04:59:59  repo_id 117646 ~ 1309534738
+  created_at_day=2026-07-25    rg0      170,842행     2,917,035B  created_at 2026-07-25 07:00:00 ~ 2026-07-25 07:59:59  repo_id 3314 ~ 1311794882
+  created_at_day=2026-07-22    rg0      155,680행     3,778,976B  created_at 2026-07-22 16:00:00 ~ 2026-07-22 16:59:58  repo_id 79107 ~ 1309058492
+  created_at_day=2026-07-22    rg0      166,982행     3,007,599B  created_at 2026-07-22 08:00:00 ~ 2026-07-22 08:59:59  repo_id 61603 ~ 1308603180
+  created_at_day=2026-07-26    rg0      165,673행     3,682,846B  created_at 2026-07-26 19:00:02 ~ 2026-07-26 19:59:59  repo_id 205836 ~ 1313121114
+  created_at_day=2026-07-22    rg0      157,356행     4,119,613B  created_at 2026-07-22 20:00:01 ~ 2026-07-22 20:59:59  repo_id 3314 ~ 1309251635
+  created_at_day=2026-07-26    rg0      170,072행     3,704,820B  created_at 2026-07-26 23:00:00 ~ 2026-07-26 23:59:59  repo_id 108536 ~ 1313253908
+  created_at_day=2026-07-21    rg0      166,377행     3,031,588B  created_at 2026-07-21 07:00:00 ~ 2026-07-21 07:59:59  repo_id 206317 ~ 1307435413
+  created_at_day=2026-07-22    rg0      165,773행     3,369,313B  created_at 2026-07-22 14:00:01 ~ 2026-07-22 14:59:59  repo_id 59141 ~ 1308948084
+  created_at_day=2026-07-22    rg0      164,187행     3,320,431B  created_at 2026-07-22 11:00:02 ~ 2026-07-22 11:59:59  repo_id 108278 ~ 1308774403
+  created_at_day=2026-07-23    rg0      160,510행     3,578,169B  created_at 2026-07-23 15:00:00 ~ 2026-07-23 15:59:58  repo_id 3314 ~ 1310121008
+  created_at_day=2026-07-23    rg0      166,050행     3,827,648B  created_at 2026-07-23 22:00:00 ~ 2026-07-23 22:59:58  repo_id 48037 ~ 1310436673
+  created_at_day=2026-07-22    rg0      166,658행     3,909,728B  created_at 2026-07-22 23:00:00 ~ 2026-07-22 23:59:57  repo_id 27172 ~ 1309359105
+  created_at_day=2026-07-26    rg0      169,278행     3,668,530B  created_at 2026-07-26 22:00:00 ~ 2026-07-26 22:59:59  repo_id 312851 ~ 1313224429
+  created_at_day=2026-07-26    rg0      167,173행     3,136,181B  created_at 2026-07-26 14:00:00 ~ 2026-07-26 14:59:56  repo_id 315981 ~ 1312895538
+  created_at_day=2026-07-21    rg0      166,867행     3,810,466B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 00:59:59  repo_id 36502 ~ 1307135935
+  created_at_day=2026-07-24    rg0      165,904행     3,617,226B  created_at 2026-07-24 15:00:00 ~ 2026-07-24 15:59:59  repo_id 79107 ~ 1311202546
+  created_at_day=2026-07-24    rg0      170,981행     3,218,702B  created_at 2026-07-24 10:00:00 ~ 2026-07-24 10:59:59  repo_id 3314 ~ 1310941720
+  created_at_day=2026-07-24    rg0      170,861행     3,209,514B  created_at 2026-07-24 12:00:00 ~ 2026-07-24 12:59:59  repo_id 3314 ~ 1311041515
+  created_at_day=2026-07-24    rg0      168,558행     3,159,152B  created_at 2026-07-24 06:00:00 ~ 2026-07-24 06:59:59  repo_id 3456 ~ 1310735537
+  created_at_day=2026-07-24    rg0      139,191행     3,279,644B  created_at 2026-07-24 17:00:00 ~ 2026-07-24 17:59:59  repo_id 11605 ~ 1311300913
+  created_at_day=2026-07-26    rg0      172,581행     2,903,080B  created_at 2026-07-26 07:00:01 ~ 2026-07-26 07:59:59  repo_id 73755 ~ 1312610874
+  created_at_day=2026-07-24    rg0      168,160행     3,329,216B  created_at 2026-07-24 11:00:01 ~ 2026-07-24 11:59:58  repo_id 3282 ~ 1310989645
+  created_at_day=2026-07-25    rg0      166,865행     3,711,126B  created_at 2026-07-25 19:00:00 ~ 2026-07-25 19:59:56  repo_id 27931 ~ 1312272586
+  created_at_day=2026-07-22    rg0      166,458행     2,922,358B  created_at 2026-07-22 04:00:01 ~ 2026-07-22 04:59:59  repo_id 302322 ~ 1308397741
+  created_at_day=2026-07-23    rg0      166,654행     3,124,780B  created_at 2026-07-23 07:00:00 ~ 2026-07-23 07:59:57  repo_id 8514 ~ 1309683028
+  created_at_day=2026-07-22    rg0      162,867행     3,574,409B  created_at 2026-07-22 15:00:00 ~ 2026-07-22 15:59:55  repo_id 3314 ~ 1309004154
+  created_at_day=2026-07-23    rg0      140,464행     2,756,461B  created_at 2026-07-23 10:00:00 ~ 2026-07-23 10:59:58  repo_id 3314 ~ 1309842261
+  created_at_day=2026-07-25    rg0      167,963행     3,719,016B  created_at 2026-07-25 02:00:00 ~ 2026-07-25 02:59:57  repo_id 27931 ~ 1311609218
+  created_at_day=2026-07-25    rg0      163,047행     3,729,284B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 00:59:59  repo_id 27931 ~ 1311552576
+  created_at_day=2026-07-26    rg0      172,413행     2,998,305B  created_at 2026-07-26 05:00:00 ~ 2026-07-26 05:59:59  repo_id 8514 ~ 1312539161
+  created_at_day=2026-07-22    rg0      157,856행     3,835,094B  created_at 2026-07-22 22:00:00 ~ 2026-07-22 22:59:59  repo_id 59180 ~ 1309328574
+  created_at_day=2026-07-23    rg0      168,556행     3,893,968B  created_at 2026-07-23 21:00:01 ~ 2026-07-23 21:59:59  repo_id 108110 ~ 1310400774
+  created_at_day=2026-07-23    rg0      164,033행     4,296,602B  created_at 2026-07-23 01:00:00 ~ 2026-07-23 01:59:59  repo_id 342869 ~ 1309423534
+  created_at_day=2026-07-20    rg0      157,978행     3,567,907B  created_at 2026-07-20 16:00:00 ~ 2026-07-20 16:59:59  repo_id 3314 ~ 1306830620
+  created_at_day=2026-07-21    rg0      160,085행     3,762,796B  created_at 2026-07-21 23:00:00 ~ 2026-07-21 23:59:59  repo_id 8514 ~ 1308217670
+  created_at_day=2026-07-21    rg0      163,480행     3,778,030B  created_at 2026-07-21 20:00:00 ~ 2026-07-21 20:59:58  repo_id 108278 ~ 1308118872
+  created_at_day=2026-07-25    rg0      169,265행     2,976,701B  created_at 2026-07-25 03:00:02 ~ 2026-07-25 03:59:57  repo_id 383302 ~ 1311642865
+  created_at_day=2026-07-23    rg0      162,655행     3,760,423B  created_at 2026-07-23 19:00:00 ~ 2026-07-23 19:59:59  repo_id 70148 ~ 1310320712
+  created_at_day=2026-07-21    rg0      165,986행     3,139,377B  created_at 2026-07-21 11:00:00 ~ 2026-07-21 11:59:58  repo_id 152521 ~ 1307652735
+  created_at_day=2026-07-25    rg0      171,990행     3,048,808B  created_at 2026-07-25 12:00:00 ~ 2026-07-25 12:59:59  repo_id 8514 ~ 1311986069
+  created_at_day=2026-07-21    rg0      167,080행     3,868,209B  created_at 2026-07-21 21:00:00 ~ 2026-07-21 21:59:58  repo_id 100695 ~ 1308155363
+  created_at_day=2026-07-20    rg0      163,688행     2,954,576B  created_at 2026-07-20 07:00:00 ~ 2026-07-20 07:59:57  repo_id 137805 ~ 1306363312
+  created_at_day=2026-07-26    rg0      169,066행     3,289,325B  created_at 2026-07-26 03:00:00 ~ 2026-07-26 03:59:59  repo_id 125535 ~ 1312479330
+  created_at_day=2026-07-20    rg0      155,483행     3,544,607B  created_at 2026-07-20 15:00:00 ~ 2026-07-20 15:59:59  repo_id 112633 ~ 1306778521
+  created_at_day=2026-07-25    rg0      163,371행     3,556,085B  created_at 2026-07-25 23:00:00 ~ 2026-07-25 23:59:59  repo_id 35649 ~ 1312381633
+  created_at_day=2026-07-21    rg0      160,389행     2,956,842B  created_at 2026-07-21 09:00:00 ~ 2026-07-21 09:59:55  repo_id 73755 ~ 1307550246
+  created_at_day=2026-07-25    rg0      174,171행     3,879,574B  created_at 2026-07-25 21:00:00 ~ 2026-07-25 21:59:58  repo_id 27931 ~ 1312331676
+  created_at_day=2026-07-24    rg0      166,746행     3,793,252B  created_at 2026-07-24 02:00:00 ~ 2026-07-24 02:59:59  repo_id 72221 ~ 1310569306
+  created_at_day=2026-07-25    rg0      165,487행     2,808,813B  created_at 2026-07-25 09:00:00 ~ 2026-07-25 09:59:59  repo_id 69609 ~ 1311869346
+  created_at_day=2026-07-25    rg0      172,991행     3,033,676B  created_at 2026-07-25 10:00:00 ~ 2026-07-25 10:59:59  repo_id 8514 ~ 1311908496
+  created_at_day=2026-07-20    rg0      168,452행     3,650,365B  created_at 2026-07-20 02:00:00 ~ 2026-07-20 02:59:59  repo_id 73755 ~ 1306163702
+  created_at_day=2026-07-26    rg0      168,973행     3,723,537B  created_at 2026-07-26 18:00:00 ~ 2026-07-26 18:59:56  repo_id 3314 ~ 1313080961
+  created_at_day=2026-07-24    rg0      150,867행     3,503,046B  created_at 2026-07-24 16:00:00 ~ 2026-07-24 16:59:59  repo_id 187344 ~ 1311252226
+  칸별 압축 바이트:
+    repo_name        186,479,118
+    event_id         113,593,953
+    actor_login       91,926,846
+    repo_id           81,720,965
+    actor_id          72,031,744
+    created_at        30,611,024
+    event_type         2,520,509
+
+기록: /home/ec2-user/gh-archive-lakehouse/bench/results/files_silver_hourly_m_20261226T003324Z.jsonl
+
+q1_trending_repos: rows 736
+  total_bytes_written: 0
+  total_bytes_read: 703295
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 2749413744
+  rows_returned: 736
+  wal_replay_entry_count: 0
+  result_set_size: 79488
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.08
+  cpu_time: 12.984479677000005
+  extra_info: {}
+  total_memory_allocated: 5647892480
+  cumulative_cardinality: 80497852
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 3.499432319
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 27849189, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id", "repo_id"], "Estimated Cardinality": "27849189", "Total Files Read": "168", "Filename(s)": "data/bench/silver_hourly_m/silver_events/data/iVTNPw/created_at_day=2026-07-26/20261206_012641_00025_vqq3r-2787a775-7eee-45a4-8e42-8ebbdfa3949a.parquet, data/bench/silver_hourly_m/silver_events/data/mQHf9A/created_at_day=2026-07-26/20261206_012635_00223_tafph-7c3362ba-b37c-4a6d-9eed-32ac15609920.parquet, data/bench/silver_hourly_m/silver_events/data/S2lMhA/created_at_day=2026-07-26/20261206_012630_00025_redm5-4058b4a5-366b-430c-b99d-c0e47541fe97.parquet, data/bench/silver_hourly_m/silver_events/data/3awbKw/created_at_day=2026-07-26/20261206_012624_00358_meqa8-c45b96d6-6417-42e8-812d-63f5288b0fae.parquet, data/bench/silver_hourly_m/silver_events/data/i1R_Qg/created_at_day=2026-07-26/20261206_012618_00025_5r2py-63b0367f-bbd4-4acf-81cd-1d1047d35e0e.parquet, ..."}
+
+q2_contributor_retention: rows 28
+  total_bytes_written: 0
+  total_bytes_read: 574271
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 1106860400
+  rows_returned: 28
+  wal_replay_entry_count: 0
+  result_set_size: 1344
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.12
+  cpu_time: 4.124240297999999
+  extra_info: {}
+  total_memory_allocated: 1833697280
+  cumulative_cardinality: 66714938
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 1.11844362
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 27849189, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id"], "Estimated Cardinality": "27849189", "Total Files Read": "168", "Filename(s)": "data/bench/silver_hourly_m/silver_events/data/iVTNPw/created_at_day=2026-07-26/20261206_012641_00025_vqq3r-2787a775-7eee-45a4-8e42-8ebbdfa3949a.parquet, data/bench/silver_hourly_m/silver_events/data/mQHf9A/created_at_day=2026-07-26/20261206_012635_00223_tafph-7c3362ba-b37c-4a6d-9eed-32ac15609920.parquet, data/bench/silver_hourly_m/silver_events/data/S2lMhA/created_at_day=2026-07-26/20261206_012630_00025_redm5-4058b4a5-366b-430c-b99d-c0e47541fe97.parquet, data/bench/silver_hourly_m/silver_events/data/3awbKw/created_at_day=2026-07-26/20261206_012624_00358_meqa8-c45b96d6-6417-42e8-812d-63f5288b0fae.parquet, data/bench/silver_hourly_m/silver_events/data/i1R_Qg/created_at_day=2026-07-26/20261206_012618_00025_5r2py-63b0367f-bbd4-4acf-81cd-1d1047d35e0e.parquet, ..."}
+
+q3_language_trends: rows 63
+  total_bytes_written: 0
+  total_bytes_read: 790079
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 2316276086
+  rows_returned: 63
+  wal_replay_entry_count: 0
+  result_set_size: 3276
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 8.715703609
+  extra_info: {}
+  total_memory_allocated: 2713190400
+  cumulative_cardinality: 111397008
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 2.533285159
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 27849189, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id", "repo_name"], "Estimated Cardinality": "27849189", "Total Files Read": "168", "Filename(s)": "data/bench/silver_hourly_m/silver_events/data/iVTNPw/created_at_day=2026-07-26/20261206_012641_00025_vqq3r-2787a775-7eee-45a4-8e42-8ebbdfa3949a.parquet, data/bench/silver_hourly_m/silver_events/data/mQHf9A/created_at_day=2026-07-26/20261206_012635_00223_tafph-7c3362ba-b37c-4a6d-9eed-32ac15609920.parquet, data/bench/silver_hourly_m/silver_events/data/S2lMhA/created_at_day=2026-07-26/20261206_012630_00025_redm5-4058b4a5-366b-430c-b99d-c0e47541fe97.parquet, data/bench/silver_hourly_m/silver_events/data/3awbKw/created_at_day=2026-07-26/20261206_012624_00358_meqa8-c45b96d6-6417-42e8-812d-63f5288b0fae.parquet, data/bench/silver_hourly_m/silver_events/data/i1R_Qg/created_at_day=2026-07-26/20261206_012618_00025_5r2py-63b0367f-bbd4-4acf-81cd-1d1047d35e0e.parquet, ..."}
+
+기록: /home/ec2-user/gh-archive-lakehouse/bench/results/explain_duckdb_silver_hourly_m_20261226T003324Z.jsonl
+
+silver_events: 파일 7개, 행 그룹 167개, 765,680,307 바이트 (스냅샷 4001847055640721682)
+  created_at_day=2026-07-20    rg0      169,500행     4,445,537B  created_at 2026-07-20 00:00:09 ~ 2026-07-20 23:54:10  repo_id 79107 ~ 1307103736
+  created_at_day=2026-07-20    rg1      169,500행     4,508,203B  created_at 2026-07-20 00:00:02 ~ 2026-07-20 23:54:10  repo_id 108110 ~ 1307103697
+  created_at_day=2026-07-20    rg2      169,500행     4,545,711B  created_at 2026-07-20 00:00:02 ~ 2026-07-20 23:54:09  repo_id 73755 ~ 1307103008
+  created_at_day=2026-07-20    rg3      169,500행     4,571,296B  created_at 2026-07-20 00:00:01 ~ 2026-07-20 23:54:09  repo_id 188460 ~ 1307103621
+  created_at_day=2026-07-20    rg4      169,500행     4,619,110B  created_at 2026-07-20 00:00:02 ~ 2026-07-20 23:57:45  repo_id 69609 ~ 1307104900
+  created_at_day=2026-07-20    rg5      169,500행     4,645,392B  created_at 2026-07-20 00:00:02 ~ 2026-07-20 23:58:32  repo_id 33714 ~ 1307105623
+  created_at_day=2026-07-20    rg6      169,500행     4,624,368B  created_at 2026-07-20 00:00:02 ~ 2026-07-20 23:58:31  repo_id 6675 ~ 1307104078
+  created_at_day=2026-07-20    rg7      169,500행     4,657,229B  created_at 2026-07-20 00:00:07 ~ 2026-07-20 23:58:32  repo_id 1252 ~ 1307105651
+  created_at_day=2026-07-20    rg8      169,500행     4,649,354B  created_at 2026-07-20 00:00:02 ~ 2026-07-20 23:58:31  repo_id 73755 ~ 1307105627
+  created_at_day=2026-07-20    rg9      169,500행     4,669,029B  created_at 2026-07-20 00:00:02 ~ 2026-07-20 23:58:32  repo_id 108110 ~ 1307105660
+  created_at_day=2026-07-20    rg10     169,500행     4,722,995B  created_at 2026-07-20 00:00:02 ~ 2026-07-20 23:58:36  repo_id 69609 ~ 1307105670
+  created_at_day=2026-07-20    rg11     169,500행     4,686,325B  created_at 2026-07-20 00:00:02 ~ 2026-07-20 23:59:58  repo_id 3314 ~ 1307105761
+  created_at_day=2026-07-20    rg12     169,500행     4,682,176B  created_at 2026-07-20 00:00:07 ~ 2026-07-20 23:59:58  repo_id 73755 ~ 1307105632
+  created_at_day=2026-07-20    rg13     169,500행     4,671,203B  created_at 2026-07-20 00:00:02 ~ 2026-07-20 23:58:40  repo_id 33714 ~ 1307105170
+  created_at_day=2026-07-20    rg14     169,500행     4,675,573B  created_at 2026-07-20 00:00:07 ~ 2026-07-20 23:59:58  repo_id 108110 ~ 1307106162
+  created_at_day=2026-07-20    rg15     169,500행     4,695,700B  created_at 2026-07-20 00:01:26 ~ 2026-07-20 23:59:58  repo_id 117646 ~ 1307106116
+  created_at_day=2026-07-20    rg16     169,500행     4,675,238B  created_at 2026-07-20 00:00:24 ~ 2026-07-20 23:59:58  repo_id 8514 ~ 1307105761
+  created_at_day=2026-07-20    rg17     169,500행     4,675,813B  created_at 2026-07-20 00:01:26 ~ 2026-07-20 23:59:58  repo_id 3314 ~ 1307106291
+  created_at_day=2026-07-20    rg18     169,500행     4,662,473B  created_at 2026-07-20 00:00:07 ~ 2026-07-20 23:59:59  repo_id 3314 ~ 1307106238
+  created_at_day=2026-07-20    rg19     169,500행     4,665,884B  created_at 2026-07-20 00:01:27 ~ 2026-07-20 23:59:58  repo_id 73755 ~ 1307105835
+  created_at_day=2026-07-20    rg20     169,500행     4,673,993B  created_at 2026-07-20 00:00:09 ~ 2026-07-20 23:59:58  repo_id 69609 ~ 1307105983
+  created_at_day=2026-07-20    rg21     169,500행     4,651,342B  created_at 2026-07-20 00:03:28 ~ 2026-07-20 23:59:58  repo_id 46939 ~ 1307106312
+  created_at_day=2026-07-20    rg22     169,500행     4,645,941B  created_at 2026-07-20 00:00:11 ~ 2026-07-20 23:59:58  repo_id 3314 ~ 1307106225
+  created_at_day=2026-07-20    rg23      70,448행     2,201,378B  created_at 2026-07-20 00:03:56 ~ 2026-07-20 23:59:58  repo_id 108110 ~ 1307106191
+  created_at_day=2026-07-21    rg0      169,500행     4,493,307B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:59  repo_id 70148 ~ 1308217412
+  created_at_day=2026-07-21    rg1      169,500행     4,529,268B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:59  repo_id 8514 ~ 1308217554
+  created_at_day=2026-07-21    rg2      169,500행     4,575,382B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:59  repo_id 108278 ~ 1308217345
+  created_at_day=2026-07-21    rg3      169,500행     4,620,868B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:59  repo_id 8514 ~ 1308217611
+  created_at_day=2026-07-21    rg4      169,500행     4,615,029B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:59  repo_id 73755 ~ 1308217652
+  created_at_day=2026-07-21    rg5      169,500행     4,617,965B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:59  repo_id 32710 ~ 1308217197
+  created_at_day=2026-07-21    rg6      169,500행     4,647,069B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:59  repo_id 110052 ~ 1308217405
+  created_at_day=2026-07-21    rg7      169,500행     4,617,724B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:59  repo_id 108125 ~ 1308217660
+  created_at_day=2026-07-21    rg8      169,500행     4,643,475B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:59  repo_id 108110 ~ 1308217670
+  created_at_day=2026-07-21    rg9      169,500행     4,731,369B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:59  repo_id 8514 ~ 1308217611
+  created_at_day=2026-07-21    rg10     169,500행     4,647,237B  created_at 2026-07-21 00:00:04 ~ 2026-07-21 23:59:59  repo_id 16143 ~ 1308217341
+  created_at_day=2026-07-21    rg11     169,500행     4,709,842B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:59  repo_id 117646 ~ 1308217189
+  created_at_day=2026-07-21    rg12     169,500행     4,639,628B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:59  repo_id 239966 ~ 1308217538
+  created_at_day=2026-07-21    rg13     169,500행     4,645,392B  created_at 2026-07-21 00:00:14 ~ 2026-07-21 23:59:59  repo_id 3314 ~ 1308217538
+  created_at_day=2026-07-21    rg14     169,500행     4,646,313B  created_at 2026-07-21 00:00:10 ~ 2026-07-21 23:59:01  repo_id 183523 ~ 1308216594
+  created_at_day=2026-07-21    rg15     169,500행     4,663,563B  created_at 2026-07-21 00:00:04 ~ 2026-07-21 23:59:01  repo_id 16143 ~ 1308217050
+  created_at_day=2026-07-21    rg16     169,500행     4,627,464B  created_at 2026-07-21 00:00:10 ~ 2026-07-21 23:58:55  repo_id 8514 ~ 1308217161
+  created_at_day=2026-07-21    rg17     169,500행     4,649,064B  created_at 2026-07-21 00:01:49 ~ 2026-07-21 23:59:57  repo_id 36502 ~ 1308216337
+  created_at_day=2026-07-21    rg18     169,500행     4,628,972B  created_at 2026-07-21 00:02:29 ~ 2026-07-21 23:59:01  repo_id 80597 ~ 1308217178
+  created_at_day=2026-07-21    rg19     169,500행     4,627,667B  created_at 2026-07-21 00:01:55 ~ 2026-07-21 23:57:28  repo_id 8514 ~ 1308214507
+  created_at_day=2026-07-21    rg20     169,500행     4,641,120B  created_at 2026-07-21 00:01:47 ~ 2026-07-21 23:59:01  repo_id 49107 ~ 1308216247
+  created_at_day=2026-07-21    rg21     169,500행     4,620,808B  created_at 2026-07-21 00:02:29 ~ 2026-07-21 23:59:01  repo_id 117646 ~ 1308217235
+  created_at_day=2026-07-21    rg22     169,500행     4,635,483B  created_at 2026-07-21 00:00:19 ~ 2026-07-21 23:58:53  repo_id 70148 ~ 1308216580
+  created_at_day=2026-07-21    rg23      60,427행     1,931,240B  created_at 2026-07-21 00:03:48 ~ 2026-07-21 23:57:33  repo_id 206317 ~ 1308216201
+  created_at_day=2026-07-22    rg0      169,500행     4,720,688B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:51  repo_id 103766 ~ 1309358816
+  created_at_day=2026-07-22    rg1      169,500행     4,773,645B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:51  repo_id 21099 ~ 1309358958
+  created_at_day=2026-07-22    rg2      169,500행     4,780,371B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:51  repo_id 3314 ~ 1309358892
+  created_at_day=2026-07-22    rg3      169,500행     4,811,349B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:51  repo_id 59141 ~ 1309358816
+  created_at_day=2026-07-22    rg4      169,500행     4,827,216B  created_at 2026-07-22 00:00:00 ~ 2026-07-22 23:59:50  repo_id 73755 ~ 1309358951
+  created_at_day=2026-07-22    rg5      169,500행     4,817,097B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 69609 ~ 1309358838
+  created_at_day=2026-07-22    rg6      169,500행     4,833,506B  created_at 2026-07-22 00:00:04 ~ 2026-07-22 23:59:57  repo_id 10664 ~ 1309358150
+  created_at_day=2026-07-22    rg7      169,500행     4,838,441B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 69609 ~ 1309358838
+  created_at_day=2026-07-22    rg8      169,500행     4,830,728B  created_at 2026-07-22 00:00:02 ~ 2026-07-22 23:59:57  repo_id 57419 ~ 1309358493
+  created_at_day=2026-07-22    rg9      169,500행     4,841,506B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 69609 ~ 1309358984
+  created_at_day=2026-07-22    rg10     169,500행     4,889,191B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 100695 ~ 1309358931
+  created_at_day=2026-07-22    rg11     169,500행     4,839,042B  created_at 2026-07-22 00:00:00 ~ 2026-07-22 23:59:57  repo_id 5625 ~ 1309358713
+  created_at_day=2026-07-22    rg12     169,500행     4,905,768B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 72221 ~ 1309358787
+  created_at_day=2026-07-22    rg13     169,500행     4,831,804B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:08  repo_id 61603 ~ 1309358545
+  created_at_day=2026-07-22    rg14     169,500행     4,910,257B  created_at 2026-07-22 00:00:11 ~ 2026-07-22 23:59:57  repo_id 69609 ~ 1309358148
+  created_at_day=2026-07-22    rg15     169,500행     4,913,132B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:53  repo_id 59723 ~ 1309357669
+  created_at_day=2026-07-22    rg16     169,500행     4,857,419B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 59180 ~ 1309357895
+  created_at_day=2026-07-22    rg17     169,500행     4,846,608B  created_at 2026-07-22 00:00:04 ~ 2026-07-22 23:59:57  repo_id 156586 ~ 1309358133
+  created_at_day=2026-07-22    rg18     169,500행     4,816,691B  created_at 2026-07-22 00:00:04 ~ 2026-07-22 23:59:57  repo_id 53124 ~ 1309358628
+  created_at_day=2026-07-22    rg19     169,500행     4,824,736B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 10664 ~ 1309359105
+  created_at_day=2026-07-22    rg20     169,500행     4,833,921B  created_at 2026-07-22 00:00:02 ~ 2026-07-22 23:59:57  repo_id 8514 ~ 1309358529
+  created_at_day=2026-07-22    rg21     169,500행     4,795,685B  created_at 2026-07-22 00:00:04 ~ 2026-07-22 23:59:57  repo_id 3314 ~ 1309358072
+  created_at_day=2026-07-22    rg22     169,500행     4,809,970B  created_at 2026-07-22 00:00:04 ~ 2026-07-22 23:59:57  repo_id 108110 ~ 1309358111
+  created_at_day=2026-07-22    rg23      29,054행     1,086,725B  created_at 2026-07-22 00:02:33 ~ 2026-07-22 23:59:57  repo_id 419555 ~ 1309357358
+  created_at_day=2026-07-23    rg0      169,500행     4,659,133B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:56:04  repo_id 245541 ~ 1310465083
+  created_at_day=2026-07-23    rg1      169,500행     4,714,611B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:56:04  repo_id 2019 ~ 1310464956
+  created_at_day=2026-07-23    rg2      169,500행     4,738,126B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:56:04  repo_id 25775 ~ 1310465158
+  created_at_day=2026-07-23    rg3      169,500행     4,751,256B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:56:34  repo_id 48037 ~ 1310464919
+  created_at_day=2026-07-23    rg4      169,500행     4,783,697B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:59:58  repo_id 85953 ~ 1310466693
+  created_at_day=2026-07-23    rg5      169,500행     4,788,671B  created_at 2026-07-23 00:00:11 ~ 2026-07-23 23:59:58  repo_id 108110 ~ 1310466700
+  created_at_day=2026-07-23    rg6      169,500행     4,783,481B  created_at 2026-07-23 00:00:11 ~ 2026-07-23 23:59:59  repo_id 3314 ~ 1310466261
+  created_at_day=2026-07-23    rg7      169,500행     4,794,844B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:59:58  repo_id 48037 ~ 1310466723
+  created_at_day=2026-07-23    rg8      169,500행     4,837,524B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:59:58  repo_id 69609 ~ 1310466700
+  created_at_day=2026-07-23    rg9      169,500행     4,870,914B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:59:58  repo_id 5625 ~ 1310466896
+  created_at_day=2026-07-23    rg10     169,500행     4,855,998B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:59:58  repo_id 48037 ~ 1310465350
+  created_at_day=2026-07-23    rg11     169,500행     4,878,236B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:59:58  repo_id 3314 ~ 1310466339
+  created_at_day=2026-07-23    rg12     169,500행     4,880,890B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:59:57  repo_id 2019 ~ 1310466528
+  created_at_day=2026-07-23    rg13     169,500행     4,853,217B  created_at 2026-07-23 00:00:03 ~ 2026-07-23 23:59:58  repo_id 2019 ~ 1310466602
+  created_at_day=2026-07-23    rg14     169,500행     4,883,621B  created_at 2026-07-23 00:00:01 ~ 2026-07-23 23:59:58  repo_id 8514 ~ 1310466894
+  created_at_day=2026-07-23    rg15     169,500행     4,855,701B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:59:58  repo_id 8514 ~ 1310466470
+  created_at_day=2026-07-23    rg16     169,500행     4,819,801B  created_at 2026-07-23 00:00:11 ~ 2026-07-23 23:59:58  repo_id 8514 ~ 1310467009
+  created_at_day=2026-07-23    rg17     169,500행     4,854,434B  created_at 2026-07-23 00:00:11 ~ 2026-07-23 23:59:58  repo_id 2019 ~ 1310466709
+  created_at_day=2026-07-23    rg18     169,500행     4,849,463B  created_at 2026-07-23 00:00:11 ~ 2026-07-23 23:59:58  repo_id 3314 ~ 1310467043
+  created_at_day=2026-07-23    rg19     169,500행     4,800,330B  created_at 2026-07-23 00:00:11 ~ 2026-07-23 23:59:58  repo_id 73755 ~ 1310467031
+  created_at_day=2026-07-23    rg20     169,500행     4,811,214B  created_at 2026-07-23 00:00:20 ~ 2026-07-23 23:59:58  repo_id 8514 ~ 1310466676
+  created_at_day=2026-07-23    rg21     169,500행     4,809,092B  created_at 2026-07-23 00:00:11 ~ 2026-07-23 23:59:58  repo_id 69609 ~ 1310466597
+  created_at_day=2026-07-23    rg22     152,678행     4,400,153B  created_at 2026-07-23 00:00:11 ~ 2026-07-23 23:59:58  repo_id 48037 ~ 1310466353
+  created_at_day=2026-07-24    rg0      169,500행     4,523,662B  created_at 2026-07-24 00:16:13 ~ 2026-07-24 23:58:07  repo_id 117646 ~ 1311523526
+  created_at_day=2026-07-24    rg1      169,500행     4,617,141B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:18  repo_id 3314 ~ 1311524069
+  created_at_day=2026-07-24    rg2      169,500행     4,652,191B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:18  repo_id 187344 ~ 1311524097
+  created_at_day=2026-07-24    rg3      169,500행     4,700,625B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 3314 ~ 1311524014
+  created_at_day=2026-07-24    rg4      169,500행     4,702,084B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 10664 ~ 1311522441
+  created_at_day=2026-07-24    rg5      169,500행     4,706,889B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 3314 ~ 1311523940
+  created_at_day=2026-07-24    rg6      169,500행     4,701,666B  created_at 2026-07-24 00:00:04 ~ 2026-07-24 23:59:59  repo_id 3314 ~ 1311523846
+  created_at_day=2026-07-24    rg7      169,500행     4,797,278B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 36502 ~ 1311524133
+  created_at_day=2026-07-24    rg8      169,500행     4,735,807B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 108051 ~ 1311524137
+  created_at_day=2026-07-24    rg9      169,500행     4,785,478B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 72221 ~ 1311524443
+  created_at_day=2026-07-24    rg10     169,500행     4,777,733B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 61603 ~ 1311523992
+  created_at_day=2026-07-24    rg11     169,500행     4,778,020B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 3282 ~ 1311524133
+  created_at_day=2026-07-24    rg12     169,500행     4,783,357B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 185394 ~ 1311523863
+  created_at_day=2026-07-24    rg13     169,500행     4,781,793B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 69609 ~ 1311524001
+  created_at_day=2026-07-24    rg14     169,500행     4,794,389B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 73755 ~ 1311524115
+  created_at_day=2026-07-24    rg15     169,500행     4,790,113B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 3456 ~ 1311524456
+  created_at_day=2026-07-24    rg16     169,500행     4,785,575B  created_at 2026-07-24 00:00:02 ~ 2026-07-24 23:59:59  repo_id 8514 ~ 1311524070
+  created_at_day=2026-07-24    rg17     169,500행     4,730,359B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 79107 ~ 1311524265
+  created_at_day=2026-07-24    rg18     169,500행     4,774,387B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 3314 ~ 1311524480
+  created_at_day=2026-07-24    rg19     169,500행     4,745,054B  created_at 2026-07-24 00:00:04 ~ 2026-07-24 23:59:56  repo_id 108110 ~ 1311524124
+  created_at_day=2026-07-24    rg20     169,500행     4,705,530B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 69609 ~ 1311524152
+  created_at_day=2026-07-24    rg21     169,500행     4,709,943B  created_at 2026-07-24 00:00:04 ~ 2026-07-24 23:59:59  repo_id 3314 ~ 1311524401
+  created_at_day=2026-07-24    rg22     169,500행     4,713,073B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 143131 ~ 1311524152
+  created_at_day=2026-07-24    rg23      85,481행     2,653,229B  created_at 2026-07-24 00:00:04 ~ 2026-07-24 23:59:59  repo_id 307447 ~ 1311523193
+  created_at_day=2026-07-25    rg0      169,500행     4,335,236B  created_at 2026-07-25 00:00:12 ~ 2026-07-25 23:59:57  repo_id 345048 ~ 1312381633
+  created_at_day=2026-07-25    rg1      169,500행     4,356,417B  created_at 2026-07-25 00:00:12 ~ 2026-07-25 23:59:56  repo_id 35649 ~ 1312381036
+  created_at_day=2026-07-25    rg2      169,500행     4,404,816B  created_at 2026-07-25 00:00:12 ~ 2026-07-25 23:59:56  repo_id 3314 ~ 1312381463
+  created_at_day=2026-07-25    rg3      169,500행     4,426,353B  created_at 2026-07-25 00:00:08 ~ 2026-07-25 23:57:51  repo_id 27931 ~ 1312379471
+  created_at_day=2026-07-25    rg4      169,500행     4,456,535B  created_at 2026-07-25 00:00:06 ~ 2026-07-25 23:57:51  repo_id 16143 ~ 1312380762
+  created_at_day=2026-07-25    rg5      169,500행     4,438,577B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:57:51  repo_id 85953 ~ 1312380873
+  created_at_day=2026-07-25    rg6      169,500행     4,445,174B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:57:51  repo_id 35649 ~ 1312380811
+  created_at_day=2026-07-25    rg7      169,500행     4,463,954B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:57:51  repo_id 27931 ~ 1312380820
+  created_at_day=2026-07-25    rg8      169,500행     4,476,221B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:57:51  repo_id 27931 ~ 1312380549
+  created_at_day=2026-07-25    rg9      169,500행     4,521,018B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:59:57  repo_id 65252 ~ 1312381509
+  created_at_day=2026-07-25    rg10     169,500행     4,507,238B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:59:59  repo_id 217985 ~ 1312381408
+  created_at_day=2026-07-25    rg11     169,500행     4,448,572B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:59:59  repo_id 27931 ~ 1312381552
+  created_at_day=2026-07-25    rg12     169,500행     4,446,111B  created_at 2026-07-25 00:00:03 ~ 2026-07-25 23:59:57  repo_id 27931 ~ 1312379901
+  created_at_day=2026-07-25    rg13     169,500행     4,548,187B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:57:50  repo_id 35649 ~ 1312380880
+  created_at_day=2026-07-25    rg14     169,500행     4,522,029B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:57:50  repo_id 27931 ~ 1312380637
+  created_at_day=2026-07-25    rg15     169,500행     4,471,831B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:57:51  repo_id 27931 ~ 1312380771
+  created_at_day=2026-07-25    rg16     169,500행     4,524,744B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:57:51  repo_id 217985 ~ 1312380873
+  created_at_day=2026-07-25    rg17     169,500행     4,521,537B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:57:51  repo_id 27931 ~ 1312380880
+  created_at_day=2026-07-25    rg18     169,500행     4,460,506B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:57:51  repo_id 8514 ~ 1312380463
+  created_at_day=2026-07-25    rg19     169,500행     4,477,331B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:57:51  repo_id 187344 ~ 1312380615
+  created_at_day=2026-07-25    rg20     169,500행     4,466,592B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:57:51  repo_id 3314 ~ 1312380497
+  created_at_day=2026-07-25    rg21     169,500행     4,467,315B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:57:51  repo_id 206436 ~ 1312380002
+  created_at_day=2026-07-25    rg22     169,500행     4,424,419B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:57:51  repo_id 27931 ~ 1312380880
+  created_at_day=2026-07-25    rg23     165,384행     4,362,155B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:57:51  repo_id 8514 ~ 1312380261
+  created_at_day=2026-07-26    rg0      169,500행     4,322,438B  created_at 2026-07-26 00:00:02 ~ 2026-07-26 23:57:54  repo_id 73755 ~ 1313252818
+  created_at_day=2026-07-26    rg1      169,500행     4,361,683B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:57:54  repo_id 30272 ~ 1313252760
+  created_at_day=2026-07-26    rg2      169,500행     4,419,550B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:57:54  repo_id 13966 ~ 1313252768
+  created_at_day=2026-07-26    rg3      169,500행     4,437,864B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:57:54  repo_id 59141 ~ 1313252816
+  created_at_day=2026-07-26    rg4      169,500행     4,457,065B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:59:44  repo_id 187344 ~ 1313253706
+  created_at_day=2026-07-26    rg5      169,500행     4,443,475B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:59:44  repo_id 8514 ~ 1313253417
+  created_at_day=2026-07-26    rg6      169,500행     4,467,231B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:59:44  repo_id 16309 ~ 1313253483
+  created_at_day=2026-07-26    rg7      169,500행     4,457,339B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:59:44  repo_id 73755 ~ 1313253777
+  created_at_day=2026-07-26    rg8      169,500행     4,463,750B  created_at 2026-07-26 00:00:02 ~ 2026-07-26 23:59:45  repo_id 229738 ~ 1313253734
+  created_at_day=2026-07-26    rg9      169,500행     4,522,762B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:59:44  repo_id 3314 ~ 1313253603
+  created_at_day=2026-07-26    rg10     169,500행     4,464,861B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:59:47  repo_id 135998 ~ 1313253527
+  created_at_day=2026-07-26    rg11     169,500행     4,531,584B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:59:59  repo_id 312851 ~ 1313253296
+  created_at_day=2026-07-26    rg12     169,500행     4,541,079B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:59:59  repo_id 35649 ~ 1313253663
+  created_at_day=2026-07-26    rg13     169,500행     4,537,090B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:59:59  repo_id 148333 ~ 1313253844
+  created_at_day=2026-07-26    rg14     169,500행     4,524,655B  created_at 2026-07-26 00:00:02 ~ 2026-07-26 23:59:59  repo_id 81577 ~ 1313253578
+  created_at_day=2026-07-26    rg15     169,500행     4,526,608B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:59:59  repo_id 27931 ~ 1313253824
+  created_at_day=2026-07-26    rg16     169,500행     4,534,628B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:59:59  repo_id 206402 ~ 1313253885
+  created_at_day=2026-07-26    rg17     169,500행     4,517,479B  created_at 2026-07-26 00:00:05 ~ 2026-07-26 23:59:59  repo_id 3314 ~ 1313253694
+  created_at_day=2026-07-26    rg18     169,500행     4,472,739B  created_at 2026-07-26 00:00:05 ~ 2026-07-26 23:59:59  repo_id 8514 ~ 1313253847
+  created_at_day=2026-07-26    rg19     169,500행     4,528,906B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:59:59  repo_id 205836 ~ 1313253844
+  created_at_day=2026-07-26    rg20     169,500행     4,460,582B  created_at 2026-07-26 00:00:02 ~ 2026-07-26 23:59:44  repo_id 4525 ~ 1313253592
+  created_at_day=2026-07-26    rg21     169,500행     4,462,513B  created_at 2026-07-26 00:00:02 ~ 2026-07-26 23:59:59  repo_id 3314 ~ 1313253845
+  created_at_day=2026-07-26    rg22     169,500행     4,448,999B  created_at 2026-07-26 00:00:05 ~ 2026-07-26 23:59:59  repo_id 27931 ~ 1313253868
+  created_at_day=2026-07-26    rg23     165,717행     4,368,141B  created_at 2026-07-26 00:00:05 ~ 2026-07-26 23:59:59  repo_id 100695 ~ 1313253908
+  칸별 압축 바이트:
+    repo_name        223,133,372
+    event_id         167,997,149
+    actor_login      121,969,221
+    repo_id           92,345,689
+    actor_id          82,992,392
+    created_at        74,279,278
+    event_type         2,810,579
+
+기록: /home/ec2-user/gh-archive-lakehouse/bench/results/files_silver_day_rg24_m_20261226T003332Z.jsonl
+
+q1_trending_repos: rows 736
+  total_bytes_written: 0
+  total_bytes_read: 1825644
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 2801910424
+  rows_returned: 736
+  wal_replay_entry_count: 0
+  result_set_size: 79488
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.06
+  cpu_time: 14.943182634
+  extra_info: {}
+  total_memory_allocated: 5431361536
+  cumulative_cardinality: 80497852
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 3.965868635
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 27849189, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id", "repo_id"], "Estimated Cardinality": "27849189", "Total Files Read": "7", "Filename(s)": "data/bench/silver_day_rg24_m/silver_events/data/created_at_day=2026-07-26/00000-0-494ffdfd-5cdc-43a2-acf8-447461cf52a4.parquet, data/bench/silver_day_rg24_m/silver_events/data/created_at_day=2026-07-25/00000-0-c7d67b5b-6b0a-487b-a881-6d6555cf86c2.parquet, data/bench/silver_day_rg24_m/silver_events/data/created_at_day=2026-07-24/00000-0-3bc77bb4-9083-49e5-9e76-2f45df66df75.parquet, data/bench/silver_day_rg24_m/silver_events/data/created_at_day=2026-07-23/00000-0-a2a9686f-84b0-4819-b54e-277cba621340.parquet, data/bench/silver_day_rg24_m/silver_events/data/created_at_day=2026-07-22/00000-0-325246e3-c25c-4de9-b740-6b44ddd4a2f5.parquet, ..."}
+
+q2_contributor_retention: rows 28
+  total_bytes_written: 0
+  total_bytes_read: 1403756
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 867422872
+  rows_returned: 28
+  wal_replay_entry_count: 0
+  result_set_size: 1344
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.1
+  cpu_time: 4.707854079000002
+  extra_info: {}
+  total_memory_allocated: 1822949376
+  cumulative_cardinality: 66714938
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 1.290331646
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 27849189, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id"], "Estimated Cardinality": "27849189", "Total Files Read": "7", "Filename(s)": "data/bench/silver_day_rg24_m/silver_events/data/created_at_day=2026-07-26/00000-0-494ffdfd-5cdc-43a2-acf8-447461cf52a4.parquet, data/bench/silver_day_rg24_m/silver_events/data/created_at_day=2026-07-25/00000-0-c7d67b5b-6b0a-487b-a881-6d6555cf86c2.parquet, data/bench/silver_day_rg24_m/silver_events/data/created_at_day=2026-07-24/00000-0-3bc77bb4-9083-49e5-9e76-2f45df66df75.parquet, data/bench/silver_day_rg24_m/silver_events/data/created_at_day=2026-07-23/00000-0-a2a9686f-84b0-4819-b54e-277cba621340.parquet, data/bench/silver_day_rg24_m/silver_events/data/created_at_day=2026-07-22/00000-0-325246e3-c25c-4de9-b740-6b44ddd4a2f5.parquet, ..."}
+
+q3_language_trends: rows 63
+  total_bytes_written: 0
+  total_bytes_read: 1825644
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 2408567244
+  rows_returned: 63
+  wal_replay_entry_count: 0
+  result_set_size: 3276
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 10.828012492
+  extra_info: {}
+  total_memory_allocated: 2830106624
+  cumulative_cardinality: 111397008
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 3.02130886
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 27849189, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id", "repo_name"], "Estimated Cardinality": "27849189", "Total Files Read": "7", "Filename(s)": "data/bench/silver_day_rg24_m/silver_events/data/created_at_day=2026-07-25/00000-0-c7d67b5b-6b0a-487b-a881-6d6555cf86c2.parquet, data/bench/silver_day_rg24_m/silver_events/data/created_at_day=2026-07-26/00000-0-494ffdfd-5cdc-43a2-acf8-447461cf52a4.parquet, data/bench/silver_day_rg24_m/silver_events/data/created_at_day=2026-07-24/00000-0-3bc77bb4-9083-49e5-9e76-2f45df66df75.parquet, data/bench/silver_day_rg24_m/silver_events/data/created_at_day=2026-07-23/00000-0-a2a9686f-84b0-4819-b54e-277cba621340.parquet, data/bench/silver_day_rg24_m/silver_events/data/created_at_day=2026-07-22/00000-0-325246e3-c25c-4de9-b740-6b44ddd4a2f5.parquet, ..."}
+
+q6_one_repo: rows 7
+  total_bytes_written: 0
+  total_bytes_read: 1825644
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 74813644
+  rows_returned: 7
+  wal_replay_entry_count: 0
+  result_set_size: 252
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 1.098844834999998
+  extra_info: {}
+  total_memory_allocated: 10747904
+  cumulative_cardinality: 83169
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 0.284121937
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 41581, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id"], "Filters": "repo_id=1196782692", "Estimated Cardinality": "5569837", "Total Files Read": "7", "Filename(s)": "data/bench/silver_day_rg24_m/silver_events/data/created_at_day=2026-07-25/00000-0-c7d67b5b-6b0a-487b-a881-6d6555cf86c2.parquet, data/bench/silver_day_rg24_m/silver_events/data/created_at_day=2026-07-26/00000-0-494ffdfd-5cdc-43a2-acf8-447461cf52a4.parquet, data/bench/silver_day_rg24_m/silver_events/data/created_at_day=2026-07-24/00000-0-3bc77bb4-9083-49e5-9e76-2f45df66df75.parquet, data/bench/silver_day_rg24_m/silver_events/data/created_at_day=2026-07-23/00000-0-a2a9686f-84b0-4819-b54e-277cba621340.parquet, data/bench/silver_day_rg24_m/silver_events/data/created_at_day=2026-07-22/00000-0-325246e3-c25c-4de9-b740-6b44ddd4a2f5.parquet, ..."}
+
+기록: /home/ec2-user/gh-archive-lakehouse/bench/results/explain_duckdb_silver_day_rg24_m_20261226T003333Z.jsonl
+
+silver_events: 파일 7개, 행 그룹 167개, 414,846,581 바이트 (스냅샷 9211852297094144368)
+  created_at_day=2026-07-20    rg0      169,500행     4,336,023B  created_at 2026-07-20 00:00:02 ~ 2026-07-20 23:59:58  repo_id 1252 ~ 756833114
+  created_at_day=2026-07-20    rg1      169,500행     3,882,360B  created_at 2026-07-20 00:00:01 ~ 2026-07-20 23:59:59  repo_id 756833114 ~ 1053834848
+  created_at_day=2026-07-20    rg2      169,500행     3,744,450B  created_at 2026-07-20 00:00:02 ~ 2026-07-20 23:59:58  repo_id 1053834848 ~ 1167018236
+  created_at_day=2026-07-20    rg3      169,500행     3,902,276B  created_at 2026-07-20 00:00:02 ~ 2026-07-20 23:59:58  repo_id 1167018236 ~ 1225527320
+  created_at_day=2026-07-20    rg4      169,500행     4,003,280B  created_at 2026-07-20 00:00:02 ~ 2026-07-20 23:59:59  repo_id 1225527320 ~ 1261640501
+  created_at_day=2026-07-20    rg5      169,500행     4,183,120B  created_at 2026-07-20 00:00:02 ~ 2026-07-20 23:59:58  repo_id 1261640682 ~ 1284925821
+  created_at_day=2026-07-20    rg6      169,500행     4,456,543B  created_at 2026-07-20 00:00:02 ~ 2026-07-20 23:59:58  repo_id 1284925821 ~ 1300233723
+  created_at_day=2026-07-20    rg7      169,500행     3,453,301B  created_at 2026-07-20 00:00:02 ~ 2026-07-20 23:59:58  repo_id 1300233795 ~ 1304700572
+  created_at_day=2026-07-20    rg8      169,500행     2,201,668B  created_at 2026-07-20 00:00:02 ~ 2026-07-20 23:59:55  repo_id 1304700572 ~ 1305545752
+  created_at_day=2026-07-20    rg9      169,500행     1,958,739B  created_at 2026-07-20 00:00:02 ~ 2026-07-20 23:59:51  repo_id 1305545752 ~ 1305879846
+  created_at_day=2026-07-20    rg10     169,500행     2,220,307B  created_at 2026-07-20 00:00:02 ~ 2026-07-20 23:59:58  repo_id 1305879846 ~ 1306138673
+  created_at_day=2026-07-20    rg11     169,500행     1,496,081B  created_at 2026-07-20 02:13:35 ~ 2026-07-20 23:58:50  repo_id 1306138673 ~ 1306164685
+  created_at_day=2026-07-20    rg12     169,500행     1,888,740B  created_at 2026-07-20 03:01:33 ~ 2026-07-20 23:59:51  repo_id 1306164685 ~ 1306250857
+  created_at_day=2026-07-20    rg13     169,500행     1,541,530B  created_at 2026-07-20 05:32:22 ~ 2026-07-20 23:59:45  repo_id 1306250857 ~ 1306262382
+  created_at_day=2026-07-20    rg14     169,500행     1,522,254B  created_at 2026-07-20 05:49:31 ~ 2026-07-20 23:59:55  repo_id 1306262382 ~ 1306274984
+  created_at_day=2026-07-20    rg15     169,500행     1,614,101B  created_at 2026-07-20 06:07:52 ~ 2026-07-20 23:59:58  repo_id 1306274984 ~ 1306296852
+  created_at_day=2026-07-20    rg16     169,500행     1,575,091B  created_at 2026-07-20 06:36:37 ~ 2026-07-20 23:59:59  repo_id 1306296852 ~ 1306307766
+  created_at_day=2026-07-20    rg17     169,500행     1,730,050B  created_at 2026-07-20 06:50:32 ~ 2026-07-20 23:59:58  repo_id 1306307766 ~ 1306365023
+  created_at_day=2026-07-20    rg18     169,500행     1,800,810B  created_at 2026-07-20 08:01:49 ~ 2026-07-20 23:59:58  repo_id 1306365023 ~ 1306444660
+  created_at_day=2026-07-20    rg19     169,500행     1,763,764B  created_at 2026-07-20 09:35:22 ~ 2026-07-20 23:59:31  repo_id 1306444660 ~ 1306517926
+  created_at_day=2026-07-20    rg20     169,500행     1,866,831B  created_at 2026-07-20 11:06:04 ~ 2026-07-20 23:59:55  repo_id 1306517926 ~ 1306637616
+  created_at_day=2026-07-20    rg21     169,500행     1,848,879B  created_at 2026-07-20 13:29:07 ~ 2026-07-20 23:59:58  repo_id 1306637616 ~ 1306735054
+  created_at_day=2026-07-20    rg22     169,500행     1,962,493B  created_at 2026-07-20 15:12:08 ~ 2026-07-20 23:59:58  repo_id 1306735054 ~ 1306854638
+  created_at_day=2026-07-20    rg23      70,448행     1,916,586B  created_at 2026-07-20 17:28:23 ~ 2026-07-20 23:59:58  repo_id 1306854638 ~ 1307106312
+  created_at_day=2026-07-21    rg0      169,500행     4,214,115B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:59  repo_id 3314 ~ 764472703
+  created_at_day=2026-07-21    rg1      169,500행     3,895,862B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:59  repo_id 764472703 ~ 1070051604
+  created_at_day=2026-07-21    rg2      169,500행     3,845,500B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:59  repo_id 1070051604 ~ 1181767040
+  created_at_day=2026-07-21    rg3      169,500행     3,794,869B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:59  repo_id 1181767040 ~ 1235674719
+  created_at_day=2026-07-21    rg4      169,500행     4,004,724B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:59  repo_id 1235674804 ~ 1270024620
+  created_at_day=2026-07-21    rg5      169,500행     4,176,579B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:59  repo_id 1270024980 ~ 1291519917
+  created_at_day=2026-07-21    rg6      169,500행     4,368,754B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:59  repo_id 1291520179 ~ 1304026281
+  created_at_day=2026-07-21    rg7      169,500행     2,927,481B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:57  repo_id 1304026281 ~ 1306323761
+  created_at_day=2026-07-21    rg8      169,500행     1,906,819B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:59  repo_id 1306323761 ~ 1306739328
+  created_at_day=2026-07-21    rg9      169,500행     2,525,714B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:56  repo_id 1306739328 ~ 1307190039
+  created_at_day=2026-07-21    rg10     169,500행     1,570,942B  created_at 2026-07-21 02:34:10 ~ 2026-07-21 23:59:43  repo_id 1307190039 ~ 1307232638
+  created_at_day=2026-07-21    rg11     169,500행     1,682,034B  created_at 2026-07-21 03:43:31 ~ 2026-07-21 23:59:57  repo_id 1307232638 ~ 1307275152
+  created_at_day=2026-07-21    rg12     169,500행     1,519,589B  created_at 2026-07-21 04:49:19 ~ 2026-07-21 23:59:59  repo_id 1307275152 ~ 1307278126
+  created_at_day=2026-07-21    rg13     169,500행     1,569,880B  created_at 2026-07-21 04:53:21 ~ 2026-07-21 23:59:48  repo_id 1307278126 ~ 1307296485
+  created_at_day=2026-07-21    rg14     169,500행     1,593,684B  created_at 2026-07-21 05:16:53 ~ 2026-07-21 23:59:52  repo_id 1307296485 ~ 1307322970
+  created_at_day=2026-07-21    rg15     169,500행     1,594,407B  created_at 2026-07-21 05:52:09 ~ 2026-07-21 23:59:59  repo_id 1307322970 ~ 1307347973
+  created_at_day=2026-07-21    rg16     169,500행     1,567,071B  created_at 2026-07-21 06:20:05 ~ 2026-07-21 23:59:59  repo_id 1307347973 ~ 1307377237
+  created_at_day=2026-07-21    rg17     169,500행     1,749,685B  created_at 2026-07-21 06:54:50 ~ 2026-07-21 23:59:09  repo_id 1307377237 ~ 1307464958
+  created_at_day=2026-07-21    rg18     169,500행     1,756,325B  created_at 2026-07-21 08:32:17 ~ 2026-07-21 23:59:59  repo_id 1307464958 ~ 1307551758
+  created_at_day=2026-07-21    rg19     169,500행     1,585,363B  created_at 2026-07-21 10:01:17 ~ 2026-07-21 23:59:59  repo_id 1307551758 ~ 1307581972
+  created_at_day=2026-07-21    rg20     169,500행     1,676,527B  created_at 2026-07-21 10:36:26 ~ 2026-07-21 23:59:51  repo_id 1307581972 ~ 1307648570
+  created_at_day=2026-07-21    rg21     169,500행     1,860,844B  created_at 2026-07-21 11:55:03 ~ 2026-07-21 23:59:59  repo_id 1307648570 ~ 1307778895
+  created_at_day=2026-07-21    rg22     169,500행     2,102,679B  created_at 2026-07-21 14:15:50 ~ 2026-07-21 23:59:59  repo_id 1307778895 ~ 1307946089
+  created_at_day=2026-07-21    rg23      60,427행     1,830,801B  created_at 2026-07-21 09:43:31 ~ 2026-07-21 23:59:59  repo_id 1307946096 ~ 1308217670
+  created_at_day=2026-07-22    rg0      169,500행     4,197,136B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 3314 ~ 770043446
+  created_at_day=2026-07-22    rg1      169,500행     3,840,639B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 770049728 ~ 1065814353
+  created_at_day=2026-07-22    rg2      169,500행     3,795,365B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 1065814353 ~ 1175603698
+  created_at_day=2026-07-22    rg3      169,500행     3,698,908B  created_at 2026-07-22 00:00:00 ~ 2026-07-22 23:59:57  repo_id 1175603698 ~ 1228305820
+  created_at_day=2026-07-22    rg4      169,500행     3,927,420B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 1228305820 ~ 1263923569
+  created_at_day=2026-07-22    rg5      169,500행     4,067,393B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 1263923569 ~ 1286471793
+  created_at_day=2026-07-22    rg6      169,500행     4,368,720B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 1286471793 ~ 1301823946
+  created_at_day=2026-07-22    rg7      169,500행     3,771,806B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 1301823946 ~ 1307053101
+  created_at_day=2026-07-22    rg8      169,500행     2,054,465B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:50  repo_id 1307053121 ~ 1307638574
+  created_at_day=2026-07-22    rg9      169,500행     2,704,007B  created_at 2026-07-22 00:00:00 ~ 2026-07-22 23:59:57  repo_id 1307638574 ~ 1308276814
+  created_at_day=2026-07-22    rg10     169,500행     1,521,861B  created_at 2026-07-22 01:50:03 ~ 2026-07-22 23:58:08  repo_id 1308276814 ~ 1308299622
+  created_at_day=2026-07-22    rg11     169,500행     1,560,272B  created_at 2026-07-22 02:27:57 ~ 2026-07-22 23:59:22  repo_id 1308299622 ~ 1308320124
+  created_at_day=2026-07-22    rg12     169,500행     1,659,046B  created_at 2026-07-22 02:59:48 ~ 2026-07-22 23:59:30  repo_id 1308320124 ~ 1308372806
+  created_at_day=2026-07-22    rg13     169,500행     1,613,385B  created_at 2026-07-22 04:22:55 ~ 2026-07-22 23:59:04  repo_id 1308372806 ~ 1308405231
+  created_at_day=2026-07-22    rg14     169,500행     1,665,750B  created_at 2026-07-22 05:11:03 ~ 2026-07-22 23:59:46  repo_id 1308405231 ~ 1308451560
+  created_at_day=2026-07-22    rg15     169,500행     1,600,218B  created_at 2026-07-22 06:12:42 ~ 2026-07-22 23:59:03  repo_id 1308451560 ~ 1308498803
+  created_at_day=2026-07-22    rg16     169,500행     1,679,212B  created_at 2026-07-22 07:05:59 ~ 2026-07-22 23:59:30  repo_id 1308498803 ~ 1308574569
+  created_at_day=2026-07-22    rg17     169,500행     1,876,222B  created_at 2026-07-22 08:29:24 ~ 2026-07-22 23:59:07  repo_id 1308574569 ~ 1308693963
+  created_at_day=2026-07-22    rg18     169,500행     1,735,794B  created_at 2026-07-22 10:37:51 ~ 2026-07-22 23:59:35  repo_id 1308693963 ~ 1308772444
+  created_at_day=2026-07-22    rg19     169,500행     1,623,698B  created_at 2026-07-22 11:58:15 ~ 2026-07-22 23:59:57  repo_id 1308772444 ~ 1308830258
+  created_at_day=2026-07-22    rg20     169,500행     1,672,088B  created_at 2026-07-22 13:00:25 ~ 2026-07-22 23:59:57  repo_id 1308830258 ~ 1308900598
+  created_at_day=2026-07-22    rg21     169,500행     2,239,015B  created_at 2026-07-22 14:12:12 ~ 2026-07-22 23:59:57  repo_id 1308900598 ~ 1309081903
+  created_at_day=2026-07-22    rg22     169,500행     2,361,063B  created_at 2026-07-22 17:26:36 ~ 2026-07-22 23:59:57  repo_id 1309081903 ~ 1309255213
+  created_at_day=2026-07-22    rg23      29,054행       777,645B  created_at 2026-07-22 21:03:55 ~ 2026-07-22 23:59:57  repo_id 1309255213 ~ 1309359105
+  created_at_day=2026-07-23    rg0      169,500행     4,258,057B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:59:58  repo_id 2019 ~ 767553239
+  created_at_day=2026-07-23    rg1      169,500행     3,898,997B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:59:58  repo_id 767553239 ~ 1060366371
+  created_at_day=2026-07-23    rg2      169,500행     3,805,815B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:59:58  repo_id 1060371058 ~ 1172203011
+  created_at_day=2026-07-23    rg3      169,500행     3,717,805B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:59:58  repo_id 1172203046 ~ 1225597413
+  created_at_day=2026-07-23    rg4      169,500행     3,905,027B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:59:58  repo_id 1225597413 ~ 1261487642
+  created_at_day=2026-07-23    rg5      169,500행     4,010,682B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:59:59  repo_id 1261488223 ~ 1284715245
+  created_at_day=2026-07-23    rg6      169,500행     4,226,380B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:59:58  repo_id 1284715347 ~ 1300912458
+  created_at_day=2026-07-23    rg7      169,500행     3,701,952B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:59:58  repo_id 1300912880 ~ 1306991904
+  created_at_day=2026-07-23    rg8      169,500행     2,997,360B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:59:57  repo_id 1306991959 ~ 1308784031
+  created_at_day=2026-07-23    rg9      169,500행     2,098,918B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:59:58  repo_id 1308784031 ~ 1309248438
+  created_at_day=2026-07-23    rg10     169,500행     2,380,540B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:59:58  repo_id 1309248438 ~ 1309459909
+  created_at_day=2026-07-23    rg11     169,500행     1,574,432B  created_at 2026-07-23 03:00:11 ~ 2026-07-23 23:59:28  repo_id 1309459909 ~ 1309475164
+  created_at_day=2026-07-23    rg12     169,500행     1,657,075B  created_at 2026-07-23 03:24:32 ~ 2026-07-23 23:59:44  repo_id 1309475164 ~ 1309502390
+  created_at_day=2026-07-23    rg13     169,500행     1,675,830B  created_at 2026-07-23 04:08:57 ~ 2026-07-23 23:59:38  repo_id 1309502390 ~ 1309535175
+  created_at_day=2026-07-23    rg14     169,500행     1,712,688B  created_at 2026-07-23 05:00:42 ~ 2026-07-23 23:59:58  repo_id 1309535175 ~ 1309577577
+  created_at_day=2026-07-23    rg15     169,500행     1,680,789B  created_at 2026-07-23 05:57:54 ~ 2026-07-23 23:59:42  repo_id 1309577577 ~ 1309622934
+  created_at_day=2026-07-23    rg16     169,500행     1,788,505B  created_at 2026-07-23 06:51:53 ~ 2026-07-23 23:59:41  repo_id 1309622934 ~ 1309707777
+  created_at_day=2026-07-23    rg17     169,500행     1,771,964B  created_at 2026-07-23 08:28:10 ~ 2026-07-23 23:59:58  repo_id 1309707777 ~ 1309804536
+  created_at_day=2026-07-23    rg18     169,500행     1,955,097B  created_at 2026-07-23 10:14:43 ~ 2026-07-23 23:59:58  repo_id 1309804536 ~ 1309936023
+  created_at_day=2026-07-23    rg19     169,500행     1,948,033B  created_at 2026-07-23 12:49:49 ~ 2026-07-23 23:59:57  repo_id 1309936023 ~ 1310075831
+  created_at_day=2026-07-23    rg20     169,500행     1,797,226B  created_at 2026-07-23 15:12:52 ~ 2026-07-23 23:59:58  repo_id 1310075831 ~ 1310166699
+  created_at_day=2026-07-23    rg21     169,500행     1,556,058B  created_at 2026-07-23 16:48:13 ~ 2026-07-23 23:59:58  repo_id 1310166699 ~ 1310204214
+  created_at_day=2026-07-23    rg22     152,678행     2,508,671B  created_at 2026-07-23 04:09:50 ~ 2026-07-23 23:59:58  repo_id 1310204214 ~ 1310467043
+  created_at_day=2026-07-24    rg0      169,500행     4,276,864B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 3282 ~ 756409090
+  created_at_day=2026-07-24    rg1      169,500행     3,988,415B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 756418706 ~ 1063818897
+  created_at_day=2026-07-24    rg2      169,500행     3,881,351B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 1063825755 ~ 1175199796
+  created_at_day=2026-07-24    rg3      169,500행     3,770,013B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 1175199896 ~ 1228467406
+  created_at_day=2026-07-24    rg4      169,500행     3,975,983B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 1228467584 ~ 1265520422
+  created_at_day=2026-07-24    rg5      169,500행     3,944,689B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 1265520506 ~ 1287812965
+  created_at_day=2026-07-24    rg6      169,500행     4,187,164B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 1287812965 ~ 1303636955
+  created_at_day=2026-07-24    rg7      169,500행     3,865,901B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 1303636955 ~ 1309184442
+  created_at_day=2026-07-24    rg8      169,500행     2,515,162B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 1309184442 ~ 1310191811
+  created_at_day=2026-07-24    rg9      169,500행     2,253,866B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 1310191811 ~ 1310524724
+  created_at_day=2026-07-24    rg10     169,500행     1,701,336B  created_at 2026-07-24 01:46:08 ~ 2026-07-24 23:59:59  repo_id 1310524724 ~ 1310576399
+  created_at_day=2026-07-24    rg11     169,500행     1,584,100B  created_at 2026-07-24 03:11:32 ~ 2026-07-24 23:59:58  repo_id 1310576399 ~ 1310585963
+  created_at_day=2026-07-24    rg12     169,500행     1,674,742B  created_at 2026-07-24 03:27:13 ~ 2026-07-24 23:59:56  repo_id 1310585963 ~ 1310623737
+  created_at_day=2026-07-24    rg13     169,500행     1,751,915B  created_at 2026-07-24 04:26:12 ~ 2026-07-24 23:59:36  repo_id 1310623737 ~ 1310679362
+  created_at_day=2026-07-24    rg14     169,500행     1,611,588B  created_at 2026-07-24 05:51:26 ~ 2026-07-24 23:58:01  repo_id 1310679362 ~ 1310711348
+  created_at_day=2026-07-24    rg15     169,500행     1,682,973B  created_at 2026-07-24 06:32:18 ~ 2026-07-24 23:59:36  repo_id 1310711348 ~ 1310749229
+  created_at_day=2026-07-24    rg16     169,500행     1,684,170B  created_at 2026-07-24 07:16:48 ~ 2026-07-24 23:59:59  repo_id 1310749229 ~ 1310788078
+  created_at_day=2026-07-24    rg17     169,500행     1,693,220B  created_at 2026-07-24 08:02:46 ~ 2026-07-24 23:59:58  repo_id 1310788078 ~ 1310836919
+  created_at_day=2026-07-24    rg18     169,500행     1,925,246B  created_at 2026-07-24 08:55:47 ~ 2026-07-24 23:59:59  repo_id 1310836919 ~ 1310955071
+  created_at_day=2026-07-24    rg19     169,500행     1,550,955B  created_at 2026-07-24 11:17:53 ~ 2026-07-24 23:59:59  repo_id 1310955071 ~ 1310983221
+  created_at_day=2026-07-24    rg20     169,500행     1,763,461B  created_at 2026-07-24 11:52:38 ~ 2026-07-24 23:59:59  repo_id 1310983221 ~ 1311073391
+  created_at_day=2026-07-24    rg21     169,500행     2,139,721B  created_at 2026-07-24 13:36:27 ~ 2026-07-24 23:59:59  repo_id 1311073391 ~ 1311244587
+  created_at_day=2026-07-24    rg22     169,500행     1,654,533B  created_at 2026-07-24 16:51:22 ~ 2026-07-24 23:59:59  repo_id 1311244587 ~ 1311306253
+  created_at_day=2026-07-24    rg23      85,481행     1,863,082B  created_at 2026-07-24 18:06:55 ~ 2026-07-24 23:59:59  repo_id 1311306253 ~ 1311524480
+  created_at_day=2026-07-25    rg0      169,500행     4,188,536B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:59:57  repo_id 3314 ~ 899202509
+  created_at_day=2026-07-25    rg1      169,500행     3,952,874B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:59:59  repo_id 899202509 ~ 1136894759
+  created_at_day=2026-07-25    rg2      169,500행     3,699,365B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:59:56  repo_id 1136894759 ~ 1213669167
+  created_at_day=2026-07-25    rg3      169,500행     3,918,389B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:59:56  repo_id 1213669645 ~ 1261887692
+  created_at_day=2026-07-25    rg4      169,500행     3,839,086B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:59:56  repo_id 1261887692 ~ 1288921006
+  created_at_day=2026-07-25    rg5      169,500행     4,090,650B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:59:57  repo_id 1288921029 ~ 1305892981
+  created_at_day=2026-07-25    rg6      169,500행     3,184,934B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:59:56  repo_id 1305892981 ~ 1310377348
+  created_at_day=2026-07-25    rg7      169,500행     1,850,785B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:59:56  repo_id 1310377348 ~ 1310782965
+  created_at_day=2026-07-25    rg8      169,500행     1,971,650B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:59:53  repo_id 1310783013 ~ 1311256122
+  created_at_day=2026-07-25    rg9      169,500행     2,154,588B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:59:48  repo_id 1311256122 ~ 1311572484
+  created_at_day=2026-07-25    rg10     169,500행     1,599,136B  created_at 2026-07-25 01:45:07 ~ 2026-07-25 23:58:43  repo_id 1311572485 ~ 1311607441
+  created_at_day=2026-07-25    rg11     169,500행     1,526,472B  created_at 2026-07-25 02:56:52 ~ 2026-07-25 23:59:45  repo_id 1311607441 ~ 1311620279
+  created_at_day=2026-07-25    rg12     169,500행     1,621,665B  created_at 2026-07-25 03:18:40 ~ 2026-07-25 23:59:46  repo_id 1311620279 ~ 1311659412
+  created_at_day=2026-07-25    rg13     169,500행     1,647,178B  created_at 2026-07-25 04:31:04 ~ 2026-07-25 23:59:12  repo_id 1311659412 ~ 1311700555
+  created_at_day=2026-07-25    rg14     169,500행     1,633,728B  created_at 2026-07-25 05:48:17 ~ 2026-07-25 23:56:24  repo_id 1311700555 ~ 1311730412
+  created_at_day=2026-07-25    rg15     169,500행     1,533,549B  created_at 2026-07-25 06:30:30 ~ 2026-07-25 23:50:19  repo_id 1311730413 ~ 1311745627
+  created_at_day=2026-07-25    rg16     169,500행     1,657,676B  created_at 2026-07-25 06:47:34 ~ 2026-07-25 23:57:50  repo_id 1311745627 ~ 1311790328
+  created_at_day=2026-07-25    rg17     169,500행     1,740,571B  created_at 2026-07-25 07:53:10 ~ 2026-07-25 23:59:59  repo_id 1311790328 ~ 1311859467
+  created_at_day=2026-07-25    rg18     169,500행     1,711,967B  created_at 2026-07-25 09:43:42 ~ 2026-07-25 23:59:54  repo_id 1311859467 ~ 1311917449
+  created_at_day=2026-07-25    rg19     169,500행     1,631,632B  created_at 2026-07-25 11:14:27 ~ 2026-07-25 23:58:25  repo_id 1311917449 ~ 1311960942
+  created_at_day=2026-07-25    rg20     169,500행     1,864,065B  created_at 2026-07-25 12:22:57 ~ 2026-07-25 23:59:57  repo_id 1311960942 ~ 1312057172
+  created_at_day=2026-07-25    rg21     169,500행     1,828,736B  created_at 2026-07-25 14:39:43 ~ 2026-07-25 23:59:57  repo_id 1312057172 ~ 1312136325
+  created_at_day=2026-07-25    rg22     169,500행     1,638,409B  created_at 2026-07-25 16:29:41 ~ 2026-07-25 23:59:57  repo_id 1312136325 ~ 1312182099
+  created_at_day=2026-07-25    rg23     165,384행     2,446,003B  created_at 2026-07-25 17:31:07 ~ 2026-07-25 23:59:57  repo_id 1312182099 ~ 1312381633
+  created_at_day=2026-07-26    rg0      169,500행     4,196,911B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:59:59  repo_id 3314 ~ 941543887
+  created_at_day=2026-07-26    rg1      169,500행     3,882,454B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:59:59  repo_id 941543887 ~ 1154055070
+  created_at_day=2026-07-26    rg2      169,500행     3,709,059B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:59:59  repo_id 1154055070 ~ 1225527320
+  created_at_day=2026-07-26    rg3      169,500행     3,841,084B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:59:59  repo_id 1225527320 ~ 1269353236
+  created_at_day=2026-07-26    rg4      169,500행     3,946,776B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:59:59  repo_id 1269353236 ~ 1296285590
+  created_at_day=2026-07-26    rg5      169,500행     3,931,738B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:59:59  repo_id 1296285683 ~ 1308789302
+  created_at_day=2026-07-26    rg6      169,500행     2,997,730B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:59:59  repo_id 1308789302 ~ 1311847962
+  created_at_day=2026-07-26    rg7      169,500행     1,866,853B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:59:59  repo_id 1311847962 ~ 1312149682
+  created_at_day=2026-07-26    rg8      169,500행     1,638,226B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:59:44  repo_id 1312149682 ~ 1312258322
+  created_at_day=2026-07-26    rg9      169,500행     2,094,433B  created_at 2026-07-26 00:00:02 ~ 2026-07-26 23:59:57  repo_id 1312258322 ~ 1312446298
+  created_at_day=2026-07-26    rg10     169,500행     1,594,645B  created_at 2026-07-26 02:42:46 ~ 2026-07-26 23:59:47  repo_id 1312446298 ~ 1312478255
+  created_at_day=2026-07-26    rg11     169,500행     1,557,635B  created_at 2026-07-26 03:57:33 ~ 2026-07-26 23:59:39  repo_id 1312478255 ~ 1312504586
+  created_at_day=2026-07-26    rg12     169,500행     1,549,407B  created_at 2026-07-26 04:54:06 ~ 2026-07-26 23:59:10  repo_id 1312504586 ~ 1312521658
+  created_at_day=2026-07-26    rg13     169,500행     1,658,074B  created_at 2026-07-26 05:27:32 ~ 2026-07-26 23:59:41  repo_id 1312521658 ~ 1312554737
+  created_at_day=2026-07-26    rg14     169,500행     1,553,340B  created_at 2026-07-26 06:28:31 ~ 2026-07-26 23:58:23  repo_id 1312554737 ~ 1312571567
+  created_at_day=2026-07-26    rg15     169,500행     1,547,711B  created_at 2026-07-26 06:56:40 ~ 2026-07-26 23:58:34  repo_id 1312571567 ~ 1312593560
+  created_at_day=2026-07-26    rg16     169,500행     1,694,010B  created_at 2026-07-26 07:33:31 ~ 2026-07-26 23:58:47  repo_id 1312593560 ~ 1312654788
+  created_at_day=2026-07-26    rg17     169,500행     1,690,356B  created_at 2026-07-26 09:14:00 ~ 2026-07-26 23:59:57  repo_id 1312654788 ~ 1312711378
+  created_at_day=2026-07-26    rg18     169,500행     1,571,503B  created_at 2026-07-26 10:41:29 ~ 2026-07-26 23:59:59  repo_id 1312711378 ~ 1312743231
+  created_at_day=2026-07-26    rg19     169,500행     1,549,497B  created_at 2026-07-26 11:30:02 ~ 2026-07-26 23:59:54  repo_id 1312743231 ~ 1312781270
+  created_at_day=2026-07-26    rg20     169,500행     1,755,477B  created_at 2026-07-26 12:26:36 ~ 2026-07-26 23:59:59  repo_id 1312781270 ~ 1312857176
+  created_at_day=2026-07-26    rg21     169,500행     2,095,186B  created_at 2026-07-26 14:12:17 ~ 2026-07-26 23:59:59  repo_id 1312857176 ~ 1312997007
+  created_at_day=2026-07-26    rg22     169,500행     1,459,241B  created_at 2026-07-26 17:11:18 ~ 2026-07-26 23:59:59  repo_id 1312997007 ~ 1313010789
+  created_at_day=2026-07-26    rg23     165,717행     2,611,985B  created_at 2026-07-26 17:29:03 ~ 2026-07-26 23:59:59  repo_id 1313010789 ~ 1313253908
+  칸별 압축 바이트:
+    event_id         168,499,134
+    repo_name         84,237,135
+    created_at        78,066,631
+    actor_login       39,464,327
+    actor_id          23,475,600
+    repo_id           19,369,726
+    event_type         1,581,426
+
+기록: /home/ec2-user/gh-archive-lakehouse/bench/results/files_silver_day_sorted_m_20261226T003342Z.jsonl
+
+q6_one_repo: rows 7
+  total_bytes_written: 0
+  total_bytes_read: 199091
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 15227080
+  rows_returned: 7
+  wal_replay_entry_count: 0
+  result_set_size: 252
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 0.09197691999999999
+  extra_info: {}
+  total_memory_allocated: 7077888
+  cumulative_cardinality: 83169
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396756
+  write_to_wal_latency: 0.0
+  latency: 0.032287624
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 41581, rows_scanned 111396756 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id"], "Filters": "repo_id=1196782692", "Estimated Cardinality": "5569837", "Total Files Read": "7", "Filename(s)": "data/bench/silver_day_sorted_m/silver_events/data/created_at_day=2026-07-26/00000-0-6d52d541-b7e3-430d-8f04-adf07e5f8d94.parquet, data/bench/silver_day_sorted_m/silver_events/data/created_at_day=2026-07-24/00000-0-fefd9252-277e-4623-bbc1-bc4b339ce14c.parquet, data/bench/silver_day_sorted_m/silver_events/data/created_at_day=2026-07-25/00000-0-11248ef8-0343-4787-8cf2-14ab7fe3df70.parquet, data/bench/silver_day_sorted_m/silver_events/data/created_at_day=2026-07-23/00000-0-0c50afab-ed03-4238-96bb-76b895112988.parquet, data/bench/silver_day_sorted_m/silver_events/data/created_at_day=2026-07-22/00000-0-824d0a5d-3f57-4ec9-ac61-3f291ee5eced.parquet, ..."}
+
+기록: /home/ec2-user/gh-archive-lakehouse/bench/results/explain_duckdb_silver_day_sorted_m_20261226T003342Z.jsonl
+
+bronze_events: 파일 7개, 행 그룹 28개, 3,033,526,128 바이트 (스냅샷 4933079315653187832)
+  created_at_day=2026-07-20    rg0    1,224,228행   132,111,192B  created_at 2026-07-20 00:00:01 ~ 2026-07-20 23:57:46  repo_id None ~ None
+  created_at_day=2026-07-20    rg1    1,226,752행   132,097,919B  created_at 2026-07-20 00:01:26 ~ 2026-07-20 23:58:40  repo_id None ~ None
+  created_at_day=2026-07-20    rg2    1,225,728행   132,086,856B  created_at 2026-07-20 00:03:53 ~ 2026-07-20 23:55:30  repo_id None ~ None
+  created_at_day=2026-07-20    rg3      292,240행    31,564,742B  created_at 2026-07-20 00:09:23 ~ 2026-07-20 23:59:59  repo_id None ~ None
+  created_at_day=2026-07-21    rg0    1,226,947행   131,908,830B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:59  repo_id None ~ None
+  created_at_day=2026-07-21    rg1    1,232,896행   131,893,393B  created_at 2026-07-21 00:01:53 ~ 2026-07-21 23:59:01  repo_id None ~ None
+  created_at_day=2026-07-21    rg2    1,227,776행   131,609,282B  created_at 2026-07-21 00:06:26 ~ 2026-07-21 23:56:08  repo_id None ~ None
+  created_at_day=2026-07-21    rg3      271,308행    28,987,536B  created_at 2026-07-21 00:07:02 ~ 2026-07-21 23:43:22  repo_id None ~ None
+  created_at_day=2026-07-22    rg0    1,193,384행   131,704,800B  created_at 2026-07-22 00:00:00 ~ 2026-07-22 23:59:10  repo_id None ~ None
+  created_at_day=2026-07-22    rg1    1,184,768행   131,312,126B  created_at 2026-07-22 00:00:04 ~ 2026-07-22 23:59:51  repo_id None ~ None
+  created_at_day=2026-07-22    rg2    1,190,912행   131,690,579B  created_at 2026-07-22 00:02:33 ~ 2026-07-22 23:59:57  repo_id None ~ None
+  created_at_day=2026-07-22    rg3      358,490행    39,440,018B  created_at 2026-07-22 00:07:36 ~ 2026-07-22 23:46:54  repo_id None ~ None
+  created_at_day=2026-07-23    rg0    1,176,572행   130,211,026B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:57:13  repo_id None ~ None
+  created_at_day=2026-07-23    rg1    1,175,262행   130,417,723B  created_at 2026-07-23 00:00:11 ~ 2026-07-23 23:57:55  repo_id None ~ None
+  created_at_day=2026-07-23    rg2    1,186,746행   131,122,199B  created_at 2026-07-23 00:03:57 ~ 2026-07-23 23:59:59  repo_id None ~ None
+  created_at_day=2026-07-23    rg3      343,109행    38,108,922B  created_at 2026-07-23 00:19:56 ~ 2026-07-23 23:49:04  repo_id None ~ None
+  created_at_day=2026-07-24    rg0    1,197,052행   131,067,938B  created_at 2026-07-24 00:03:47 ~ 2026-07-24 23:59:18  repo_id None ~ None
+  created_at_day=2026-07-24    rg1    1,194,766행   131,330,824B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id None ~ None
+  created_at_day=2026-07-24    rg2    1,213,474행   132,606,080B  created_at 2026-07-24 00:00:04 ~ 2026-07-24 23:57:30  repo_id None ~ None
+  created_at_day=2026-07-24    rg3      378,690행    41,242,301B  created_at 2026-07-24 00:00:36 ~ 2026-07-24 23:50:22  repo_id None ~ None
+  created_at_day=2026-07-25    rg0    1,225,724행   132,372,608B  created_at 2026-07-25 00:00:11 ~ 2026-07-25 23:59:59  repo_id None ~ None
+  created_at_day=2026-07-25    rg1    1,225,227행   132,352,129B  created_at 2026-07-25 00:00:06 ~ 2026-07-25 23:57:51  repo_id None ~ None
+  created_at_day=2026-07-25    rg2    1,225,728행   132,550,280B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:55:20  repo_id None ~ None
+  created_at_day=2026-07-25    rg3      387,205행    41,691,502B  created_at 2026-07-25 00:17:14 ~ 2026-07-25 23:46:36  repo_id None ~ None
+  created_at_day=2026-07-26    rg0    1,215,519행   132,189,414B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:54:50  repo_id None ~ None
+  created_at_day=2026-07-26    rg1    1,212,416행   132,009,778B  created_at 2026-07-26 00:00:05 ~ 2026-07-26 23:59:47  repo_id None ~ None
+  created_at_day=2026-07-26    rg2    1,221,632행   132,703,727B  created_at 2026-07-26 00:00:22 ~ 2026-07-26 23:50:54  repo_id None ~ None
+  created_at_day=2026-07-26    rg3      414,650행    45,079,931B  created_at 2026-07-26 00:01:46 ~ 2026-07-26 23:59:59  repo_id None ~ None
+  칸별 압축 바이트:
+    payload        1,770,061,681
+    actor            597,328,547
+    repo             579,123,514
+    event_id          79,335,207
+    created_at         5,173,127
+    event_type         2,441,579
+
+기록: /home/ec2-user/gh-archive-lakehouse/bench/results/files_bronze_day_m_20261226T003343Z.jsonl
+
+q4_label_usage: rows 145
+  total_bytes_written: 0
+  total_bytes_read: 2136073
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 578529264
+  rows_returned: 145
+  wal_replay_entry_count: 0
+  result_set_size: 6380
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.12
+  cpu_time: 66.71828346100001
+  extra_info: {}
+  total_memory_allocated: 55574528
+  cumulative_cardinality: 165834
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 111396804
+  write_to_wal_latency: 0.0
+  latency: 17.101674075
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 42031, rows_scanned 111396804 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["created_at", "repo", "payload"], "Filters": "event_type='PullRequestEvent'", "Estimated Cardinality": "5569840", "Total Files Read": "7", "Filename(s)": "data/bench/bronze_day_m/bronze_events/data/created_at_day=2026-07-20/20261206_012813_00007_3x5gr-7c2da6b8-9aa9-47aa-8886-deb0f7c36609.parquet, data/bench/bronze_day_m/bronze_events/data/created_at_day=2026-07-23/20261206_012813_00007_3x5gr-dbd40223-54b0-4bb8-a6cc-f1ce691a5fef.parquet, data/bench/bronze_day_m/bronze_events/data/created_at_day=2026-07-22/20261206_012813_00007_3x5gr-52f9ec17-e092-46f4-9d75-b6303927d339.parquet, data/bench/bronze_day_m/bronze_events/data/created_at_day=2026-07-26/20261206_012813_00007_3x5gr-b6aeba7b-c4af-4071-923a-dc821d61e224.parquet, data/bench/bronze_day_m/bronze_events/data/created_at_day=2026-07-24/20261206_012813_00007_3x5gr-d3615927-ac13-4660-b9a8-5e4ece69e111.parquet, ..."}
+
+기록: /home/ec2-user/gh-archive-lakehouse/bench/results/explain_duckdb_bronze_day_m_20261226T003343Z.jsonl
+
+silver_events: 파일 1개, 행 그룹 24개, 112,270,059 바이트 (스냅샷 8291627285951798516)
+  created_at_day=2026-07-22    rg0      169,500행     4,723,395B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:51  repo_id 103766 ~ 1309358816
+  created_at_day=2026-07-22    rg1      169,500행     4,769,148B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:51  repo_id 21099 ~ 1309358958
+  created_at_day=2026-07-22    rg2      169,500행     4,780,474B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:51  repo_id 3314 ~ 1309358892
+  created_at_day=2026-07-22    rg3      169,500행     4,811,916B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:51  repo_id 59141 ~ 1309358816
+  created_at_day=2026-07-22    rg4      169,500행     4,829,710B  created_at 2026-07-22 00:00:00 ~ 2026-07-22 23:59:50  repo_id 73755 ~ 1309358951
+  created_at_day=2026-07-22    rg5      169,500행     4,813,114B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 69609 ~ 1309358838
+  created_at_day=2026-07-22    rg6      169,500행     4,827,762B  created_at 2026-07-22 00:00:04 ~ 2026-07-22 23:59:57  repo_id 10664 ~ 1309358148
+  created_at_day=2026-07-22    rg7      169,500행     4,839,616B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 69609 ~ 1309358361
+  created_at_day=2026-07-22    rg8      169,500행     4,828,016B  created_at 2026-07-22 00:00:02 ~ 2026-07-22 23:59:57  repo_id 57419 ~ 1309358838
+  created_at_day=2026-07-22    rg9      169,500행     4,834,981B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 69609 ~ 1309358984
+  created_at_day=2026-07-22    rg10     169,500행     4,841,299B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 100695 ~ 1309358931
+  created_at_day=2026-07-22    rg11     169,500행     4,839,634B  created_at 2026-07-22 00:00:00 ~ 2026-07-22 23:59:57  repo_id 5625 ~ 1309358713
+  created_at_day=2026-07-22    rg12     169,500행     4,900,173B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 72221 ~ 1309358787
+  created_at_day=2026-07-22    rg13     169,500행     4,886,911B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:54  repo_id 61603 ~ 1309358545
+  created_at_day=2026-07-22    rg14     169,500행     4,910,025B  created_at 2026-07-22 00:00:11 ~ 2026-07-22 23:59:57  repo_id 69609 ~ 1309358148
+  created_at_day=2026-07-22    rg15     169,500행     4,913,903B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:53  repo_id 59723 ~ 1309357669
+  created_at_day=2026-07-22    rg16     169,500행     4,855,193B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 59180 ~ 1309357895
+  created_at_day=2026-07-22    rg17     169,500행     4,851,276B  created_at 2026-07-22 00:00:04 ~ 2026-07-22 23:59:57  repo_id 156586 ~ 1309358628
+  created_at_day=2026-07-22    rg18     169,500행     4,829,325B  created_at 2026-07-22 00:00:04 ~ 2026-07-22 23:59:57  repo_id 53124 ~ 1309358027
+  created_at_day=2026-07-22    rg19     169,500행     4,822,451B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 10664 ~ 1309359105
+  created_at_day=2026-07-22    rg20     169,500행     4,835,725B  created_at 2026-07-22 00:00:02 ~ 2026-07-22 23:59:57  repo_id 8514 ~ 1309358529
+  created_at_day=2026-07-22    rg21     169,500행     4,806,549B  created_at 2026-07-22 00:00:04 ~ 2026-07-22 23:59:57  repo_id 3314 ~ 1309358072
+  created_at_day=2026-07-22    rg22     169,500행     4,809,486B  created_at 2026-07-22 00:00:04 ~ 2026-07-22 23:59:57  repo_id 108110 ~ 1309358111
+  created_at_day=2026-07-22    rg23      29,054행     1,088,018B  created_at 2026-07-22 00:02:33 ~ 2026-07-22 23:59:54  repo_id 419555 ~ 1309357358
+  칸별 압축 바이트:
+    repo_name         33,596,614
+    event_id          23,736,170
+    actor_login       18,421,649
+    repo_id           13,506,856
+    actor_id          12,174,411
+    created_at        10,388,194
+    event_type           424,206
+
+기록: /home/ec2-user/gh-archive-lakehouse/bench/results/files_silver_day_rg24_s_20261226T003400Z.jsonl
+
+q1_trending_repos: rows 111
+  total_bytes_written: 0
+  total_bytes_read: 258529
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 681338632
+  rows_returned: 111
+  wal_replay_entry_count: 0
+  result_set_size: 11988
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.08
+  cpu_time: 2.285198724
+  extra_info: {}
+  total_memory_allocated: 1221328896
+  cumulative_cardinality: 11569219
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 15710216
+  write_to_wal_latency: 0.0
+  latency: 0.638420757
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 3927554, rows_scanned 15710216 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id", "repo_id"], "Estimated Cardinality": "3927554", "Total Files Read": "1", "Filename(s)": "data/bench/silver_day_rg24_s/silver_events/data/created_at_day=2026-07-22/00000-0-6081c13a-6910-45d0-b5ca-2cb2a0f0d09f.parquet"}
+
+q2_contributor_retention: rows 1
+  total_bytes_written: 0
+  total_bytes_read: 198881
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 256567048
+  rows_returned: 1
+  wal_replay_entry_count: 0
+  result_set_size: 48
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.06
+  cpu_time: 0.8244939549999999
+  extra_info: {}
+  total_memory_allocated: 332660736
+  cumulative_cardinality: 9570092
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 15710216
+  write_to_wal_latency: 0.0
+  latency: 0.22611685
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 3927554, rows_scanned 15710216 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id"], "Estimated Cardinality": "3927554", "Total Files Read": "1", "Filename(s)": "data/bench/silver_day_rg24_s/silver_events/data/created_at_day=2026-07-22/00000-0-6081c13a-6910-45d0-b5ca-2cb2a0f0d09f.parquet"}
+
+q3_language_trends: rows 9
+  total_bytes_written: 0
+  total_bytes_read: 258529
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 579868436
+  rows_returned: 9
+  wal_replay_entry_count: 0
+  result_set_size: 468
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 1.7041348539999994
+  extra_info: {}
+  total_memory_allocated: 546570240
+  cumulative_cardinality: 15710252
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 15710216
+  write_to_wal_latency: 0.0
+  latency: 0.524571616
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 3927554, rows_scanned 15710216 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id", "repo_name"], "Estimated Cardinality": "3927554", "Total Files Read": "1", "Filename(s)": "data/bench/silver_day_rg24_s/silver_events/data/created_at_day=2026-07-22/00000-0-6081c13a-6910-45d0-b5ca-2cb2a0f0d09f.parquet"}
+
+q6_one_repo: rows 1
+  total_bytes_written: 0
+  total_bytes_read: 258529
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 20157964
+  rows_returned: 1
+  wal_replay_entry_count: 0
+  result_set_size: 36
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 0.16721002600000007
+  extra_info: {}
+  total_memory_allocated: 2883584
+  cumulative_cardinality: 11145
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 15710216
+  write_to_wal_latency: 0.0
+  latency: 0.047542169
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 5572, rows_scanned 15710216 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id"], "Filters": "repo_id=1196782692", "Estimated Cardinality": "785510", "Total Files Read": "1", "Filename(s)": "data/bench/silver_day_rg24_s/silver_events/data/created_at_day=2026-07-22/00000-0-6081c13a-6910-45d0-b5ca-2cb2a0f0d09f.parquet"}
+
+기록: /home/ec2-user/gh-archive-lakehouse/bench/results/explain_duckdb_silver_day_rg24_s_20261226T003400Z.jsonl
+
+silver_events: 파일 1개, 행 그룹 24개, 60,033,073 바이트 (스냅샷 2926886542284038351)
+  created_at_day=2026-07-22    rg0      169,500행     4,197,136B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 3314 ~ 770043446
+  created_at_day=2026-07-22    rg1      169,500행     3,840,639B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 770049728 ~ 1065814353
+  created_at_day=2026-07-22    rg2      169,500행     3,795,365B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 1065814353 ~ 1175603698
+  created_at_day=2026-07-22    rg3      169,500행     3,698,908B  created_at 2026-07-22 00:00:00 ~ 2026-07-22 23:59:57  repo_id 1175603698 ~ 1228305820
+  created_at_day=2026-07-22    rg4      169,500행     3,927,420B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 1228305820 ~ 1263923569
+  created_at_day=2026-07-22    rg5      169,500행     4,067,393B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 1263923569 ~ 1286471793
+  created_at_day=2026-07-22    rg6      169,500행     4,368,720B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 1286471793 ~ 1301823946
+  created_at_day=2026-07-22    rg7      169,500행     3,771,806B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:57  repo_id 1301823946 ~ 1307053101
+  created_at_day=2026-07-22    rg8      169,500행     2,054,465B  created_at 2026-07-22 00:00:01 ~ 2026-07-22 23:59:50  repo_id 1307053121 ~ 1307638574
+  created_at_day=2026-07-22    rg9      169,500행     2,704,007B  created_at 2026-07-22 00:00:00 ~ 2026-07-22 23:59:57  repo_id 1307638574 ~ 1308276814
+  created_at_day=2026-07-22    rg10     169,500행     1,521,861B  created_at 2026-07-22 01:50:03 ~ 2026-07-22 23:58:08  repo_id 1308276814 ~ 1308299622
+  created_at_day=2026-07-22    rg11     169,500행     1,560,272B  created_at 2026-07-22 02:27:57 ~ 2026-07-22 23:59:22  repo_id 1308299622 ~ 1308320124
+  created_at_day=2026-07-22    rg12     169,500행     1,659,046B  created_at 2026-07-22 02:59:48 ~ 2026-07-22 23:59:30  repo_id 1308320124 ~ 1308372806
+  created_at_day=2026-07-22    rg13     169,500행     1,613,385B  created_at 2026-07-22 04:22:55 ~ 2026-07-22 23:59:04  repo_id 1308372806 ~ 1308405231
+  created_at_day=2026-07-22    rg14     169,500행     1,665,750B  created_at 2026-07-22 05:11:03 ~ 2026-07-22 23:59:46  repo_id 1308405231 ~ 1308451560
+  created_at_day=2026-07-22    rg15     169,500행     1,600,218B  created_at 2026-07-22 06:12:42 ~ 2026-07-22 23:59:03  repo_id 1308451560 ~ 1308498803
+  created_at_day=2026-07-22    rg16     169,500행     1,679,212B  created_at 2026-07-22 07:05:59 ~ 2026-07-22 23:59:30  repo_id 1308498803 ~ 1308574569
+  created_at_day=2026-07-22    rg17     169,500행     1,876,222B  created_at 2026-07-22 08:29:24 ~ 2026-07-22 23:59:07  repo_id 1308574569 ~ 1308693963
+  created_at_day=2026-07-22    rg18     169,500행     1,735,794B  created_at 2026-07-22 10:37:51 ~ 2026-07-22 23:59:35  repo_id 1308693963 ~ 1308772444
+  created_at_day=2026-07-22    rg19     169,500행     1,623,698B  created_at 2026-07-22 11:58:15 ~ 2026-07-22 23:59:57  repo_id 1308772444 ~ 1308830258
+  created_at_day=2026-07-22    rg20     169,500행     1,672,088B  created_at 2026-07-22 13:00:25 ~ 2026-07-22 23:59:57  repo_id 1308830258 ~ 1308900598
+  created_at_day=2026-07-22    rg21     169,500행     2,239,015B  created_at 2026-07-22 14:12:12 ~ 2026-07-22 23:59:57  repo_id 1308900598 ~ 1309081903
+  created_at_day=2026-07-22    rg22     169,500행     2,361,063B  created_at 2026-07-22 17:26:36 ~ 2026-07-22 23:59:57  repo_id 1309081903 ~ 1309255213
+  created_at_day=2026-07-22    rg23      29,054행       777,645B  created_at 2026-07-22 21:03:55 ~ 2026-07-22 23:59:57  repo_id 1309255213 ~ 1309359105
+  칸별 압축 바이트:
+    event_id          23,680,837
+    repo_name         12,633,357
+    created_at        10,816,791
+    actor_login        6,115,545
+    actor_id           3,625,136
+    repo_id            2,898,431
+    event_type           241,031
+
+기록: /home/ec2-user/gh-archive-lakehouse/bench/results/files_silver_day_sorted_s_20261226T003402Z.jsonl
+
+q6_one_repo: rows 1
+  total_bytes_written: 0
+  total_bytes_read: 28257
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 3038304
+  rows_returned: 1
+  wal_replay_entry_count: 0
+  result_set_size: 36
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 0.011363149
+  extra_info: {}
+  total_memory_allocated: 1310720
+  cumulative_cardinality: 11145
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 15710216
+  write_to_wal_latency: 0.0
+  latency: 0.015010364
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 5572, rows_scanned 15710216 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id"], "Filters": "repo_id=1196782692", "Estimated Cardinality": "785510", "Total Files Read": "1", "Filename(s)": "data/bench/silver_day_sorted_s/silver_events/data/created_at_day=2026-07-22/00000-0-cae312a6-61f5-42e6-bfa4-31777baabe12.parquet"}
+
+기록: /home/ec2-user/gh-archive-lakehouse/bench/results/explain_duckdb_silver_day_sorted_s_20261226T003402Z.jsonl
+
+silver_events: 파일 30개, 행 그룹 30개, 3,514,830,324 바이트 (스냅샷 8643214297566945145)
+  created_at_day=2026-07-01    rg0    3,832,579행   127,117,284B  created_at 2026-07-01 00:00:00 ~ 2026-07-01 23:59:57  repo_id 130 ~ 1286596131
+  created_at_day=2026-07-02    rg0    3,877,268행   127,247,286B  created_at 2026-07-02 00:00:03 ~ 2026-07-02 23:59:54  repo_id 130 ~ 1287705850
+  created_at_day=2026-07-03    rg0    3,905,791행   124,517,527B  created_at 2026-07-03 00:00:02 ~ 2026-07-03 23:59:59  repo_id 130 ~ 1288758053
+  created_at_day=2026-07-04    rg0    3,984,582행   125,203,795B  created_at 2026-07-04 00:00:00 ~ 2026-07-04 23:59:59  repo_id 130 ~ 1289580014
+  created_at_day=2026-07-05    rg0    3,998,890행   122,228,977B  created_at 2026-07-05 00:00:00 ~ 2026-07-05 23:59:59  repo_id 130 ~ 1290427106
+  created_at_day=2026-07-06    rg0    3,953,780행   119,797,702B  created_at 2026-07-06 00:00:02 ~ 2026-07-06 23:59:58  repo_id 130 ~ 1291591855
+  created_at_day=2026-07-07    rg0    3,922,686행   119,826,486B  created_at 2026-07-07 00:00:01 ~ 2026-07-07 23:59:59  repo_id 130 ~ 1292888171
+  created_at_day=2026-07-08    rg0    3,942,440행   118,430,251B  created_at 2026-07-08 00:00:00 ~ 2026-07-08 23:59:59  repo_id 130 ~ 1294416154
+  created_at_day=2026-07-09    rg0    3,985,402행   115,266,873B  created_at 2026-07-09 00:00:00 ~ 2026-07-09 23:59:59  repo_id 130 ~ 1295879724
+  created_at_day=2026-07-10    rg0    3,941,259행   110,767,999B  created_at 2026-07-10 00:00:00 ~ 2026-07-10 23:59:59  repo_id 130 ~ 1296990274
+  created_at_day=2026-07-11    rg0    4,092,879행   112,062,471B  created_at 2026-07-11 00:00:00 ~ 2026-07-11 23:59:59  repo_id 130 ~ 1297859176
+  created_at_day=2026-07-12    rg0    4,041,869행   107,211,013B  created_at 2026-07-12 00:00:01 ~ 2026-07-12 23:59:59  repo_id 130 ~ 1298705632
+  created_at_day=2026-07-13    rg0    3,977,972행   115,212,913B  created_at 2026-07-13 00:00:00 ~ 2026-07-13 23:59:59  repo_id 130 ~ 1299835153
+  created_at_day=2026-07-14    rg0    3,941,220행   125,038,384B  created_at 2026-07-14 00:00:00 ~ 2026-07-14 23:59:59  repo_id 130 ~ 1301040386
+  created_at_day=2026-07-15    rg0    3,948,666행   123,162,085B  created_at 2026-07-15 00:00:00 ~ 2026-07-15 23:59:59  repo_id 68 ~ 1302132215
+  created_at_day=2026-07-16    rg0    3,721,293행   113,707,297B  created_at 2026-07-16 00:00:00 ~ 2026-07-16 23:59:59  repo_id 130 ~ 1303368377
+  created_at_day=2026-07-17    rg0    3,955,239행   117,930,038B  created_at 2026-07-17 00:00:01 ~ 2026-07-17 23:59:59  repo_id 130 ~ 1304474184
+  created_at_day=2026-07-18    rg0    4,030,962행   116,608,965B  created_at 2026-07-18 00:00:00 ~ 2026-07-18 23:59:57  repo_id 130 ~ 1305300343
+  created_at_day=2026-07-19    rg0    4,049,708행   111,115,437B  created_at 2026-07-19 00:00:00 ~ 2026-07-19 23:59:59  repo_id 3314 ~ 1306083713
+  created_at_day=2026-07-20    rg0    3,968,948행   112,204,167B  created_at 2026-07-20 00:00:01 ~ 2026-07-20 23:59:59  repo_id 1252 ~ 1307106312
+  created_at_day=2026-07-21    rg0    3,958,927행   112,687,917B  created_at 2026-07-21 00:00:00 ~ 2026-07-21 23:59:59  repo_id 3314 ~ 1308217670
+  created_at_day=2026-07-22    rg0    3,927,554행   116,633,023B  created_at 2026-07-22 00:00:00 ~ 2026-07-22 23:59:57  repo_id 3314 ~ 1309359105
+  created_at_day=2026-07-23    rg0    3,881,678행   113,020,857B  created_at 2026-07-23 00:00:00 ~ 2026-07-23 23:59:59  repo_id 2019 ~ 1310467043
+  created_at_day=2026-07-24    rg0    3,983,981행   114,066,454B  created_at 2026-07-24 00:00:00 ~ 2026-07-24 23:59:59  repo_id 3282 ~ 1311524480
+  created_at_day=2026-07-25    rg0    4,063,884행   112,438,903B  created_at 2026-07-25 00:00:01 ~ 2026-07-25 23:59:59  repo_id 3314 ~ 1312381633
+  created_at_day=2026-07-26    rg0    4,064,217행   113,949,371B  created_at 2026-07-26 00:00:00 ~ 2026-07-26 23:59:59  repo_id 3314 ~ 1313253908
+  created_at_day=2026-07-27    rg0    4,000,285행   116,372,745B  created_at 2026-07-27 00:00:00 ~ 2026-07-27 23:59:59  repo_id 130 ~ 1314372775
+  created_at_day=2026-07-28    rg0    3,921,223행   115,896,822B  created_at 2026-07-28 00:00:00 ~ 2026-07-28 23:59:59  repo_id 130 ~ 1315527091
+  created_at_day=2026-07-29    rg0    3,978,401행   118,789,639B  created_at 2026-07-29 00:00:00 ~ 2026-07-29 23:59:59  repo_id 130 ~ 1316660450
+  created_at_day=2026-07-30    rg0    3,963,407행   116,286,459B  created_at 2026-07-30 00:00:00 ~ 2026-07-30 23:59:59  repo_id 130 ~ 1317771849
+  칸별 압축 바이트:
+    repo_name      1,328,731,951
+    actor_login      676,474,243
+    event_id         507,923,735
+    repo_id          416,969,944
+    actor_id         377,580,416
+    created_at       193,831,023
+    event_type        13,287,828
+
+silver_pr_labels: 파일 30개, 행 그룹 30개, 4,354,654 바이트 (스냅샷 3849962400852202143)
+  created_at_day=2026-07-01    rg0       27,472행       503,536B  created_at 2026-07-01 00:00:00 ~ 2026-07-01 23:59:55  repo_id 49515 ~ 1286593253
+  created_at_day=2026-07-02    rg0       24,722행       425,855B  created_at 2026-07-02 00:00:33 ~ 2026-07-02 23:59:46  repo_id 69609 ~ 1287697971
+  created_at_day=2026-07-03    rg0       11,687행       225,613B  created_at 2026-07-03 00:00:11 ~ 2026-07-03 23:59:57  repo_id 96395 ~ 1288757332
+  created_at_day=2026-07-04    rg0       21,227행       349,055B  created_at 2026-07-04 00:00:00 ~ 2026-07-04 23:59:59  repo_id 512295 ~ 1289575092
+  created_at_day=2026-07-05    rg0       17,496행       264,130B  created_at 2026-07-05 00:00:04 ~ 2026-07-05 23:59:22  repo_id 15435 ~ 1290420263
+  created_at_day=2026-07-06    rg0        7,040행       149,631B  created_at 2026-07-06 00:02:15 ~ 2026-07-06 23:59:53  repo_id 206317 ~ 1291569232
+  created_at_day=2026-07-07    rg0        5,658행       117,813B  created_at 2026-07-07 00:00:11 ~ 2026-07-07 23:59:01  repo_id 8514 ~ 1292884371
+  created_at_day=2026-07-08    rg0        4,572행       100,486B  created_at 2026-07-08 00:00:54 ~ 2026-07-08 23:59:42  repo_id 206387 ~ 1294412725
+  created_at_day=2026-07-09    rg0        3,075행        71,681B  created_at 2026-07-09 00:04:43 ~ 2026-07-09 23:58:51  repo_id 302322 ~ 1295877836
+  created_at_day=2026-07-10    rg0        3,797행        80,258B  created_at 2026-07-10 00:00:28 ~ 2026-07-10 23:57:45  repo_id 269027 ~ 1296881557
+  created_at_day=2026-07-11    rg0        1,981행        45,982B  created_at 2026-07-11 00:00:45 ~ 2026-07-11 23:55:26  repo_id 206459 ~ 1297848967
+  created_at_day=2026-07-12    rg0        2,347행        46,649B  created_at 2026-07-12 00:01:10 ~ 2026-07-12 23:56:27  repo_id 724712 ~ 1298691620
+  created_at_day=2026-07-13    rg0        4,810행       106,826B  created_at 2026-07-13 00:02:47 ~ 2026-07-13 23:59:20  repo_id 564446 ~ 1299808895
+  created_at_day=2026-07-14    rg0        6,594행       139,925B  created_at 2026-07-14 00:00:28 ~ 2026-07-14 23:58:06  repo_id 206339 ~ 1301028669
+  created_at_day=2026-07-15    rg0        7,468행       156,943B  created_at 2026-07-15 00:00:15 ~ 2026-07-15 23:59:55  repo_id 206317 ~ 1302131136
+  created_at_day=2026-07-16    rg0        6,227행       130,967B  created_at 2026-07-16 00:01:23 ~ 2026-07-16 23:59:54  repo_id 123235 ~ 1303361193
+  created_at_day=2026-07-17    rg0        6,509행       135,386B  created_at 2026-07-17 00:00:05 ~ 2026-07-17 23:54:26  repo_id 206444 ~ 1304463334
+  created_at_day=2026-07-18    rg0        4,128행        83,863B  created_at 2026-07-18 00:01:36 ~ 2026-07-18 23:59:51  repo_id 206317 ~ 1305283155
+  created_at_day=2026-07-19    rg0        4,171행        88,773B  created_at 2026-07-19 00:01:34 ~ 2026-07-19 23:57:23  repo_id 187344 ~ 1306056760
+  created_at_day=2026-07-20    rg0        4,077행        94,589B  created_at 2026-07-20 00:04:31 ~ 2026-07-20 23:57:44  repo_id 507775 ~ 1307078406
+  created_at_day=2026-07-21    rg0        3,039행        72,732B  created_at 2026-07-21 00:01:38 ~ 2026-07-21 23:59:59  repo_id 117646 ~ 1308208479
+  created_at_day=2026-07-22    rg0        4,542행       103,538B  created_at 2026-07-22 00:00:11 ~ 2026-07-22 23:57:58  repo_id 206317 ~ 1309332023
+  created_at_day=2026-07-23    rg0        5,088행       115,611B  created_at 2026-07-23 00:00:58 ~ 2026-07-23 23:57:00  repo_id 103766 ~ 1310447610
+  created_at_day=2026-07-24    rg0        5,431행       126,586B  created_at 2026-07-24 00:01:28 ~ 2026-07-24 23:59:42  repo_id 206317 ~ 1311516492
+  created_at_day=2026-07-25    rg0        4,373행       101,768B  created_at 2026-07-25 00:00:12 ~ 2026-07-25 23:58:29  repo_id 316598 ~ 1312335200
+  created_at_day=2026-07-26    rg0        3,088행        70,826B  created_at 2026-07-26 00:03:45 ~ 2026-07-26 23:58:25  repo_id 507775 ~ 1313233341
+  created_at_day=2026-07-27    rg0        5,878행       132,065B  created_at 2026-07-27 00:00:51 ~ 2026-07-27 23:58:33  repo_id 206483 ~ 1314348714
+  created_at_day=2026-07-28    rg0        5,168행       119,296B  created_at 2026-07-28 00:03:05 ~ 2026-07-28 23:59:38  repo_id 103766 ~ 1315511466
+  created_at_day=2026-07-29    rg0        3,505행        82,778B  created_at 2026-07-29 00:03:49 ~ 2026-07-29 23:59:46  repo_id 137805 ~ 1316641180
+  created_at_day=2026-07-30    rg0        3,344행        79,788B  created_at 2026-07-30 00:00:01 ~ 2026-07-30 23:59:36  repo_id 507775 ~ 1317735673
+  칸별 압축 바이트:
+    repo_name          1,192,998
+    event_id             712,649
+    created_at           606,680
+    label_name           547,825
+    repo_id              532,125
+    pr_number            333,913
+    label_color          237,927
+    actor_id             158,832
+
+기록: /home/ec2-user/gh-archive-lakehouse/bench/results/files_silver_day_l_20261226T003403Z.jsonl
+
+q1_trending_repos: rows 3043
+  total_bytes_written: 0
+  total_bytes_read: 1142558
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 13856181184
+  rows_returned: 3043
+  wal_replay_entry_count: 0
+  result_set_size: 328644
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.12
+  cpu_time: 69.59080687500006
+  extra_info: {}
+  total_memory_allocated: 27397193728
+  cumulative_cardinality: 367146333
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 475267960
+  write_to_wal_latency: 0.0
+  latency: 18.90095511
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 118816990, rows_scanned 475267960 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id", "repo_id"], "Estimated Cardinality": "118816990", "Total Files Read": "30", "Filename(s)": "data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-08/20261225_130819_00016_snmk2-27340ab3-4032-4ba8-8b21-9b484d435847.parquet, data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-06/20261225_130819_00016_snmk2-59141923-8588-413f-b9c0-19170cb92059.parquet, data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-20/20261225_130819_00016_snmk2-a6e3e106-ed15-4bb9-ad3c-9d92f7847f1b.parquet, data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-30/20261225_130819_00016_snmk2-263e1ba2-9695-47ef-9f9c-f53c076481da.parquet, data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-17/20261225_130819_00016_snmk2-fa2aaadc-49d7-481d-a656-b3cf099f42be.parquet, ..."}
+
+q2_contributor_retention: rows 465
+  total_bytes_written: 0
+  total_bytes_read: 899102
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 3604192192
+  rows_returned: 465
+  wal_replay_entry_count: 0
+  result_set_size: 22320
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.16
+  cpu_time: 19.30995113200002
+  extra_info: {}
+  total_memory_allocated: 5490606080
+  cumulative_cardinality: 293868516
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 475267960
+  write_to_wal_latency: 0.0
+  latency: 5.151980703
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 118816990, rows_scanned 475267960 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id"], "Estimated Cardinality": "118816990", "Total Files Read": "30", "Filename(s)": "data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-08/20261225_130819_00016_snmk2-27340ab3-4032-4ba8-8b21-9b484d435847.parquet, data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-06/20261225_130819_00016_snmk2-59141923-8588-413f-b9c0-19170cb92059.parquet, data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-20/20261225_130819_00016_snmk2-a6e3e106-ed15-4bb9-ad3c-9d92f7847f1b.parquet, data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-30/20261225_130819_00016_snmk2-263e1ba2-9695-47ef-9f9c-f53c076481da.parquet, data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-17/20261225_130819_00016_snmk2-fa2aaadc-49d7-481d-a656-b3cf099f42be.parquet, ..."}
+
+q3_language_trends: rows 270
+  total_bytes_written: 0
+  total_bytes_read: 1618206
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 11399192968
+  rows_returned: 270
+  wal_replay_entry_count: 0
+  result_set_size: 14040
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 45.877013452
+  extra_info: {}
+  total_memory_allocated: 10729029632
+  cumulative_cardinality: 475269040
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 475267960
+  write_to_wal_latency: 0.0
+  latency: 14.302330052
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 118816990, rows_scanned 475267960 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id", "repo_name"], "Estimated Cardinality": "118816990", "Total Files Read": "30", "Filename(s)": "data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-08/20261225_130819_00016_snmk2-27340ab3-4032-4ba8-8b21-9b484d435847.parquet, data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-06/20261225_130819_00016_snmk2-59141923-8588-413f-b9c0-19170cb92059.parquet, data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-20/20261225_130819_00016_snmk2-a6e3e106-ed15-4bb9-ad3c-9d92f7847f1b.parquet, data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-30/20261225_130819_00016_snmk2-263e1ba2-9695-47ef-9f9c-f53c076481da.parquet, data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-17/20261225_130819_00016_snmk2-fa2aaadc-49d7-481d-a656-b3cf099f42be.parquet, ..."}
+
+q4_label_usage: rows 620
+  total_bytes_written: 0
+  total_bytes_read: 93025
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 129773328
+  rows_returned: 620
+  wal_replay_entry_count: 0
+  result_set_size: 27280
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.22000299999999998
+  cpu_time: 0.163019588
+  extra_info: {}
+  total_memory_allocated: 219938816
+  cumulative_cardinality: 561704
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 874056
+  write_to_wal_latency: 0.0
+  latency: 0.061885063
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 218514, rows_scanned 874056 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["created_at", "repo_id", "pr_number", "label_name"], "Estimated Cardinality": "218514", "Total Files Read": "30", "Filename(s)": "data/bench/silver_day_l/silver_pr_labels/data/created_at_day=2026-07-03/20261225_130901_00078_7qcbs-ff805e64-b7e4-43e0-8b42-db2dd90c1ccf.parquet, data/bench/silver_day_l/silver_pr_labels/data/created_at_day=2026-07-02/20261225_130901_00078_7qcbs-76a0a974-529d-4a00-81f5-36c45cc7aa51.parquet, data/bench/silver_day_l/silver_pr_labels/data/created_at_day=2026-07-17/20261225_130901_00078_7qcbs-2343cca4-2c03-4a29-8aed-0bcb5b239a35.parquet, data/bench/silver_day_l/silver_pr_labels/data/created_at_day=2026-07-24/20261225_130901_00078_7qcbs-bc06a3e0-1217-4b11-bff4-a6489d3d0559.parquet, data/bench/silver_day_l/silver_pr_labels/data/created_at_day=2026-07-21/20261225_130901_00078_7qcbs-c6a2f5ba-7b19-4933-98b6-c9f358effc22.parquet, ..."}
+
+q5_one_day: rows 16
+  total_bytes_written: 0
+  total_bytes_read: 37309
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 336195172
+  rows_returned: 16
+  wal_replay_entry_count: 0
+  result_set_size: 640
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 0.4662274480000001
+  extra_info: {}
+  total_memory_allocated: 298057728
+  cumulative_cardinality: 7855124
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 475267960
+  write_to_wal_latency: 0.0
+  latency: 0.511359427
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 3927554, rows_scanned 475267960 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "actor_id", "repo_id"], "Filters": "created_at>='2026-07-22 00:00:00'::TIMESTAMP AND created_at<'2026-07-23 00:00:00'::TIMESTAMP", "Estimated Cardinality": "23763398", "Total Files Read": "1", "Filename(s)": "data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-22/20261225_130819_00016_snmk2-55b947a9-34e0-4e96-9dd6-25648f4b8be0.parquet"}
+
+q6_one_repo: rows 30
+  total_bytes_written: 0
+  total_bytes_read: 1139742
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 88404350
+  rows_returned: 30
+  wal_replay_entry_count: 0
+  result_set_size: 1080
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 4.883185540000001
+  extra_info: {}
+  total_memory_allocated: 12320768
+  cumulative_cardinality: 387838
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 475267960
+  write_to_wal_latency: 0.0
+  latency: 1.275558824
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 193904, rows_scanned 475267960 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "created_at", "actor_id"], "Filters": "repo_id=1196782692", "Estimated Cardinality": "23763398", "Total Files Read": "30", "Filename(s)": "data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-08/20261225_130819_00016_snmk2-27340ab3-4032-4ba8-8b21-9b484d435847.parquet, data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-06/20261225_130819_00016_snmk2-59141923-8588-413f-b9c0-19170cb92059.parquet, data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-20/20261225_130819_00016_snmk2-a6e3e106-ed15-4bb9-ad3c-9d92f7847f1b.parquet, data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-30/20261225_130819_00016_snmk2-263e1ba2-9695-47ef-9f9c-f53c076481da.parquet, data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-17/20261225_130819_00016_snmk2-fa2aaadc-49d7-481d-a656-b3cf099f42be.parquet, ..."}
+
+q7a_all_columns: rows 1
+  total_bytes_written: 0
+  total_bytes_read: 2720030
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 211499232
+  rows_returned: 1
+  wal_replay_entry_count: 0
+  result_set_size: 112
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 37.514595844999995
+  extra_info: {}
+  total_memory_allocated: 0
+  cumulative_cardinality: 237633981
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 475267960
+  write_to_wal_latency: 0.0
+  latency: 9.977074386
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 118816990, rows_scanned 475267960 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_id", "event_type", "created_at", "actor_id", "actor_login", "repo_id", "repo_name"], "Estimated Cardinality": "118816990", "Total Files Read": "30", "Filename(s)": "data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-08/20261225_130819_00016_snmk2-27340ab3-4032-4ba8-8b21-9b484d435847.parquet, data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-06/20261225_130819_00016_snmk2-59141923-8588-413f-b9c0-19170cb92059.parquet, data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-20/20261225_130819_00016_snmk2-a6e3e106-ed15-4bb9-ad3c-9d92f7847f1b.parquet, data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-30/20261225_130819_00016_snmk2-263e1ba2-9695-47ef-9f9c-f53c076481da.parquet, data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-17/20261225_130819_00016_snmk2-fa2aaadc-49d7-481d-a656-b3cf099f42be.parquet, ..."}
+
+q7b_two_columns: rows 1
+  total_bytes_written: 0
+  total_bytes_read: 655134
+  system_peak_temp_dir_size: 0
+  system_peak_buffer_memory: 38567174
+  rows_returned: 1
+  wal_replay_entry_count: 0
+  result_set_size: 32
+  waiting_to_attach_latency: 0.0
+  attach_load_storage_latency: 0.0
+  blocked_thread_time: 0.0
+  cpu_time: 2.755485905000003
+  extra_info: {}
+  total_memory_allocated: 0
+  cumulative_cardinality: 237633981
+  checkpoint_latency: 0.0
+  cumulative_rows_scanned: 475267960
+  write_to_wal_latency: 0.0
+  latency: 0.733117526
+  attach_replay_wal_latency: 0.0
+  commit_local_storage_latency: 0.0
+  [ICEBERG_SCAN] 내보낸 행 118816990, rows_scanned 475267960 (iceberg_scan은 18배로 나옴, 근거로 안 씀)
+    extra_info: {"Function": "ICEBERG_SCAN", "Projections": ["event_type", "repo_id"], "Estimated Cardinality": "118816990", "Total Files Read": "30", "Filename(s)": "data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-08/20261225_130819_00016_snmk2-27340ab3-4032-4ba8-8b21-9b484d435847.parquet, data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-06/20261225_130819_00016_snmk2-59141923-8588-413f-b9c0-19170cb92059.parquet, data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-20/20261225_130819_00016_snmk2-a6e3e106-ed15-4bb9-ad3c-9d92f7847f1b.parquet, data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-30/20261225_130819_00016_snmk2-263e1ba2-9695-47ef-9f9c-f53c076481da.parquet, data/bench/silver_day_l/silver_events/data/created_at_day=2026-07-17/20261225_130819_00016_snmk2-fa2aaadc-49d7-481d-a656-b3cf099f42be.parquet, ..."}
+
+기록: /home/ec2-user/gh-archive-lakehouse/bench/results/explain_duckdb_silver_day_l_20261226T003403Z.jsonl
+EXPLAIN: bench/results/explain_pg_q1_silver_day_m_heap_tuned_20261226T003456Z.txt
+EXPLAIN: bench/results/explain_pg_q2_silver_day_m_heap_tuned_20261226T003537Z.txt
+EXPLAIN: bench/results/explain_pg_q3_silver_day_m_heap_tuned_20261226T003554Z.txt
+EXPLAIN: bench/results/explain_pg_q4_silver_day_m_heap_tuned_20261226T003632Z.txt
+EXPLAIN: bench/results/explain_pg_q5_silver_day_m_heap_tuned_20261226T003632Z.txt
+EXPLAIN: bench/results/explain_pg_q6_silver_day_m_heap_tuned_20261226T003635Z.txt
+EXPLAIN: bench/results/explain_pg_q7a_silver_day_m_heap_tuned_20261226T003636Z.txt
+EXPLAIN: bench/results/explain_pg_q7b_silver_day_m_heap_tuned_20261226T003641Z.txt
+PG 칸 통계: bench/results/pg_stats_silver_day_m_heap_20261226T003642Z.txt
+EXPLAIN: bench/results/explain_pg_q1_silver_day_l_heap_tuned_20261226T003642Z.txt
+EXPLAIN: bench/results/explain_pg_q5_silver_day_l_heap_tuned_20261226T004030Z.txt
+EXPLAIN: bench/results/explain_pg_q6_silver_day_l_heap_tuned_20261226T004220Z.txt
+PG 칸 통계: bench/results/pg_stats_silver_day_l_heap_20261226T004407Z.txt
+EXPLAIN: bench/results/explain_pg_q1_silver_day_m_index_tuned_20261226T004407Z.txt
+EXPLAIN: bench/results/explain_pg_q2_silver_day_m_index_tuned_20261226T004801Z.txt
+EXPLAIN: bench/results/explain_pg_q3_silver_day_m_index_tuned_20261226T004818Z.txt
+EXPLAIN: bench/results/explain_pg_q4_silver_day_m_index_tuned_20261226T004856Z.txt
+EXPLAIN: bench/results/explain_pg_q5_silver_day_m_index_tuned_20261226T004857Z.txt
+EXPLAIN: bench/results/explain_pg_q6_silver_day_m_index_tuned_20261226T004903Z.txt
+EXPLAIN: bench/results/explain_pg_q7a_silver_day_m_index_tuned_20261226T004903Z.txt
+EXPLAIN: bench/results/explain_pg_q7b_silver_day_m_index_tuned_20261226T004908Z.txt
+PG 칸 통계: bench/results/pg_stats_silver_day_m_index_20261226T004910Z.txt
+EXPLAIN: bench/results/explain_pg_q1_silver_day_l_index_tuned_20261226T004910Z.txt
+EXPLAIN: bench/results/explain_pg_q5_silver_day_l_index_tuned_20261226T005256Z.txt
+EXPLAIN: bench/results/explain_pg_q6_silver_day_l_index_tuned_20261226T005259Z.txt
+PG 칸 통계: bench/results/pg_stats_silver_day_l_index_20261226T005357Z.txt

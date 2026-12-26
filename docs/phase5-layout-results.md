@@ -2,6 +2,8 @@
 
 한국어 · [English](phase5-layout-results.en.md)
 
+> 1차 측정 결과다. L 규모, 정렬(E3), 행 그룹 통제를 더한 2차 결과와 여기서 바뀐 결론은 [2차 결과](phase5-6-second-round-results.md)에 있다.
+
 ## 요약
 
 - **파티션을 없애면 Athena 시간은 같고 스캔(= 비용)이 약 10배**가 됐다 (M에서 하루 조회, 26.6MB → 262.6MB).

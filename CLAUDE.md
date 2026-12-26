@@ -186,7 +186,7 @@ python ingestion/check_hour_sizes.py 2026-07   # 한 달치 시간별 파일 크
 
 ## 9. 단계별 완료 기준
 
-현재 단계: **5·6단계 2차 (준비 중, ADR-033)**. 1차 완성선은 7단계까지 완료(2026-12-12). 5·6단계 1차 결과(2026-12-06): `docs/phase5-layout-results.md`, `docs/phase6-engine-results.md`. 4단계 측정 해석: `docs/phase4-repro-results.md`. 1단계 결과: `docs/spike/phase1-results.md`
+현재 단계: **5·6단계 2차 측정 완료 (2026-12-26, ADR-033)**, 결과 `docs/phase5-6-second-round-results.md`. 1차 완성선은 7단계까지 완료(2026-12-12). 5·6단계 1차 결과(2026-12-06): `docs/phase5-layout-results.md`, `docs/phase6-engine-results.md`. 4단계 측정 해석: `docs/phase4-repro-results.md`. 1단계 결과: `docs/spike/phase1-results.md`
 
 | 단계 | 핵심 완료 기준 |
 |---|---|
@@ -195,8 +195,8 @@ python ingestion/check_hour_sizes.py 2026-07   # 한 달치 시간별 파일 크
 | 2 클라우드 + CI ✅ | Terraform(S3 state, 스캔 상한·Budgets 포함, 측정용 EC2 모듈), 기존 EventBridge 가져오기(Lambda는 3단계에 새로, ADR-020), CI(lint·pytest·plan, OIDC) |
 | 3 파이프라인 마이그레이션 ✅ | **Snowflake 기준값 먼저 측정**, bronze→silver→gold, dbt tests·멱등성, 노트북 없이 매일 작업 동작, Streamlit 동일 동작, Snowflake 완전 제거 |
 | 4 벤치마크 하네스 ✅ | 쿼리 v1 동결, 설정 기반 실행, 메타데이터·정합성 자동화, 재현성 검증(EC2: 38/44, 6단계 첫 측정에서 재확인, ADR-030) |
-| 5 레이아웃 실험 (1차 ✅) | 1차: E1·E2·E4·E5 × DuckDB, E1·E4 × Athena (S·M) / 2차: E3, E2 행 그룹 통제(`silver_day_rg24`), L (ADR-033) |
-| 6 엔진 비교 (1차 ✅) | 1차: DuckDB·Athena × Q1\~Q7 × S·M + PG(힙·인덱스) × Q1\~Q3 × M / 2차: 전체 |
+| 5 레이아웃 실험 (1·2차 ✅) | 1차: E1·E2·E4·E5 × DuckDB, E1·E4 × Athena (S·M) / 2차: E3, E2 행 그룹 통제(`silver_day_rg24`), L (ADR-033) |
+| 6 엔진 비교 (1·2차 ✅) | 1차: DuckDB·Athena × Q1\~Q7 × S·M + PG(힙·인덱스) × Q1\~Q3 × M / 2차: L 추가, PG M 전 쿼리·L Q1·Q5·Q6 (ADR-033) |
 | 7 마무리 | README, 깨끗한 EC2에서 재현, 리소스 정리 |
 
 작업을 마칠 때는 해당 단계 완료 기준 중 무엇을 충족했고 무엇이 남았는지 PR 설명에 체크리스트로 적는다.

@@ -4,7 +4,7 @@
 
 > This is a translation of the Korean original; if the two differ, the Korean version is the source.
 >
-> Status: **Phase 0 decisions done (2026-11-16), external review applied (ADR-015), phase 1 spike done (2026-11-28: ADR-016 fixed period July and Q4 definition, ADR-017 official measurements on EC2, ADR-018 spike Terraform, ADR-019 new repository, ADR-003 MWAA + NAT instance approved, ADR-007 partition replacement, ADR-013 E3 method, ADR-015 silver size verdict).** Phase 2 done (ADR-020 Terraform baseline). Phase 3 done (ADR-021–027). Phase 4 done (ADR-028 PG settings and reproducibility thresholds, ADR-029 per-scale frozen tables, ADR-030 handling of reproducibility results and 5 cold runs). First-round phase 5 and 6 measurements done (2026-12-06 EC2 session, ADR-031 variant tables and E5 query location, ADR-032 direction-confirmed rule). Phase 7 done, which completes the first-round finish line (2026-12-12, clean-EC2 reproduction in `docs/phase7-reproduction.en.md`). Currently preparing the second round of phases 5 and 6 (ADR-033 pre-registration, warm-up round, row-group-controlled variant). The only open decisions are the "small open decisions" in §8.
+> Status: **Phase 0 decisions done (2026-11-16), external review applied (ADR-015), phase 1 spike done (2026-11-28: ADR-016 fixed period July and Q4 definition, ADR-017 official measurements on EC2, ADR-018 spike Terraform, ADR-019 new repository, ADR-003 MWAA + NAT instance approved, ADR-007 partition replacement, ADR-013 E3 method, ADR-015 silver size verdict).** Phase 2 done (ADR-020 Terraform baseline). Phase 3 done (ADR-021–027). Phase 4 done (ADR-028 PG settings and reproducibility thresholds, ADR-029 per-scale frozen tables, ADR-030 handling of reproducibility results and 5 cold runs). First-round phase 5 and 6 measurements done (2026-12-06 EC2 session, ADR-031 variant tables and E5 query location, ADR-032 direction-confirmed rule). Phase 7 done, which completes the first-round finish line (2026-12-12, clean-EC2 reproduction in `docs/phase7-reproduction.en.md`). Second-round phase 5 and 6 measurements done (2026-12-26, ADR-033, results in `docs/phase5-6-second-round-results.en.md`). The only open decisions are the "small open decisions" in §8.
 > Detailed reasons for each decision are in `docs/adr/`. This document is the overall picture and a summary of "why it was done this way". Spike progress: `docs/spike/phase1-results.md` (Korean).
 
 ---
@@ -258,14 +258,14 @@ By the second round, all 3 engines are measured at all 4 scales (first-round sco
 - [x] Median difference between two runs with the same settings within the threshold (local 5%, Athena 15%, short-query exception, ADR-028). **Checked on EC2** — run of 2026-12-05: 38 of 44 cells passed (PG 12/12, DuckDB 14/16, Athena 12/16, `docs/phase4-repro-results.md`). Supplemented with 5 cold runs and re-checked in the first phase 6 measurement (ADR-030)
 - [x] On the laptop, check only function and consistency at XS and S, and don't keep laptop results in `bench/results/`
 
-### Phase 5: Layout experiments (first round: E1, E2, E4, E5 / second round: E3) — first round ✅
-- [x] Build variant tables (no partitions, written in small hourly pieces, second round: sorted by repo_id) — first round done (ADR-031), sorting is second round
+### Phase 5: Layout experiments (first round: E1, E2, E4, E5 / second round: E3) — both rounds ✅
+- [x] Build variant tables (no partitions, written in small hourly pieces, second round: sorted by repo_id) — first round done (ADR-031), sorting and the row group control done in the second round (2026-12-26, ADR-033)
 - [x] Result table and chart per experiment (`bench/report/output/phase5_layout.md`)
 - [x] One paragraph of root-cause analysis per experiment + evidence (execution plans, bytes scanned, file counts)
 - [x] Results that differ from expectations are collected in their own section, not hidden
 
-### Phase 6: Engine comparison — first round ✅
-- [x] First round: DuckDB, Athena × Q1–Q7 × S, M, PG (heap, index) × Q1–Q3 × M / second round: all engines × all queries × XS–L — first round done (2026-12-06), second round remaining
+### Phase 6: Engine comparison — both rounds ✅
+- [x] First round: DuckDB, Athena × Q1–Q7 × S, M, PG (heap, index) × Q1–Q3 × M / second round: all engines × all queries × XS–L — first round done (2026-12-06). Second round done (2026-12-26) in the scope narrowed by ADR-033: DuckDB and Athena on all queries at S, M and L; PG on all queries at M and on Q1, Q5 and Q6 at L. XS was not part of the official measurements
 - [x] Consistency passes (including the Snowflake baseline)
 - [x] Measure the first EC2 session in two rounds to re-check reproducibility (5 cold runs, ADR-030). Cells that fail again are marked "unstable"
 - [x] PG defaults × Q1–Q3 × heap, index × M + EXPLAIN per query ("cases where settings changed the execution plan", ADR-030)

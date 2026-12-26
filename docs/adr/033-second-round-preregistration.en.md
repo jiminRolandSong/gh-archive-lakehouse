@@ -89,8 +89,13 @@ The second round (E3 sorting, L scale, PG on all queries) starts with these thre
   4 GB OS etc. + 10 GB Parquet copies + 7 GB PG M + 29 GB PG L + 11 GB CSV = about 61 GB, plus temporary sort files.
 - Rejected: all queries (time), leaving PG out of L (the past-memory case couldn't be seen).
 
-## Results (filled in after measuring)
-- The pre-registration file of the first second-round session, the check results, and cells that came out differently than expected
+## Results (2026-12-26)
+- Pre-registration file: [`bench/preregistration/2026-12-26.md`](../../bench/preregistration/2026-12-26.md) (Korean). Measured at commit `156f6ad`; session records in `bench/results/ec2_session_20261225/`.
+- 0 invalid in the consistency check. Reproducibility failed in 18 of 184 cells, so no diagnostic round 4 was run. No cell went "over 10 minutes".
+- **This session can't tell whether the warm-up round (Decision 2) was needed.** The slow first round did not appear (median round 1 / round 2 ratio: DuckDB 1.000, PostgreSQL 0.996).
+- Different from the predictions: on M Q6 warm the PG index beat DuckDB; DuckDB was not the fastest on L Q2, Q6 and Q7b (cold); 3 of the 4 PG index cells for Q5 and Q6 on M fell short of 1.3×;
+  L index Q1 cold finished within 10 minutes (196 s); PG heap warm times on L did not grow by more than 4.3× (both cells unstable).
+- Full results and causes: [`docs/phase5-6-second-round-results.en.md`](../phase5-6-second-round-results.en.md)
 
 ## Related rules and decisions
 - CLAUDE.md §5 benchmark rules 5 (rounds, check) and 9 (change one thing per experiment), §7 (adding experiments)

@@ -33,7 +33,7 @@
 | 7 | Partition = **`day(created_at)`** | Every query filters by date. Incremental merges touch only the last 1–2 days | 006 |
 | 8 | Sort = **none** (only as an experiment variable) | Athena's sort support was uncertain. Decide after measuring whether to make it the default | 007 |
 | 9 | Compaction = **daily, yesterday's partition only** / snapshots = **kept 7 days** | Simple rule. 7 days allows recovery from a bad dbt run | 007 |
-| 10 | Engines = **DuckDB + Athena + PostgreSQL (heap / index versions)** + **Snowflake native baseline (Q1–Q4)**. No Trino; Snowflake reading Iceberg is second round | PG indexes (BRIN, B-tree) = "how far can row storage keep up" (the DBRE story). Snowflake baseline = "before and after the move" | 008, 015 |
+| 10 | Engines = **DuckDB + Athena + PostgreSQL (heap / index versions)** + **Snowflake native baseline (Q1–Q4)**. No Trino; Snowflake reading Iceberg was not done (Snowflake removed, ADR-027) | PG indexes (BRIN, B-tree) = "how far can row storage keep up" (the DBRE story). Snowflake baseline = "before and after the move" | 008, 015 |
 | 11 | Scales = **XS (1 hour) / S (1 day) / M (7 days) / L (30 days)**, period = **fixed to July 2026** (changed from October), all 3 engines at 4 scales | A fixed past period for reproducibility. L is needed to see monthly cohorts and scaling. GH Archive collection was unstable after mid-August | 009, 016 |
 | 12 | Measurement = **3 cold + 5 warm (excluding 1 warm-up), median**, shuffled query order, result cache always off | Measuring only warm runs would unfairly favor laptop engines | 010 |
 | 13 | Data location = **DuckDB and PG read a local disk copy on the benchmark EC2, Athena reads S3** + one DuckDB "local vs S3" comparison (within the region) | Avoid measuring the network instead of the engine, and give the network share as a number | 011, 017 |
@@ -205,7 +205,7 @@ By the second round, all 3 engines are measured at all 4 scales (first-round sco
 | Pipeline | Phase 3 done | — |
 | Layout experiments | E1, E2, E4, E5 × DuckDB, E1, E4 × Athena (S, M) (ADR-013, 028) | E3, E2 row group control (`silver_day_rg24`, ADR-033), L scale |
 | Engine comparison | DuckDB, Athena × Q1–Q7 × S, M + **PG (heap, index) × Q1–Q3 × M** | PG all queries (only Q1, Q5, Q6 at L, ADR-033), L scale |
-| Baseline | **Snowflake native × Q1–Q4** (before removal) | Comparison with Snowflake reading Iceberg directly |
+| Baseline | **Snowflake native × Q1–Q4** (before removal) | ~~Comparison with Snowflake reading Iceberg directly~~ not done (Snowflake removed 2026-11-29, ADR-027) |
 | Documents | First README (numbers, root-cause analysis, cost) | Add second-round results |
 
 - Why PG is included narrowly in the first round: it is the comparison closest to the target role (DBRE), so pushing it to the second round would weaken the first-round result.

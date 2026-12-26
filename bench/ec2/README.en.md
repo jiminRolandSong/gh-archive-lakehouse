@@ -77,10 +77,12 @@ cat ~/session.log                          # the last line is "끝" (done)
 ## 5. Fetch the results (laptop PowerShell)
 ```powershell
 $bucket = terraform -chdir=infra/terraform/main output -raw lake_bucket
-aws s3 sync s3://$bucket/bench-results/ bench/results/ --exclude "logs/*" --dryrun   # first check that only new files appear
-aws s3 sync s3://$bucket/bench-results/ bench/results/ --exclude "logs/*"
+$pick = @("--exclude", "*", "--include", "*<start date>*", "--include", "*<end date>*", "--exclude", "logs/*")   # UTC, e.g. 20261225 and 20261226
+aws s3 sync s3://$bucket/bench-results/ bench/results/ $pick --dryrun   # first check that only this session's files appear
+aws s3 sync s3://$bucket/bench-results/ bench/results/ $pick
 git status --short bench/results           # no existing file may be modified (M)
 ```
+Without the date filter, the command tries to download past results again: git on Windows changes line endings, so files with the same content have a different size (found on 2026-12-26).
 
 ## 6. Report
 The agent commits the new result files and builds the tables and charts, in a separate folder so the first-round report isn't overwritten.

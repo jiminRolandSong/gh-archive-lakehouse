@@ -29,14 +29,12 @@ resource "aws_iam_role" "grafana" {
 # ---------- 파이프라인 상태: CloudWatch ----------
 
 data "aws_iam_policy_document" "grafana_cloudwatch" {
-  # 지표와 EC2 목록 읽기는 리소스 단위로 좁힐 수 없다 (AWS 제약).
-  # EC2는 NAT 인스턴스를 이름 태그로 찾는 데 쓴다 (다시 만들어도 대시보드가 따라간다).
+  # 지표 읽기는 리소스 단위로 좁힐 수 없다 (AWS 제약).
   statement {
     sid = "ReadMetrics"
     actions = [
       "cloudwatch:GetMetricData",
       "cloudwatch:ListMetrics",
-      "ec2:DescribeInstances",
       "logs:DescribeLogGroups",
       "logs:GetQueryResults",
       "logs:StopQuery",

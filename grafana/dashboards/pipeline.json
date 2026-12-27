@@ -33,94 +33,13 @@
     }
   ],
   "templating": {
-    "list": [
-      {
-        "name": "raw_bucket",
-        "type": "query",
-        "hide": 2,
-        "datasource": {
-          "type": "cloudwatch",
-          "uid": "gh-archive-cloudwatch"
-        },
-        "query": {
-          "refId": "v",
-          "region": "us-east-1",
-          "queryType": "dimensionValues",
-          "namespace": "AWS/S3",
-          "metricName": "BucketSizeBytes",
-          "dimensionKey": "BucketName",
-          "dimensionFilters": {}
-        },
-        "definition": "",
-        "regex": "/^gh-archive-raw-.*/",
-        "refresh": 1,
-        "sort": 0,
-        "multi": false,
-        "includeAll": false,
-        "options": [],
-        "current": {}
-      },
-      {
-        "name": "lake_bucket",
-        "type": "query",
-        "hide": 2,
-        "datasource": {
-          "type": "cloudwatch",
-          "uid": "gh-archive-cloudwatch"
-        },
-        "query": {
-          "refId": "v",
-          "region": "us-east-1",
-          "queryType": "dimensionValues",
-          "namespace": "AWS/S3",
-          "metricName": "BucketSizeBytes",
-          "dimensionKey": "BucketName",
-          "dimensionFilters": {}
-        },
-        "definition": "",
-        "regex": "/^gh-archive-lake-.*/",
-        "refresh": 1,
-        "sort": 0,
-        "multi": false,
-        "includeAll": false,
-        "options": [],
-        "current": {}
-      },
-      {
-        "name": "nat_instance",
-        "type": "query",
-        "hide": 2,
-        "datasource": {
-          "type": "cloudwatch",
-          "uid": "gh-archive-cloudwatch"
-        },
-        "query": {
-          "refId": "v",
-          "region": "us-east-1",
-          "queryType": "ec2InstanceAttributes",
-          "attributeName": "InstanceId",
-          "ec2Filters": {
-            "tag:Name": [
-              "gh-archive-pipeline-nat"
-            ]
-          }
-        },
-        "definition": "",
-        "regex": "",
-        "refresh": 1,
-        "sort": 0,
-        "multi": false,
-        "includeAll": false,
-        "options": [],
-        "current": {}
-      }
-    ]
+    "list": []
   },
   "panels": [
     {
       "id": 1,
       "type": "stat",
-      "title": "Daily job: successes (last 26 h)",
+      "title": "Daily runs OK (26 h)",
       "description": "The job runs once a day at 03:30 UTC. 0 means a run was missed; the gh-archive-daily-missed alarm emails at the same point",
       "datasource": {
         "type": "cloudwatch",
@@ -188,7 +107,8 @@
           "values": false
         }
       },
-      "timeFrom": "26h"
+      "timeFrom": "26h",
+      "hideTimeOverride": true
     },
     {
       "id": 2,
@@ -248,12 +168,13 @@
           "values": false
         }
       },
-      "timeFrom": "7d"
+      "timeFrom": "7d",
+      "hideTimeOverride": true
     },
     {
       "id": 3,
       "type": "stat",
-      "title": "Daily job: failures (last 14 days)",
+      "title": "Failed daily runs (14 days)",
       "description": "Failed or timed-out workflow runs",
       "datasource": {
         "type": "cloudwatch",
@@ -321,12 +242,13 @@
           "values": false
         }
       },
-      "timeFrom": "14d"
+      "timeFrom": "14d",
+      "hideTimeOverride": true
     },
     {
       "id": 4,
       "type": "stat",
-      "title": "Hourly files ingested (last 24 h)",
+      "title": "Files ingested (24 h)",
       "description": "One GH Archive file per hour. 23 to 25 is normal because each run starts within a 5-minute window",
       "datasource": {
         "type": "cloudwatch",
@@ -390,12 +312,13 @@
           "values": false
         }
       },
-      "timeFrom": "24h"
+      "timeFrom": "24h",
+      "hideTimeOverride": true
     },
     {
       "id": 5,
       "type": "stat",
-      "title": "Ingestion errors (last 24 h)",
+      "title": "Ingest errors (24 h)",
       "description": "Lambda errors, including attempts that succeeded on retry",
       "datasource": {
         "type": "cloudwatch",
@@ -467,7 +390,8 @@
           "values": false
         }
       },
-      "timeFrom": "24h"
+      "timeFrom": "24h",
+      "hideTimeOverride": true
     },
     {
       "id": 6,
@@ -936,23 +860,16 @@
           "region": "us-east-1",
           "queryMode": "Metrics",
           "metricQueryType": 0,
-          "metricEditorMode": 0,
+          "metricEditorMode": 1,
           "namespace": "AWS/S3",
           "metricName": "BucketSizeBytes",
-          "dimensions": {
-            "BucketName": [
-              "$raw_bucket"
-            ],
-            "StorageType": [
-              "StandardStorage"
-            ]
-          },
+          "dimensions": {},
           "matchExact": true,
           "statistic": "Average",
           "period": "86400",
           "label": "Raw",
           "id": "",
-          "expression": ""
+          "expression": "SUM(SEARCH('{AWS/S3,BucketName,StorageType} MetricName=\"BucketSizeBytes\" StorageType=\"StandardStorage\" gh-archive-raw', 'Average', 86400))"
         },
         {
           "refId": "B",
@@ -963,23 +880,16 @@
           "region": "us-east-1",
           "queryMode": "Metrics",
           "metricQueryType": 0,
-          "metricEditorMode": 0,
+          "metricEditorMode": 1,
           "namespace": "AWS/S3",
           "metricName": "BucketSizeBytes",
-          "dimensions": {
-            "BucketName": [
-              "$lake_bucket"
-            ],
-            "StorageType": [
-              "StandardStorage"
-            ]
-          },
+          "dimensions": {},
           "matchExact": true,
           "statistic": "Average",
           "period": "86400",
           "label": "Lake",
           "id": "",
-          "expression": ""
+          "expression": "SUM(SEARCH('{AWS/S3,BucketName,StorageType} MetricName=\"BucketSizeBytes\" StorageType=\"StandardStorage\" gh-archive-lake', 'Average', 86400))"
         }
       ],
       "gridPos": {
@@ -1017,7 +927,7 @@
       "id": 12,
       "type": "timeseries",
       "title": "NAT instance",
-      "description": "The daily job reaches the internet through this instance. A failed status check triggers automatic recovery",
+      "description": "The daily job reaches the internet through this instance. A failed status check triggers automatic recovery. The instance ID is fixed in the query: update it if Terraform replaces the instance",
       "datasource": {
         "type": "cloudwatch",
         "uid": "gh-archive-cloudwatch"
@@ -1037,7 +947,7 @@
           "metricName": "CPUUtilization",
           "dimensions": {
             "InstanceId": [
-              "$nat_instance"
+              "i-07fd3134af4b387ad"
             ]
           },
           "matchExact": true,
@@ -1061,7 +971,7 @@
           "metricName": "StatusCheckFailed",
           "dimensions": {
             "InstanceId": [
-              "$nat_instance"
+              "i-07fd3134af4b387ad"
             ]
           },
           "matchExact": true,
@@ -1166,11 +1076,42 @@
       },
       "fieldConfig": {
         "defaults": {},
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "task"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Step"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "data_day"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Data day"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showHeader": true,
-        "cellHeight": "sm"
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Time",
+            "desc": true
+          }
+        ]
       }
     }
   ]

@@ -4,6 +4,8 @@
 
 **[▶ Live dashboard (Streamlit)](https://gh-archive-lakehouse.streamlit.app/)**: the benchmark results, plus trending repos, activity trends, PR labels and a daily AI summary built by the pipeline below.
 
+**[▶ Pipeline status (Grafana)](https://orangehallway460.grafana.net/public-dashboards/90d7bd45134f47558155680965465582)** · **[GitHub activity (Grafana)](https://orangehallway460.grafana.net/public-dashboards/06962970609341a39a62776dbca93313)**: public, no login needed.
+
 I store GitHub event data ([GH Archive](https://www.gharchive.org/)) as Apache Iceberg tables on S3,
 run **the same queries on the same data** while changing only the table layout or only the query engine,
 and explain **why** the results differ by looking at how the data is stored.
@@ -156,6 +158,7 @@ I still don't know why the first session started slow, so I can't say the new ru
 <img src="docs/architecture/architecture.png" width="600" alt="Architecture: EventBridge and Lambda load GH Archive into S3 raw every hour. A daily MWAA Serverless job builds bronze, silver and gold Iceberg tables with dbt and Athena, then writes JSON exports and Claude insights for the Streamlit dashboard. Frozen copies of silver feed the benchmark on DuckDB, Athena and PostgreSQL.">
 
 - **Daily run, no laptop needed:** at 03:30 UTC, MWAA Serverless runs `dbt build`, then table maintenance, gold exports and AI insights in parallel.
+- **Monitoring:** Grafana Cloud shows [pipeline status](https://orangehallway460.grafana.net/public-dashboards/90d7bd45134f47558155680965465582) from CloudWatch and [GitHub activity](https://orangehallway460.grafana.net/public-dashboards/06962970609341a39a62776dbca93313) from the gold tables, through a read-only AWS role with no stored keys ([ADR-036](docs/adr/036-grafana-dashboards.en.md)). Alerts stay in CloudWatch and SNS.
 - **When something breaks:** runbooks for a [daily job failure](docs/runbooks/daily-job-failure.en.md) and for [restoring data from Iceberg snapshots](docs/runbooks/iceberg-restore.en.md).
 - **Built with:** AWS Glue as the catalog, Athena as the write engine, and Terraform for all AWS resources. Details: [docs/pipeline.md](docs/pipeline.md).
 
@@ -172,9 +175,20 @@ The pipeline's output on the [live dashboard](https://gh-archive-lakehouse.strea
 
 </details>
 
+Pipeline status on the [public Grafana dashboard](https://orangehallway460.grafana.net/public-dashboards/90d7bd45134f47558155680965465582) (screenshot from 2026-12-27):
+
+[![Grafana pipeline dashboard: daily job runs, ingestion, storage and Athena scan metrics](docs/screenshots/grafana_pipeline.png)](https://orangehallway460.grafana.net/public-dashboards/90d7bd45134f47558155680965465582)
+
+<details>
+<summary>GitHub activity on Grafana</summary>
+
+[![Grafana activity dashboard: events per day by category, trending repositories and most used PR labels](docs/screenshots/grafana_activity.png)](https://orangehallway460.grafana.net/public-dashboards/06962970609341a39a62776dbca93313)
+
+</details>
+
 ### Key design decisions
 
-Each decision has an ADR with the alternatives I rejected ([docs/adr/](docs/adr/README.md), 33 records).
+Each decision has an ADR with the alternatives I rejected ([docs/adr/](docs/adr/README.md), 36 records).
 
 | Decision | Why | ADR |
 |---|---|---|

@@ -33,88 +33,7 @@
     }
   ],
   "templating": {
-    "list": [
-      {
-        "name": "raw_bucket",
-        "type": "query",
-        "hide": 2,
-        "datasource": {
-          "type": "cloudwatch",
-          "uid": "gh-archive-cloudwatch"
-        },
-        "query": {
-          "refId": "v",
-          "region": "us-east-1",
-          "queryType": "dimensionValues",
-          "namespace": "AWS/S3",
-          "metricName": "BucketSizeBytes",
-          "dimensionKey": "BucketName",
-          "dimensionFilters": {}
-        },
-        "definition": "",
-        "regex": "/^gh-archive-raw-.*/",
-        "refresh": 1,
-        "sort": 0,
-        "multi": false,
-        "includeAll": false,
-        "options": [],
-        "current": {}
-      },
-      {
-        "name": "lake_bucket",
-        "type": "query",
-        "hide": 2,
-        "datasource": {
-          "type": "cloudwatch",
-          "uid": "gh-archive-cloudwatch"
-        },
-        "query": {
-          "refId": "v",
-          "region": "us-east-1",
-          "queryType": "dimensionValues",
-          "namespace": "AWS/S3",
-          "metricName": "BucketSizeBytes",
-          "dimensionKey": "BucketName",
-          "dimensionFilters": {}
-        },
-        "definition": "",
-        "regex": "/^gh-archive-lake-.*/",
-        "refresh": 1,
-        "sort": 0,
-        "multi": false,
-        "includeAll": false,
-        "options": [],
-        "current": {}
-      },
-      {
-        "name": "nat_instance",
-        "type": "query",
-        "hide": 2,
-        "datasource": {
-          "type": "cloudwatch",
-          "uid": "gh-archive-cloudwatch"
-        },
-        "query": {
-          "refId": "v",
-          "region": "us-east-1",
-          "queryType": "ec2InstanceAttributes",
-          "attributeName": "InstanceId",
-          "ec2Filters": {
-            "tag:Name": [
-              "gh-archive-pipeline-nat"
-            ]
-          }
-        },
-        "definition": "",
-        "regex": "",
-        "refresh": 1,
-        "sort": 0,
-        "multi": false,
-        "includeAll": false,
-        "options": [],
-        "current": {}
-      }
-    ]
+    "list": []
   },
   "panels": [
     {
@@ -936,23 +855,16 @@
           "region": "us-east-1",
           "queryMode": "Metrics",
           "metricQueryType": 0,
-          "metricEditorMode": 0,
+          "metricEditorMode": 1,
           "namespace": "AWS/S3",
           "metricName": "BucketSizeBytes",
-          "dimensions": {
-            "BucketName": [
-              "$raw_bucket"
-            ],
-            "StorageType": [
-              "StandardStorage"
-            ]
-          },
+          "dimensions": {},
           "matchExact": true,
           "statistic": "Average",
           "period": "86400",
           "label": "Raw",
           "id": "",
-          "expression": ""
+          "expression": "SEARCH('{AWS/S3,BucketName,StorageType} MetricName=\"BucketSizeBytes\" StorageType=\"StandardStorage\" gh-archive-raw', 'Average', 86400)"
         },
         {
           "refId": "B",
@@ -963,23 +875,16 @@
           "region": "us-east-1",
           "queryMode": "Metrics",
           "metricQueryType": 0,
-          "metricEditorMode": 0,
+          "metricEditorMode": 1,
           "namespace": "AWS/S3",
           "metricName": "BucketSizeBytes",
-          "dimensions": {
-            "BucketName": [
-              "$lake_bucket"
-            ],
-            "StorageType": [
-              "StandardStorage"
-            ]
-          },
+          "dimensions": {},
           "matchExact": true,
           "statistic": "Average",
           "period": "86400",
           "label": "Lake",
           "id": "",
-          "expression": ""
+          "expression": "SEARCH('{AWS/S3,BucketName,StorageType} MetricName=\"BucketSizeBytes\" StorageType=\"StandardStorage\" gh-archive-lake', 'Average', 86400)"
         }
       ],
       "gridPos": {
@@ -1017,7 +922,7 @@
       "id": 12,
       "type": "timeseries",
       "title": "NAT instance",
-      "description": "The daily job reaches the internet through this instance. A failed status check triggers automatic recovery",
+      "description": "The daily job reaches the internet through this instance. A failed status check triggers automatic recovery. The instance ID is fixed in the query: update it if Terraform replaces the instance",
       "datasource": {
         "type": "cloudwatch",
         "uid": "gh-archive-cloudwatch"
@@ -1037,7 +942,7 @@
           "metricName": "CPUUtilization",
           "dimensions": {
             "InstanceId": [
-              "$nat_instance"
+              "i-07fd3134af4b387ad"
             ]
           },
           "matchExact": true,
@@ -1061,7 +966,7 @@
           "metricName": "StatusCheckFailed",
           "dimensions": {
             "InstanceId": [
-              "$nat_instance"
+              "i-07fd3134af4b387ad"
             ]
           },
           "matchExact": true,

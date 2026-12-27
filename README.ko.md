@@ -4,6 +4,8 @@
 
 **[▶ 라이브 대시보드 (Streamlit)](https://gh-archive-lakehouse.streamlit.app/)**: 벤치마크 결과와, 아래 파이프라인이 매일 만드는 인기 저장소, 활동 추이, PR 라벨, AI 요약을 볼 수 있습니다.
 
+**[▶ 파이프라인 상태 (Grafana)](https://orangehallway460.grafana.net/public-dashboards/90d7bd45134f47558155680965465582)** · **[GitHub 활동 (Grafana)](https://orangehallway460.grafana.net/public-dashboards/06962970609341a39a62776dbca93313)**: 로그인 없이 볼 수 있습니다.
+
 GitHub 이벤트 데이터([GH Archive](https://www.gharchive.org/))를 S3 위 Apache Iceberg 테이블로 저장하고,
 **같은 데이터와 같은 쿼리**를 테이블 저장 방식만, 또는 쿼리 엔진만 바꿔 가며 측정한 뒤,
 결과가 **왜** 다른지를 데이터가 저장된 구조로 설명하는 프로젝트입니다.
@@ -156,6 +158,7 @@ SQL은 [`bench/queries/v1/`](bench/queries/v1/)에 동결되어 있습니다. Q3
 <img src="docs/architecture/architecture.ko.png" width="600" alt="아키텍처: EventBridge와 Lambda가 매시 GH Archive를 S3 raw에 올린다. 매일 MWAA Serverless 작업이 dbt와 Athena로 bronze, silver, gold Iceberg 테이블을 만들고, Streamlit 대시보드가 읽을 JSON과 Claude 인사이트를 쓴다. silver의 동결 사본을 DuckDB, Athena, PostgreSQL 벤치마크가 읽는다.">
 
 - **노트북 없이 매일 실행:** 03:30 UTC에 MWAA Serverless가 `dbt build`를 실행하고, 그 뒤 테이블 정리·gold 내보내기·AI 인사이트를 나란히 실행합니다.
+- **모니터링:** Grafana Cloud에서 CloudWatch 기반 [파이프라인 상태](https://orangehallway460.grafana.net/public-dashboards/90d7bd45134f47558155680965465582)와 gold 테이블 기반 [GitHub 활동](https://orangehallway460.grafana.net/public-dashboards/06962970609341a39a62776dbca93313)을 봅니다. 저장된 키 없이 읽기 전용 AWS 역할로 읽습니다 ([ADR-036](docs/adr/036-grafana-dashboards.md)). 알림은 CloudWatch와 SNS가 그대로 맡습니다.
 - **문제가 생기면:** [매일 작업 실패](docs/runbooks/daily-job-failure.md), [Iceberg 스냅샷으로 데이터 되돌리기](docs/runbooks/iceberg-restore.md) 런북대로 대응합니다.
 - **구성:** 카탈로그는 AWS Glue, 쓰기 엔진은 Athena, AWS 리소스는 모두 Terraform으로 관리합니다. 자세히: [docs/pipeline.ko.md](docs/pipeline.ko.md).
 
@@ -172,9 +175,20 @@ SQL은 [`bench/queries/v1/`](bench/queries/v1/)에 동결되어 있습니다. Q3
 
 </details>
 
+파이프라인 상태는 [공개 Grafana 대시보드](https://orangehallway460.grafana.net/public-dashboards/90d7bd45134f47558155680965465582)에서 볼 수 있습니다 (2026-12-27 화면).
+
+[![Grafana 파이프라인 대시보드: 매일 작업 실행, 수집, 저장 용량, Athena 스캔량](docs/screenshots/grafana_pipeline.png)](https://orangehallway460.grafana.net/public-dashboards/90d7bd45134f47558155680965465582)
+
+<details>
+<summary>Grafana의 GitHub 활동 화면</summary>
+
+[![Grafana 활동 대시보드: 분류별 일별 이벤트, 인기 저장소, 많이 쓰인 PR 라벨](docs/screenshots/grafana_activity.png)](https://orangehallway460.grafana.net/public-dashboards/06962970609341a39a62776dbca93313)
+
+</details>
+
 ### 주요 설계 결정
 
-결정마다 버린 대안과 함께 ADR로 남겼습니다 ([docs/adr/](docs/adr/README.md), 33개).
+결정마다 버린 대안과 함께 ADR로 남겼습니다 ([docs/adr/](docs/adr/README.md), 36개).
 
 | 결정 | 이유 | ADR |
 |---|---|---|

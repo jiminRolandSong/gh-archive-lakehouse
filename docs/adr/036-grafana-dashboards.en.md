@@ -17,7 +17,7 @@ Pipeline status is only visible in the CloudWatch dashboard in the AWS console. 
 5. **Auto-refresh is off, and results of identical queries are reused for 60 minutes.** The data changes once a day. Result reuse applies only to the dashboards; the benchmark's "no result cache" rule is unchanged.
 6. **Alerts stay with the CloudWatch alarms and SNS email.** The same alerts are not duplicated in Grafana.
 7. **The JSON in the repository is the source of the dashboards.** Changes made on screen are exported and committed. Streamlit does not change.
-8. **Both dashboards also have a public link (added 2026-12-27).** The README links to them without a login. Visitors can only run the saved queries and can't change the time range. Public links don't support variables, so the NAT instance ID is written directly in the query. Bucket names (which contain the account ID) are read through a sum expression so they don't appear in responses.
+8. **Both dashboards also have a public link (added 2026-12-27).** The README links to them without a login. Visitors can only run the saved queries. They can change the time range on Pipeline, but not on Activity. Public links don't support variables, so the NAT instance ID is written directly in the query. Bucket names (which contain the account ID) are read through a sum expression so they don't appear in responses.
 
 | Option | Why rejected |
 |---|---|

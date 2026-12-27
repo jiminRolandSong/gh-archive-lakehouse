@@ -17,9 +17,18 @@ The project has two parts:
 
 ## Key findings
 
-All numbers come from report files generated from raw results. Unless marked, they are from the second round of measurements (2026-12-26): [layout report](bench/report/output/second_round/phase5_layout.md), [engine report](bench/report/output/second_round/phase6_engines.md), both in Korean. The predictions and judgment rules were [written down before measuring](bench/preregistration/2026-12-26.md); 5 of the 15 predictions missed, and [the results document](docs/phase5-6-second-round-results.en.md) lists them.
-"S" = one day (3.9M rows, 117 MB), "M" = one week (27.9M rows, 795 MB), "L" = one month (118.8M rows, 3.51 GB). "Cold" = caches emptied first, "warm" = data already in memory.
-Even L fits in the 16 GB of memory on the test machine as Parquet, so these results don't describe data larger than memory.
+**How to read the numbers**
+
+| Name | Data | Rows | Parquet size |
+|---|---|---|---|
+| S | one day | 3.9M | 117 MB |
+| M | one week | 27.9M | 795 MB |
+| L | one month | 118.8M | 3.51 GB |
+
+- **Cold** = caches emptied first. **Warm** = data already in memory.
+- Unless marked, numbers are from the second round (2026-12-26). They come from reports generated from the raw results: [layout report](bench/report/output/second_round/phase5_layout.md), [engine report](bench/report/output/second_round/phase6_engines.md) (both in Korean).
+- I [wrote down the predictions and rules before measuring](bench/preregistration/2026-12-26.md). 5 of the 15 predictions missed, and [the results document](docs/phase5-6-second-round-results.en.md) lists them.
+- **Limit:** even L fits in the test machine's 16 GB of memory, so these results don't describe data larger than memory.
 
 **Table layout (Iceberg on S3)**
 
@@ -61,57 +70,84 @@ Other results:
 
 ## What I tested
 
+I changed **one thing at a time** and kept everything else the same: the same July 2026 data, the same 7 queries, the same server.
+You can also explore the results in the Benchmark tab of the [live dashboard](https://gh-archive-lakehouse.streamlit.app/).
+
 ### Experiments
 
-Each experiment changes **one thing**. Layout experiments fix the engine; the engine comparison fixes the table.
+**Table layout: same engine, different storage.** Gray is the baseline, blue is the change. Each pair has its own scale.
 
-| ID | What changes | Baseline → variant | Query | Engines | Principle |
-|---|---|---|---|---|---|
-| E1 | Partitioning | `day(created_at)` partitions → no partitions | Q5 (one day) | DuckDB, Athena | Partition pruning |
-| E2 | File size | 1 file per day → 24 hourly files per day, plus a control: 1 file with 24 row groups | Q1–Q3 | DuckDB | Small files, row groups |
-| E3 | Row order | unsorted → sorted by `repo_id` within each day | Q6 (one repo) | DuckDB | Skipping by min/max statistics |
-| E4 | Columns read | all 7 columns → 2 columns | Q7a vs Q7b | DuckDB, Athena | Columnar storage |
-| E5 | Storage format | typed columns (silver) → raw JSON string (bronze) | Q4 | DuckDB | Cost of semi-structured data |
-| Engines | Query engine | DuckDB (local copy), Athena (S3), PostgreSQL (heap, heap + indexes) | Q1–Q7 | all | Where each engine's time goes |
+<img src="bench/report/output/second_round/readme_experiments.png" width="600" alt="Five layout experiments, baseline against change. Removing partitions raises the Athena scan from 26.6 to 262.6 MB. 24 row groups cut Q3 from 1.28 to 0.57 s. Sorting cuts a one-repo lookup from 1.56 to 0.05 s. Reading 2 columns cuts the scan from 116.6 to 13.9 MB. Raw JSON raises Q4 from 0.05 to 17.6 s.">
 
-Measured in two rounds. The first (2026-12-06) covered S and M; the second (2026-12-26) repeated it and added L, E3 and the E2 control.
+**Query engine: same table, different engine.** On a month of data, Athena reads everything faster. For a small query, DuckDB stays ahead at every size.
+
+<img src="bench/report/output/second_round/readme_engines.png" width="600" alt="DuckDB and Athena on one day, one week and one month. Reading everything for a month takes DuckDB 26.6 s and Athena 9.1 s. Reading one day out of a month takes DuckDB 0.69 s and Athena 1.93 s.">
+
+Both charts show times with empty caches (cold), from the second round. PostgreSQL, with and without indexes, is in the [engine report](bench/report/output/second_round/phase6_engines.md) (Korean).
+
+<details>
+<summary>Full experiment list</summary>
+
+| ID | What changes | Baseline → variant | Query | Engines |
+|---|---|---|---|---|
+| E1 | Partitioning | `day(created_at)` partitions → no partitions | Q5 | DuckDB, Athena |
+| E2 | File size | 1 file per day → 24 hourly files per day, plus a control: 1 file with 24 row groups (shown above) | Q1–Q3 | DuckDB |
+| E3 | Row order | unsorted → sorted by `repo_id` within each day | Q6 | DuckDB |
+| E4 | Columns read | all 7 columns → 2 columns | Q7a vs Q7b | DuckDB, Athena |
+| E5 | Storage format | typed columns (silver) → raw JSON string (bronze) | Q4 | DuckDB |
+| Engines | Query engine | DuckDB (local copy), Athena (S3), PostgreSQL (heap, heap + indexes) | Q1–Q7 | all |
+
+The first round (2026-12-06) covered S and M. The second (2026-12-26) repeated it and added L, E3 and the E2 control.
 On L, PostgreSQL was measured only on Q1, Q5 and Q6, and layout experiments only on E4.
+
+</details>
 
 ### Queries and data
 
-- 7 frozen queries ([`bench/queries/v1/`](bench/queries/v1/)): trending repos (Q1), contributor retention (Q2), activity trends by event category (Q3),
-  PR label usage (Q4), one day (Q5), one repo (Q6), all columns vs two columns (Q7a/Q7b).
-- The Q3 query ID stays `q3_language_trends` because the SQL files and past results are frozen under that name ([ADR-034](docs/adr/034-rename-activity-trends-mart.en.md)).
-- Fixed period: July 2026, UTC. S = 07-22, M = 07-20 to 07-26, L = 07-01 to 07-30.
-- **Data limit:** GH Archive does not capture every GitHub event. Google [estimates](https://opensource.googleblog.com/2026/09/how-much-should-you-trust-your-oss-data.html) it has held only about half of them, or fewer, since 2025 (their estimate, not measured here), so the dashboard's counts and trends describe the collected events, not all of GitHub. The benchmark conclusions are not affected, because every engine and layout reads the same fixed data.
-- Measured on one EC2 m7i.xlarge (4 vCPU, 16 GB, gp3 125 MB/s) in us-east-1, created only for the session and destroyed afterwards.
+- **Data:** one day (S, 07-22), one week (M, 07-20 to 07-26) and one month (L, 07-01 to 07-30) of July 2026, UTC.
+- **Server:** one EC2 m7i.xlarge (4 vCPU, 16 GB, gp3 125 MB/s), created only for the session and destroyed afterwards.
+- **Data limit:** GH Archive does not capture every GitHub event. Google [estimates](https://opensource.googleblog.com/2026/09/how-much-should-you-trust-your-oss-data.html) it has held about half of them, or fewer, since 2025 (their estimate, not measured here). Dashboard counts describe the collected events only. The benchmark is not affected, because everything reads the same fixed data.
+
+<details>
+<summary>The 7 queries</summary>
+
+| Query | Question |
+|---|---|
+| Q1 | Trending repos |
+| Q2 | Contributor retention |
+| Q3 | Activity trends by event category |
+| Q4 | PR label usage |
+| Q5 | One day |
+| Q6 | One repo |
+| Q7a / Q7b | All 7 columns / only 2 columns |
+
+The SQL is frozen in [`bench/queries/v1/`](bench/queries/v1/). The Q3 file is still called `q3_language_trends` because past results use that name ([ADR-034](docs/adr/034-rename-activity-trends-mart.en.md)).
+
+</details>
 
 ### How the measurements are kept honest
 
-| Rule | How it is enforced |
-|---|---|
-| Every engine reads the same data | Benchmark tables are copied once per scale and never changed ([ADR-029](docs/adr/029-benchmark-scale-tables.en.md)) |
-| Queries don't drift | SQL files are hashed in `FROZEN.json` and a test fails if one changes |
-| Engines return the same answer | Row count + hash of sorted results is compared across engines. No mismatches in any cell; M Q1–Q4 also match the old Snowflake baseline |
-| Results aren't cached or hand-copied | Result caches are off, results are append-only JSONL, and every table and chart is generated from them |
-| Order effects are reduced | Query order is shuffled each round, engines never run at the same time, 5 cold + 5 warm runs, median reported |
-| Results are reproducible | Two identical rounds are compared (5% threshold for local engines, 15% for Athena) |
+- **Same data, same SQL:** tables are copied once and never changed ([ADR-029](docs/adr/029-benchmark-scale-tables.en.md)), and a test fails if a query file changes.
+- **Same answers:** every engine's results are compared by hash. There were no mismatches.
+- **No shortcuts:** result caches are off, query order is shuffled, and each number is the median of 5 runs.
+- **No hand-copied charts:** every report table and chart is generated from the raw result files.
+- **Repeated rounds:** results that differ too much between two identical rounds (5% for local engines, 15% for Athena) are marked *unstable*.
 
-**The first round failed its own reproducibility check, so I fixed the rules before the second.**
-In the first round, 48 of 100 cells differed between two identical rounds by more than the threshold, and I wrote one judgment rule after seeing the results.
-For the second round I merged the rules and predictions first ([ADR-033](docs/adr/033-second-round-preregistration.en.md)): three rounds, the first one a warm-up that is not used.
-**18 of 184 cells failed** (about 10%). These are marked *unstable* in the reports, and from them I only draw a direction ("A is faster than B") when both judged rounds agree by at least 1.3× ([ADR-032](docs/adr/032-direction-only-conclusions.en.md)).
-I can't say the warm-up fixed it: the slow first round seen in the first session did not appear in the second, and its cause is still unknown.
-Details: [second-round results](docs/phase5-6-second-round-results.en.md#consistency-and-reproducibility), [first-round results](docs/phase5-layout-results.en.md#reproducibility).
+**The first round failed that last check: 48 of 100 cells were unstable.** So for the second round I wrote down the rules and predictions before measuring ([ADR-033](docs/adr/033-second-round-preregistration.en.md)), and 18 of 184 cells were unstable.
+I still don't know why the first session started slow, so I can't say the new rules fixed it. From unstable cells I only say which side is faster, and only when both rounds agree by at least 1.3× ([ADR-032](docs/adr/032-direction-only-conclusions.en.md)). [Details](docs/phase5-6-second-round-results.en.md#consistency-and-reproducibility)
 
 ### Full results
 
-- **Second round (newest):** [analysis](docs/phase5-6-second-round-results.en.md) · generated [layout report](bench/report/output/second_round/phase5_layout.md) and [engine report](bench/report/output/second_round/phase6_engines.md) (Korean)
-- First round, layout experiments: [analysis](docs/phase5-layout-results.en.md) · [generated report](bench/report/output/phase5_layout.md) (Korean)
-- First round, engine comparison: [analysis](docs/phase6-engine-results.en.md) · [generated report](bench/report/output/phase6_engines.md) (Korean)
+**Second round (newest):** [analysis](docs/phase5-6-second-round-results.en.md) · [layout report](bench/report/output/second_round/phase5_layout.md) · [engine report](bench/report/output/second_round/phase6_engines.md). Generated reports are in Korean.
+
+<details>
+<summary>First round and earlier checks</summary>
+
+- Layout experiments: [analysis](docs/phase5-layout-results.en.md) · [generated report](bench/report/output/phase5_layout.md)
+- Engine comparison: [analysis](docs/phase6-engine-results.en.md) · [generated report](bench/report/output/phase6_engines.md)
 - Harness reproducibility check (phase 4): [docs/phase4-repro-results.en.md](docs/phase4-repro-results.en.md)
 
-The analysis documents are also available in Korean. The generated reports are tables and charts with Korean labels.
+</details>
 
 ## What I designed
 
@@ -119,9 +155,9 @@ The analysis documents are also available in Korean. The generated reports are t
 
 <img src="docs/architecture/architecture.png" width="600" alt="Architecture: EventBridge and Lambda load GH Archive into S3 raw every hour. A daily MWAA Serverless job builds bronze, silver and gold Iceberg tables with dbt and Athena, then writes JSON exports and Claude insights for the Streamlit dashboard. Frozen copies of silver feed the benchmark on DuckDB, Athena and PostgreSQL.">
 
-The pipeline runs every day without a laptop: MWAA Serverless at 03:30 UTC runs `dbt build`, then table maintenance, gold exports and AI insights in parallel.
-When something breaks, the runbooks say what to do: [daily job failure](docs/runbooks/daily-job-failure.en.md), [restoring data from Iceberg snapshots](docs/runbooks/iceberg-restore.en.md).
-Catalog: AWS Glue. Write engine: Athena. All AWS resources are in Terraform. Details: [docs/pipeline.md](docs/pipeline.md).
+- **Daily run, no laptop needed:** at 03:30 UTC, MWAA Serverless runs `dbt build`, then table maintenance, gold exports and AI insights in parallel.
+- **When something breaks:** runbooks for a [daily job failure](docs/runbooks/daily-job-failure.en.md) and for [restoring data from Iceberg snapshots](docs/runbooks/iceberg-restore.en.md).
+- **Built with:** AWS Glue as the catalog, Athena as the write engine, and Terraform for all AWS resources. Details: [docs/pipeline.md](docs/pipeline.md).
 
 The pipeline's output on the [live dashboard](https://gh-archive-lakehouse.streamlit.app/) (screenshots show data through 2026-12-24):
 
@@ -156,9 +192,9 @@ The full design is in [docs/phase0-design.en.md](docs/phase0-design.en.md).
 
 ## How I built this
 
-I made the design decisions (each one is an ADR with the alternatives I rejected) and reviewed every pull request, about 50 so far.
-The code was written with a coding agent (Claude Code) under the rules in [CLAUDE.md](CLAUDE.en.md) (English translation): simple, readable code, one purpose per pull request,
-and every line explainable by me as the reviewer. Commands that cost money (`terraform apply`, Athena benchmark runs, deployments) are run by me by default. For the second round I approved the agent running them: creating the tables, running the measurement session and deleting the server.
+- **My part:** I made the design decisions (each one is an ADR with the alternatives I rejected) and reviewed every pull request.
+- **The code** was written with a coding agent (Claude Code) under the rules in [CLAUDE.md](CLAUDE.en.md) (English translation): simple, readable code, one purpose per pull request, and every line explainable by me as the reviewer.
+- **Commands that cost money** (`terraform apply`, Athena benchmark runs, deployments) are run by me by default. For the second round I approved the agent running them: creating the tables, running the measurement session and deleting the server.
 
 ## Reproduce
 
@@ -178,9 +214,28 @@ make report ARGS="--until 20261206T061858Z --rounds bench/results/ec2_session_20
 make report ARGS="--since 20261225T140343Z --rounds bench/results/ec2_session_20261225/r2.txt bench/results/ec2_session_20261225/r3.txt --out bench/report/output/second_round"   # second round
 ```
 
-The first-round EC2 session (setup, two rounds, evidence collection) is in [bench/ec2/README.en.md as of the first round](https://github.com/jiminRolandSong/gh-archive-lakehouse/blob/ffd386d/bench/ec2/README.en.md). It took about 5 hours and cost about $2. The current [bench/ec2/README.en.md](bench/ec2/README.en.md) describes the second round, whose three rounds took about 11 hours. A reproduction on a clean EC2 (setup + one round) gave the same answers and conclusions: [docs/phase7-reproduction.en.md](docs/phase7-reproduction.en.md).
+### EC2 measurement sessions
 
-**Running the pipeline costs about $10 a month** (Cost Explorer, 2026-12-07–10 average $0.32 a day). The NAT instance (t4g.nano) and its public IPv4 address are about 70% ($0.10 + $0.12 a day), followed by S3 $0.06, the NAT's 8 GB disk $0.02, Athena $0.01 and MWAA Serverless $0.006. Lambda and CloudWatch did not show up on the bill. Benchmark measurements are one-off costs on top of that: about $2 for the first-round session and about $0.3 for the reproduction.
+| Session | Time | Cost | Procedure or result |
+|---|---|---|---|
+| First round (setup, two rounds, evidence) | about 5 hours | about $2 | [README as of the first round](https://github.com/jiminRolandSong/gh-archive-lakehouse/blob/ffd386d/bench/ec2/README.en.md) |
+| Second round (three rounds) | about 11 hours | – | [bench/ec2/README.en.md](bench/ec2/README.en.md) |
+| Reproduction on a clean EC2 (setup, one round) | about 1.5 hours | about $0.3 | [same answers and conclusions](docs/phase7-reproduction.en.md) |
+
+### Running cost
+
+**The pipeline costs about $10 a month** (Cost Explorer, 2026-12-07–10 average $0.32 a day).
+
+| Item | Per day |
+|---|---|
+| NAT public IPv4 address | $0.12 |
+| NAT instance (t4g.nano) | $0.10 |
+| S3 | $0.06 |
+| NAT 8 GB disk | $0.02 |
+| Athena | $0.01 |
+| MWAA Serverless | $0.006 |
+
+Lambda and CloudWatch did not show up on the bill. Benchmark sessions are one-off costs on top of this.
 
 ## Repository map
 

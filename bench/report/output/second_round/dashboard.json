@@ -1,0 +1,3540 @@
+{
+ "since": "20261225T140343Z",
+ "engines": [
+  {
+   "scale": "S",
+   "query": "q1_trending_repos",
+   "mode": "cold",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 1.081,
+     "min": 1.032,
+     "max": 1.117,
+     "cost_usd": 6.054e-05,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 3.242,
+     "min": 2.779,
+     "max": 3.862,
+     "cost_usd": 0.00015259,
+     "bytes_scanned": 32990796,
+     "unstable": true,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    3.520909090909091,
+    2.9990749306197966
+   ]
+  },
+  {
+   "scale": "S",
+   "query": "q1_trending_repos",
+   "mode": "warm",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 0.878,
+     "min": 0.867,
+     "max": 0.91,
+     "cost_usd": 4.917e-05,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 3.288,
+     "min": 2.578,
+     "max": 4.534,
+     "cost_usd": 0.00015259,
+     "bytes_scanned": 32990796,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    3.406320541760722,
+    3.744874715261959
+   ]
+  },
+  {
+   "scale": "S",
+   "query": "q2_contributor_retention",
+   "mode": "cold",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 0.453,
+     "min": 0.449,
+     "max": 0.461,
+     "cost_usd": 2.537e-05,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 2.576,
+     "min": 2.138,
+     "max": 2.982,
+     "cost_usd": 9.06e-05,
+     "bytes_scanned": 19433421,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    4.774847870182556,
+    5.686534216335541
+   ]
+  },
+  {
+   "scale": "S",
+   "query": "q2_contributor_retention",
+   "mode": "warm",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 0.347,
+     "min": 0.336,
+     "max": 0.455,
+     "cost_usd": 1.943e-05,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 2.57,
+     "min": 2.146,
+     "max": 4.77,
+     "cost_usd": 9.06e-05,
+     "bytes_scanned": 19433421,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    8.074498567335244,
+    7.406340057636887
+   ]
+  },
+  {
+   "scale": "S",
+   "query": "q3_language_trends",
+   "mode": "cold",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 1.282,
+     "min": 1.253,
+     "max": 1.352,
+     "cost_usd": 7.179e-05,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 2.776,
+     "min": 2.558,
+     "max": 4.519,
+     "cost_usd": 0.00029087,
+     "bytes_scanned": 63052181,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    2.0797317436661698,
+    2.1653666146645865
+   ]
+  },
+  {
+   "scale": "S",
+   "query": "q3_language_trends",
+   "mode": "warm",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 1.039,
+     "min": 1.03,
+     "max": 1.042,
+     "cost_usd": 5.818e-05,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 2.792,
+     "min": 2.542,
+     "max": 5.818,
+     "cost_usd": 0.00029087,
+     "bytes_scanned": 63052181,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    2.8541666666666665,
+    2.687199230028874
+   ]
+  },
+  {
+   "scale": "S",
+   "query": "q4_label_usage",
+   "mode": "cold",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 0.045,
+     "min": 0.043,
+     "max": 0.06,
+     "cost_usd": 2.52e-06,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 1.268,
+     "min": 1.04,
+     "max": 1.512,
+     "cost_usd": 4.768e-05,
+     "bytes_scanned": 49661,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    21.916666666666668,
+    28.17777777777778
+   ]
+  },
+  {
+   "scale": "S",
+   "query": "q4_label_usage",
+   "mode": "warm",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 0.007,
+     "min": 0.006,
+     "max": 0.007,
+     "cost_usd": 3.9e-07,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 1.264,
+     "min": 1.036,
+     "max": 1.267,
+     "cost_usd": 4.768e-05,
+     "bytes_scanned": 49661,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    217.66666666666666,
+    180.57142857142858
+   ]
+  },
+  {
+   "scale": "S",
+   "query": "q5_one_day",
+   "mode": "cold",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 0.648,
+     "min": 0.634,
+     "max": 0.671,
+     "cost_usd": 3.629e-05,
+     "bytes_scanned": null,
+     "unstable": true,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 2.569,
+     "min": 1.92,
+     "max": 2.78,
+     "cost_usd": 0.00012398,
+     "bytes_scanned": 26584590,
+     "unstable": true,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    2.7037037037037037,
+    3.964506172839506
+   ]
+  },
+  {
+   "scale": "S",
+   "query": "q5_one_day",
+   "mode": "warm",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 0.494,
+     "min": 0.481,
+     "max": 0.5,
+     "cost_usd": 2.766e-05,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 1.914,
+     "min": 1.702,
+     "max": 2.568,
+     "cost_usd": 0.00012398,
+     "bytes_scanned": 26584590,
+     "unstable": true,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    5.110891089108911,
+    3.874493927125506
+   ]
+  },
+  {
+   "scale": "S",
+   "query": "q6_one_repo",
+   "mode": "cold",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 0.253,
+     "min": 0.241,
+     "max": 0.274,
+     "cost_usd": 1.417e-05,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 1.717,
+     "min": 1.689,
+     "max": 2.561,
+     "cost_usd": 0.00015259,
+     "bytes_scanned": 32990796,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    6.807829181494661,
+    6.786561264822135
+   ]
+  },
+  {
+   "scale": "S",
+   "query": "q6_one_repo",
+   "mode": "warm",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 0.108,
+     "min": 0.108,
+     "max": 0.11,
+     "cost_usd": 6.05e-06,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 1.92,
+     "min": 1.697,
+     "max": 2.38,
+     "cost_usd": 0.00015259,
+     "bytes_scanned": 32990796,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    17.605504587155963,
+    17.77777777777778
+   ]
+  },
+  {
+   "scale": "S",
+   "query": "q7a_all_columns",
+   "mode": "cold",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 1.159,
+     "min": 1.135,
+     "max": 1.219,
+     "cost_usd": 6.49e-05,
+     "bytes_scanned": null,
+     "unstable": true,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 4.116,
+     "min": 3.874,
+     "max": 5.417,
+     "cost_usd": 0.00053406,
+     "bytes_scanned": 116618811,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    3.24483306836248,
+    3.5513373597929245
+   ]
+  },
+  {
+   "scale": "S",
+   "query": "q7a_all_columns",
+   "mode": "warm",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 0.733,
+     "min": 0.722,
+     "max": 0.768,
+     "cost_usd": 4.105e-05,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 4.073,
+     "min": 3.891,
+     "max": 4.091,
+     "cost_usd": 0.00053406,
+     "bytes_scanned": 116618811,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    5.525537634408602,
+    5.556616643929059
+   ]
+  },
+  {
+   "scale": "S",
+   "query": "q7b_two_columns",
+   "mode": "cold",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 0.129,
+     "min": 0.119,
+     "max": 0.136,
+     "cost_usd": 7.22e-06,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 1.49,
+     "min": 1.257,
+     "max": 2.173,
+     "cost_usd": 6.676e-05,
+     "bytes_scanned": 13937364,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    11.346153846153847,
+    11.550387596899224
+   ]
+  },
+  {
+   "scale": "S",
+   "query": "q7b_two_columns",
+   "mode": "warm",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 0.064,
+     "min": 0.062,
+     "max": 0.086,
+     "cost_usd": 3.58e-06,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 1.493,
+     "min": 1.26,
+     "max": 2.38,
+     "cost_usd": 6.676e-05,
+     "bytes_scanned": 13937364,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    21.03174603174603,
+    23.328125
+   ]
+  },
+  {
+   "scale": "M",
+   "query": "q1_trending_repos",
+   "mode": "cold",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 3.79,
+     "min": 3.752,
+     "max": 3.829,
+     "cost_usd": 0.00021224,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 4.131,
+     "min": 3.713,
+     "max": 5.255,
+     "cost_usd": 0.00104427,
+     "bytes_scanned": 228771523,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/heap": {
+     "median": 37.528,
+     "min": 37.237,
+     "max": 37.646,
+     "cost_usd": 0.00210157,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/index": {
+     "median": 228.662,
+     "min": 226.786,
+     "max": 229.256,
+     "cost_usd": 0.01280507,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": null,
+   "round_ratios": null
+  },
+  {
+   "scale": "M",
+   "query": "q1_trending_repos",
+   "mode": "warm",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 3.703,
+     "min": 3.567,
+     "max": 3.775,
+     "cost_usd": 0.00020737,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 3.951,
+     "min": 3.731,
+     "max": 5.234,
+     "cost_usd": 0.00104427,
+     "bytes_scanned": 228771523,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/heap": {
+     "median": 24.248,
+     "min": 24.226,
+     "max": 24.484,
+     "cost_usd": 0.00135789,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/index": {
+     "median": 41.939,
+     "min": 41.695,
+     "max": 42.082,
+     "cost_usd": 0.00234858,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": null,
+   "round_ratios": null
+  },
+  {
+   "scale": "M",
+   "query": "q2_contributor_retention",
+   "mode": "cold",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 1.366,
+     "min": 1.359,
+     "max": 1.396,
+     "cost_usd": 7.65e-05,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 3.234,
+     "min": 2.797,
+     "max": 4.327,
+     "cost_usd": 0.00061512,
+     "bytes_scanned": 134971545,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/heap": {
+     "median": 29.422,
+     "min": 29.038,
+     "max": 29.651,
+     "cost_usd": 0.00164763,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/index": {
+     "median": 29.491,
+     "min": 29.12,
+     "max": 29.613,
+     "cost_usd": 0.0016515,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    2.2273391812865495,
+    2.3674963396778916
+   ]
+  },
+  {
+   "scale": "M",
+   "query": "q2_contributor_retention",
+   "mode": "warm",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 1.251,
+     "min": 1.247,
+     "max": 1.3,
+     "cost_usd": 7.006e-05,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 3.234,
+     "min": 2.801,
+     "max": 5.198,
+     "cost_usd": 0.00061512,
+     "bytes_scanned": 134971545,
+     "unstable": true,
+     "invalid": false
+    },
+    "postgres/silver_day/heap": {
+     "median": 13.871,
+     "min": 13.696,
+     "max": 14.378,
+     "cost_usd": 0.00077678,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/index": {
+     "median": 14.08,
+     "min": 13.99,
+     "max": 14.141,
+     "cost_usd": 0.00078848,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    3.15378421900161,
+    2.585131894484413
+   ]
+  },
+  {
+   "scale": "M",
+   "query": "q3_language_trends",
+   "mode": "cold",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 3.572,
+     "min": 3.409,
+     "max": 3.58,
+     "cost_usd": 0.00020003,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 4.307,
+     "min": 3.035,
+     "max": 4.506,
+     "cost_usd": 0.0019455,
+     "bytes_scanned": 427520214,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/heap": {
+     "median": 54.871,
+     "min": 54.46,
+     "max": 56.011,
+     "cost_usd": 0.00307278,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/index": {
+     "median": 55.137,
+     "min": 54.766,
+     "max": 55.226,
+     "cost_usd": 0.00308767,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": null,
+   "round_ratios": null
+  },
+  {
+   "scale": "M",
+   "query": "q3_language_trends",
+   "mode": "warm",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 3.233,
+     "min": 3.224,
+     "max": 3.378,
+     "cost_usd": 0.00018105,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 3.669,
+     "min": 3.262,
+     "max": 4.593,
+     "cost_usd": 0.0019455,
+     "bytes_scanned": 427520214,
+     "unstable": true,
+     "invalid": false
+    },
+    "postgres/silver_day/heap": {
+     "median": 35.169,
+     "min": 34.826,
+     "max": 36.11,
+     "cost_usd": 0.00196946,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/index": {
+     "median": 35.241,
+     "min": 35.134,
+     "max": 35.563,
+     "cost_usd": 0.0019735,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": null,
+   "round_ratios": null
+  },
+  {
+   "scale": "M",
+   "query": "q4_label_usage",
+   "mode": "cold",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 0.052,
+     "min": 0.049,
+     "max": 0.065,
+     "cost_usd": 2.91e-06,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 1.485,
+     "min": 1.266,
+     "max": 1.925,
+     "cost_usd": 4.768e-05,
+     "bytes_scanned": 318911,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/heap": {
+     "median": 0.105,
+     "min": 0.103,
+     "max": 0.108,
+     "cost_usd": 5.88e-06,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/index": {
+     "median": 0.107,
+     "min": 0.105,
+     "max": 0.124,
+     "cost_usd": 5.99e-06,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    1.6825396825396826,
+    2.019230769230769
+   ]
+  },
+  {
+   "scale": "M",
+   "query": "q4_label_usage",
+   "mode": "warm",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 0.011,
+     "min": 0.011,
+     "max": 0.011,
+     "cost_usd": 6.2e-07,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 1.283,
+     "min": 1.048,
+     "max": 2.367,
+     "cost_usd": 4.768e-05,
+     "bytes_scanned": 318911,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/heap": {
+     "median": 0.067,
+     "min": 0.065,
+     "max": 0.07,
+     "cost_usd": 3.75e-06,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/index": {
+     "median": 0.068,
+     "min": 0.066,
+     "max": 0.07,
+     "cost_usd": 3.81e-06,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    6.000000000000001,
+    6.090909090909092
+   ]
+  },
+  {
+   "scale": "M",
+   "query": "q5_one_day",
+   "mode": "cold",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 0.68,
+     "min": 0.665,
+     "max": 0.681,
+     "cost_usd": 3.808e-05,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 1.911,
+     "min": 1.679,
+     "max": 2.376,
+     "cost_usd": 0.00012398,
+     "bytes_scanned": 26582466,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/heap": {
+     "median": 26.829,
+     "min": 26.569,
+     "max": 26.977,
+     "cost_usd": 0.00150242,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/index": {
+     "median": 22.558,
+     "min": 22.412,
+     "max": 22.634,
+     "cost_usd": 0.00126325,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    3.420669577874818,
+    2.8102941176470586
+   ]
+  },
+  {
+   "scale": "M",
+   "query": "q5_one_day",
+   "mode": "warm",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 0.516,
+     "min": 0.51,
+     "max": 0.536,
+     "cost_usd": 2.89e-05,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 1.708,
+     "min": 1.686,
+     "max": 2.146,
+     "cost_usd": 0.00012398,
+     "bytes_scanned": 26582466,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/heap": {
+     "median": 3.375,
+     "min": 3.347,
+     "max": 3.424,
+     "cost_usd": 0.000189,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/index": {
+     "median": 6.122,
+     "min": 6.047,
+     "max": 6.312,
+     "cost_usd": 0.00034283,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    3.8094302554027504,
+    3.3100775193798446
+   ]
+  },
+  {
+   "scale": "M",
+   "query": "q6_one_repo",
+   "mode": "cold",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 1.137,
+     "min": 1.104,
+     "max": 1.451,
+     "cost_usd": 6.367e-05,
+     "bytes_scanned": null,
+     "unstable": true,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 2.163,
+     "min": 1.695,
+     "max": 4.545,
+     "cost_usd": 0.00104427,
+     "bytes_scanned": 228771523,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/heap": {
+     "median": 24.497,
+     "min": 24.096,
+     "max": 24.566,
+     "cost_usd": 0.00137183,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/index": {
+     "median": 24.335,
+     "min": 24.114,
+     "max": 25.121,
+     "cost_usd": 0.00136276,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    1.5284900284900285,
+    1.9023746701846964
+   ]
+  },
+  {
+   "scale": "M",
+   "query": "q6_one_repo",
+   "mode": "warm",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 0.345,
+     "min": 0.332,
+     "max": 0.36,
+     "cost_usd": 1.932e-05,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 1.959,
+     "min": 1.707,
+     "max": 3.235,
+     "cost_usd": 0.00104427,
+     "bytes_scanned": 228771523,
+     "unstable": true,
+     "invalid": false
+    },
+    "postgres/silver_day/heap": {
+     "median": 0.779,
+     "min": 0.765,
+     "max": 0.81,
+     "cost_usd": 4.362e-05,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/index": {
+     "median": 0.121,
+     "min": 0.12,
+     "max": 0.124,
+     "cost_usd": 6.78e-06,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "postgres/silver_day/index",
+   "confirmed_fastest": "postgres/silver_day/index",
+   "round_ratios": [
+    2.6693548387096775,
+    2.8512396694214877
+   ]
+  },
+  {
+   "scale": "M",
+   "query": "q7a_all_columns",
+   "mode": "cold",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 5.812,
+     "min": 5.425,
+     "max": 5.844,
+     "cost_usd": 0.00032547,
+     "bytes_scanned": null,
+     "unstable": true,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 9.073,
+     "min": 7.991,
+     "max": 11.039,
+     "cost_usd": 0.00361919,
+     "bytes_scanned": 794876292,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/heap": {
+     "median": 24.486,
+     "min": 24.103,
+     "max": 24.579,
+     "cost_usd": 0.00137122,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/index": {
+     "median": 24.145,
+     "min": 24.097,
+     "max": 24.607,
+     "cost_usd": 0.00135212,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    1.587048248027885,
+    1.5610805230557467
+   ]
+  },
+  {
+   "scale": "M",
+   "query": "q7a_all_columns",
+   "mode": "warm",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 2.19,
+     "min": 2.154,
+     "max": 2.303,
+     "cost_usd": 0.00012264,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 8.459,
+     "min": 8.002,
+     "max": 9.564,
+     "cost_usd": 0.00361919,
+     "bytes_scanned": 794876292,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/heap": {
+     "median": 3.772,
+     "min": 3.761,
+     "max": 3.783,
+     "cost_usd": 0.00021123,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/index": {
+     "median": 4.013,
+     "min": 3.96,
+     "max": 4.099,
+     "cost_usd": 0.00022473,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    1.7414431082331177,
+    1.7223744292237442
+   ]
+  },
+  {
+   "scale": "M",
+   "query": "q7b_two_columns",
+   "mode": "cold",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 0.277,
+     "min": 0.251,
+     "max": 0.482,
+     "cost_usd": 1.551e-05,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 1.489,
+     "min": 1.475,
+     "max": 2.353,
+     "cost_usd": 0.00043869,
+     "bytes_scanned": 96299771,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/heap": {
+     "median": 24.124,
+     "min": 24.08,
+     "max": 24.594,
+     "cost_usd": 0.00135094,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/index": {
+     "median": 24.093,
+     "min": 24.085,
+     "max": 24.139,
+     "cost_usd": 0.00134921,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    7.4488188976377945,
+    5.375451263537906
+   ]
+  },
+  {
+   "scale": "M",
+   "query": "q7b_two_columns",
+   "mode": "warm",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 0.191,
+     "min": 0.19,
+     "max": 0.199,
+     "cost_usd": 1.07e-05,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 1.692,
+     "min": 1.475,
+     "max": 2.601,
+     "cost_usd": 0.00043869,
+     "bytes_scanned": 96299771,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/heap": {
+     "median": 1.074,
+     "min": 1.067,
+     "max": 1.087,
+     "cost_usd": 6.014e-05,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/index": {
+     "median": 1.285,
+     "min": 1.276,
+     "max": 1.321,
+     "cost_usd": 7.196e-05,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    5.568527918781726,
+    5.62303664921466
+   ]
+  },
+  {
+   "scale": "L",
+   "query": "q1_trending_repos",
+   "mode": "cold",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 18.828,
+     "min": 18.723,
+     "max": 19.121,
+     "cost_usd": 0.00105437,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 5.844,
+     "min": 4.712,
+     "max": 6.08,
+     "cost_usd": 0.00455856,
+     "bytes_scanned": 1001669211,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/heap": {
+     "median": 195.639,
+     "min": 193.909,
+     "max": 200.059,
+     "cost_usd": 0.01095578,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/index": {
+     "median": 196.069,
+     "min": 193.879,
+     "max": 198.579,
+     "cost_usd": 0.01097986,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "athena/silver_day",
+   "confirmed_fastest": "athena/silver_day",
+   "round_ratios": [
+    3.261979713186429,
+    3.2217659137576997
+   ]
+  },
+  {
+   "scale": "L",
+   "query": "q1_trending_repos",
+   "mode": "warm",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 18.291,
+     "min": 18.257,
+     "max": 18.501,
+     "cost_usd": 0.0010243,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 6.05,
+     "min": 5.417,
+     "max": 15.666,
+     "cost_usd": 0.00455856,
+     "bytes_scanned": 1001669211,
+     "unstable": true,
+     "invalid": false
+    },
+    "postgres/silver_day/heap": {
+     "median": 137.106,
+     "min": 130.378,
+     "max": 162.002,
+     "cost_usd": 0.00767794,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/index": {
+     "median": 190.913,
+     "min": 188.529,
+     "max": 193.527,
+     "cost_usd": 0.01069113,
+     "bytes_scanned": null,
+     "unstable": true,
+     "invalid": false
+    }
+   },
+   "lowest_median": "athena/silver_day",
+   "confirmed_fastest": "athena/silver_day",
+   "round_ratios": [
+    2.322898032200358,
+    3.0233057851239673
+   ]
+  },
+  {
+   "scale": "L",
+   "query": "q2_contributor_retention",
+   "mode": "cold",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 5.941,
+     "min": 5.886,
+     "max": 6.002,
+     "cost_usd": 0.0003327,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 4.753,
+     "min": 3.464,
+     "max": 5.643,
+     "cost_usd": 0.00266075,
+     "bytes_scanned": 584699267,
+     "unstable": true,
+     "invalid": false
+    }
+   },
+   "lowest_median": "athena/silver_day",
+   "confirmed_fastest": null,
+   "round_ratios": null
+  },
+  {
+   "scale": "L",
+   "query": "q2_contributor_retention",
+   "mode": "warm",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 5.29,
+     "min": 5.257,
+     "max": 5.301,
+     "cost_usd": 0.00029624,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 4.984,
+     "min": 3.916,
+     "max": 11.344,
+     "cost_usd": 0.00266075,
+     "bytes_scanned": 584699267,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "athena/silver_day",
+   "confirmed_fastest": null,
+   "round_ratios": null
+  },
+  {
+   "scale": "L",
+   "query": "q3_language_trends",
+   "mode": "cold",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 16.874,
+     "min": 16.779,
+     "max": 17.159,
+     "cost_usd": 0.00094494,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 7.15,
+     "min": 3.952,
+     "max": 8.516,
+     "cost_usd": 0.00870228,
+     "bytes_scanned": 1913431218,
+     "unstable": true,
+     "invalid": false
+    }
+   },
+   "lowest_median": "athena/silver_day",
+   "confirmed_fastest": "athena/silver_day",
+   "round_ratios": [
+    1.828226249313564,
+    2.36
+   ]
+  },
+  {
+   "scale": "L",
+   "query": "q3_language_trends",
+   "mode": "warm",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 14.174,
+     "min": 13.988,
+     "max": 14.343,
+     "cost_usd": 0.00079374,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 8.075,
+     "min": 7.358,
+     "max": 10.277,
+     "cost_usd": 0.00870228,
+     "bytes_scanned": 1913431218,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "athena/silver_day",
+   "confirmed_fastest": "athena/silver_day",
+   "round_ratios": [
+    1.6304193319118692,
+    1.755294117647059
+   ]
+  },
+  {
+   "scale": "L",
+   "query": "q4_label_usage",
+   "mode": "cold",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 0.096,
+     "min": 0.091,
+     "max": 0.117,
+     "cost_usd": 5.38e-06,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 1.726,
+     "min": 1.495,
+     "max": 2.169,
+     "cost_usd": 4.768e-05,
+     "bytes_scanned": 2020543,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    20.82608695652174,
+    17.979166666666664
+   ]
+  },
+  {
+   "scale": "L",
+   "query": "q4_label_usage",
+   "mode": "warm",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 0.045,
+     "min": 0.043,
+     "max": 0.05,
+     "cost_usd": 2.52e-06,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 1.719,
+     "min": 1.566,
+     "max": 1.754,
+     "cost_usd": 4.768e-05,
+     "bytes_scanned": 2020543,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    45.61363636363637,
+    38.2
+   ]
+  },
+  {
+   "scale": "L",
+   "query": "q5_one_day",
+   "mode": "cold",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 0.689,
+     "min": 0.661,
+     "max": 0.708,
+     "cost_usd": 3.858e-05,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 1.927,
+     "min": 1.907,
+     "max": 3.008,
+     "cost_usd": 0.00012398,
+     "bytes_scanned": 26582880,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/heap": {
+     "median": 110.438,
+     "min": 110.038,
+     "max": 110.507,
+     "cost_usd": 0.00618453,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/index": {
+     "median": 21.286,
+     "min": 21.277,
+     "max": 21.466,
+     "cost_usd": 0.00119202,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    2.8110465116279073,
+    2.7968069666182878
+   ]
+  },
+  {
+   "scale": "L",
+   "query": "q5_one_day",
+   "mode": "warm",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 0.526,
+     "min": 0.511,
+     "max": 0.542,
+     "cost_usd": 2.946e-05,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 2.027,
+     "min": 1.895,
+     "max": 3.208,
+     "cost_usd": 0.00012398,
+     "bytes_scanned": 26582880,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/heap": {
+     "median": 5.731,
+     "min": 5.514,
+     "max": 46.681,
+     "cost_usd": 0.00032094,
+     "bytes_scanned": null,
+     "unstable": true,
+     "invalid": false
+    },
+    "postgres/silver_day/index": {
+     "median": 2.869,
+     "min": 2.792,
+     "max": 2.917,
+     "cost_usd": 0.00016066,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    3.832669322709163,
+    3.8536121673003803
+   ]
+  },
+  {
+   "scale": "L",
+   "query": "q6_one_repo",
+   "mode": "cold",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 7.122,
+     "min": 7.102,
+     "max": 7.532,
+     "cost_usd": 0.00039883,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 2.571,
+     "min": 1.906,
+     "max": 3.923,
+     "cost_usd": 0.00455856,
+     "bytes_scanned": 1001669211,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/heap": {
+     "median": 107.657,
+     "min": 107.62,
+     "max": 107.673,
+     "cost_usd": 0.00602879,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/index": {
+     "median": 58.414,
+     "min": 58.412,
+     "max": 58.869,
+     "cost_usd": 0.00327118,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "athena/silver_day",
+   "confirmed_fastest": "athena/silver_day",
+   "round_ratios": [
+    2.3686313686313687,
+    2.7701283547257876
+   ]
+  },
+  {
+   "scale": "L",
+   "query": "q6_one_repo",
+   "mode": "warm",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 1.305,
+     "min": 1.272,
+     "max": 1.317,
+     "cost_usd": 7.308e-05,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 3.018,
+     "min": 2.136,
+     "max": 4.757,
+     "cost_usd": 0.00455856,
+     "bytes_scanned": 1001669211,
+     "unstable": false,
+     "invalid": false
+    },
+    "postgres/silver_day/heap": {
+     "median": 3.347,
+     "min": 3.289,
+     "max": 44.821,
+     "cost_usd": 0.00018743,
+     "bytes_scanned": null,
+     "unstable": true,
+     "invalid": false
+    },
+    "postgres/silver_day/index": {
+     "median": 0.296,
+     "min": 0.293,
+     "max": 0.3,
+     "cost_usd": 1.658e-05,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "postgres/silver_day/index",
+   "confirmed_fastest": "postgres/silver_day/index",
+   "round_ratios": [
+    4.160655737704918,
+    4.408783783783784
+   ]
+  },
+  {
+   "scale": "L",
+   "query": "q7a_all_columns",
+   "mode": "cold",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 26.58,
+     "min": 26.211,
+     "max": 26.651,
+     "cost_usd": 0.00148848,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 9.095,
+     "min": 5.165,
+     "max": 10.642,
+     "cost_usd": 0.01598358,
+     "bytes_scanned": 3514799140,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "athena/silver_day",
+   "confirmed_fastest": "athena/silver_day",
+   "round_ratios": [
+    2.804515300663385,
+    2.922484881803188
+   ]
+  },
+  {
+   "scale": "L",
+   "query": "q7a_all_columns",
+   "mode": "warm",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 9.381,
+     "min": 9.201,
+     "max": 9.4,
+     "cost_usd": 0.00052534,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 8.882,
+     "min": 5.205,
+     "max": 12.12,
+     "cost_usd": 0.01598358,
+     "bytes_scanned": 3514799140,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "athena/silver_day",
+   "confirmed_fastest": null,
+   "round_ratios": null
+  },
+  {
+   "scale": "L",
+   "query": "q7b_two_columns",
+   "mode": "cold",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 2.741,
+     "min": 2.733,
+     "max": 2.91,
+     "cost_usd": 0.0001535,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 2.559,
+     "min": 1.926,
+     "max": 3.883,
+     "cost_usd": 0.0019598,
+     "bytes_scanned": 430257772,
+     "unstable": true,
+     "invalid": false
+    }
+   },
+   "lowest_median": "athena/silver_day",
+   "confirmed_fastest": null,
+   "round_ratios": null
+  },
+  {
+   "scale": "L",
+   "query": "q7b_two_columns",
+   "mode": "warm",
+   "runs": {
+    "duckdb/silver_day": {
+     "median": 0.748,
+     "min": 0.734,
+     "max": 0.765,
+     "cost_usd": 4.189e-05,
+     "bytes_scanned": null,
+     "unstable": false,
+     "invalid": false
+    },
+    "athena/silver_day": {
+     "median": 2.125,
+     "min": 1.677,
+     "max": 2.812,
+     "cost_usd": 0.0019598,
+     "bytes_scanned": 430257772,
+     "unstable": false,
+     "invalid": false
+    }
+   },
+   "lowest_median": "duckdb/silver_day",
+   "confirmed_fastest": "duckdb/silver_day",
+   "round_ratios": [
+    3.4105960264900665,
+    2.840909090909091
+   ]
+  }
+ ],
+ "layouts": [
+  {
+   "experiment": "E1",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day",
+    "query": "q5_one_day",
+    "median": 0.648,
+    "min": 0.634,
+    "max": 0.671,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_nopart",
+    "query": "q5_one_day",
+    "median": 0.67,
+    "min": 0.633,
+    "max": 0.682,
+    "bytes_scanned": null
+   },
+   "ratio": 1.0339506172839505,
+   "verdict": "not confirmed",
+   "unstable": true,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E1",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day",
+    "query": "q5_one_day",
+    "median": 0.494,
+    "min": 0.481,
+    "max": 0.5,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_nopart",
+    "query": "q5_one_day",
+    "median": 0.498,
+    "min": 0.487,
+    "max": 0.504,
+    "bytes_scanned": null
+   },
+   "ratio": 1.008097165991903,
+   "verdict": "no difference",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E1",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day",
+    "query": "q5_one_day",
+    "median": 0.68,
+    "min": 0.665,
+    "max": 0.681,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_nopart",
+    "query": "q5_one_day",
+    "median": 1.762,
+    "min": 1.442,
+    "max": 1.786,
+    "bytes_scanned": null
+   },
+   "ratio": 2.591176470588235,
+   "verdict": "slower",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E1",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day",
+    "query": "q5_one_day",
+    "median": 0.516,
+    "min": 0.51,
+    "max": 0.536,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_nopart",
+    "query": "q5_one_day",
+    "median": 0.68,
+    "min": 0.635,
+    "max": 0.694,
+    "bytes_scanned": null
+   },
+   "ratio": 1.3178294573643412,
+   "verdict": "slower",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E1",
+   "engine": "athena",
+   "scale": "S",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day",
+    "query": "q5_one_day",
+    "median": 2.569,
+    "min": 1.92,
+    "max": 2.78,
+    "bytes_scanned": 26584590
+   },
+   "variant": {
+    "layout": "silver_nopart",
+    "query": "q5_one_day",
+    "median": 2.177,
+    "min": 1.941,
+    "max": 3.277,
+    "bytes_scanned": 33015239
+   },
+   "ratio": 0.8474114441416895,
+   "verdict": "not confirmed",
+   "unstable": true,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E1",
+   "engine": "athena",
+   "scale": "S",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day",
+    "query": "q5_one_day",
+    "median": 1.914,
+    "min": 1.702,
+    "max": 2.568,
+    "bytes_scanned": 26584590
+   },
+   "variant": {
+    "layout": "silver_nopart",
+    "query": "q5_one_day",
+    "median": 2.133,
+    "min": 1.908,
+    "max": 3.023,
+    "bytes_scanned": 33015239
+   },
+   "ratio": 1.1144200626959249,
+   "verdict": "not confirmed",
+   "unstable": true,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E1",
+   "engine": "athena",
+   "scale": "M",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day",
+    "query": "q5_one_day",
+    "median": 1.911,
+    "min": 1.679,
+    "max": 2.376,
+    "bytes_scanned": 26582466
+   },
+   "variant": {
+    "layout": "silver_nopart",
+    "query": "q5_one_day",
+    "median": 2.142,
+    "min": 2.136,
+    "max": 3.649,
+    "bytes_scanned": 262623043
+   },
+   "ratio": 1.120879120879121,
+   "verdict": "no difference",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E1",
+   "engine": "athena",
+   "scale": "M",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day",
+    "query": "q5_one_day",
+    "median": 1.708,
+    "min": 1.686,
+    "max": 2.146,
+    "bytes_scanned": 26582466
+   },
+   "variant": {
+    "layout": "silver_nopart",
+    "query": "q5_one_day",
+    "median": 1.916,
+    "min": 1.889,
+    "max": 2.161,
+    "bytes_scanned": 262623043
+   },
+   "ratio": 1.1217798594847774,
+   "verdict": "not confirmed",
+   "unstable": true,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day",
+    "query": "q1_trending_repos",
+    "median": 1.081,
+    "min": 1.032,
+    "max": 1.117,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_hourly",
+    "query": "q1_trending_repos",
+    "median": 0.59,
+    "min": 0.582,
+    "max": 0.615,
+    "bytes_scanned": null
+   },
+   "ratio": 0.545790934320074,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day",
+    "query": "q1_trending_repos",
+    "median": 0.878,
+    "min": 0.867,
+    "max": 0.91,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_hourly",
+    "query": "q1_trending_repos",
+    "median": 0.511,
+    "min": 0.503,
+    "max": 0.522,
+    "bytes_scanned": null
+   },
+   "ratio": 0.5820045558086561,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day",
+    "query": "q2_contributor_retention",
+    "median": 0.453,
+    "min": 0.449,
+    "max": 0.461,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_hourly",
+    "query": "q2_contributor_retention",
+    "median": 0.258,
+    "min": 0.253,
+    "max": 0.262,
+    "bytes_scanned": null
+   },
+   "ratio": 0.5695364238410596,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day",
+    "query": "q2_contributor_retention",
+    "median": 0.347,
+    "min": 0.336,
+    "max": 0.455,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_hourly",
+    "query": "q2_contributor_retention",
+    "median": 0.183,
+    "min": 0.18,
+    "max": 0.187,
+    "bytes_scanned": null
+   },
+   "ratio": 0.5273775216138329,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day",
+    "query": "q3_language_trends",
+    "median": 1.282,
+    "min": 1.253,
+    "max": 1.352,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_hourly",
+    "query": "q3_language_trends",
+    "median": 0.492,
+    "min": 0.488,
+    "max": 0.502,
+    "bytes_scanned": null
+   },
+   "ratio": 0.38377535101404053,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day",
+    "query": "q3_language_trends",
+    "median": 1.039,
+    "min": 1.03,
+    "max": 1.042,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_hourly",
+    "query": "q3_language_trends",
+    "median": 0.408,
+    "min": 0.402,
+    "max": 0.416,
+    "bytes_scanned": null
+   },
+   "ratio": 0.39268527430221367,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day",
+    "query": "q1_trending_repos",
+    "median": 3.79,
+    "min": 3.752,
+    "max": 3.829,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_hourly",
+    "query": "q1_trending_repos",
+    "median": 3.595,
+    "min": 3.521,
+    "max": 3.634,
+    "bytes_scanned": null
+   },
+   "ratio": 0.9485488126649076,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day",
+    "query": "q1_trending_repos",
+    "median": 3.703,
+    "min": 3.567,
+    "max": 3.775,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_hourly",
+    "query": "q1_trending_repos",
+    "median": 3.346,
+    "min": 3.301,
+    "max": 3.409,
+    "bytes_scanned": null
+   },
+   "ratio": 0.9035916824196598,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day",
+    "query": "q2_contributor_retention",
+    "median": 1.366,
+    "min": 1.359,
+    "max": 1.396,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_hourly",
+    "query": "q2_contributor_retention",
+    "median": 1.3,
+    "min": 1.278,
+    "max": 1.392,
+    "bytes_scanned": null
+   },
+   "ratio": 0.9516837481698389,
+   "verdict": "no difference",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day",
+    "query": "q2_contributor_retention",
+    "median": 1.251,
+    "min": 1.247,
+    "max": 1.3,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_hourly",
+    "query": "q2_contributor_retention",
+    "median": 1.122,
+    "min": 1.109,
+    "max": 1.171,
+    "bytes_scanned": null
+   },
+   "ratio": 0.8968824940047964,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day",
+    "query": "q3_language_trends",
+    "median": 3.572,
+    "min": 3.409,
+    "max": 3.58,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_hourly",
+    "query": "q3_language_trends",
+    "median": 2.794,
+    "min": 2.757,
+    "max": 2.884,
+    "bytes_scanned": null
+   },
+   "ratio": 0.7821948488241881,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day",
+    "query": "q3_language_trends",
+    "median": 3.233,
+    "min": 3.224,
+    "max": 3.378,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_hourly",
+    "query": "q3_language_trends",
+    "median": 2.491,
+    "min": 2.469,
+    "max": 2.571,
+    "bytes_scanned": null
+   },
+   "ratio": 0.7704918032786885,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2a",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day",
+    "query": "q1_trending_repos",
+    "median": 1.081,
+    "min": 1.032,
+    "max": 1.117,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_day_rg24",
+    "query": "q1_trending_repos",
+    "median": 0.665,
+    "min": 0.662,
+    "max": 0.668,
+    "bytes_scanned": null
+   },
+   "ratio": 0.6151711378353377,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2a",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day",
+    "query": "q1_trending_repos",
+    "median": 0.878,
+    "min": 0.867,
+    "max": 0.91,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_day_rg24",
+    "query": "q1_trending_repos",
+    "median": 0.592,
+    "min": 0.585,
+    "max": 0.614,
+    "bytes_scanned": null
+   },
+   "ratio": 0.6742596810933941,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2a",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day",
+    "query": "q2_contributor_retention",
+    "median": 0.453,
+    "min": 0.449,
+    "max": 0.461,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_day_rg24",
+    "query": "q2_contributor_retention",
+    "median": 0.293,
+    "min": 0.289,
+    "max": 0.303,
+    "bytes_scanned": null
+   },
+   "ratio": 0.6467991169977925,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2a",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day",
+    "query": "q2_contributor_retention",
+    "median": 0.347,
+    "min": 0.336,
+    "max": 0.455,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_day_rg24",
+    "query": "q2_contributor_retention",
+    "median": 0.217,
+    "min": 0.214,
+    "max": 0.219,
+    "bytes_scanned": null
+   },
+   "ratio": 0.6253602305475505,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2a",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day",
+    "query": "q3_language_trends",
+    "median": 1.282,
+    "min": 1.253,
+    "max": 1.352,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_day_rg24",
+    "query": "q3_language_trends",
+    "median": 0.572,
+    "min": 0.557,
+    "max": 0.614,
+    "bytes_scanned": null
+   },
+   "ratio": 0.44617784711388453,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2a",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day",
+    "query": "q3_language_trends",
+    "median": 1.039,
+    "min": 1.03,
+    "max": 1.042,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_day_rg24",
+    "query": "q3_language_trends",
+    "median": 0.487,
+    "min": 0.479,
+    "max": 0.497,
+    "bytes_scanned": null
+   },
+   "ratio": 0.4687199230028874,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2a",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day",
+    "query": "q1_trending_repos",
+    "median": 3.79,
+    "min": 3.752,
+    "max": 3.829,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_day_rg24",
+    "query": "q1_trending_repos",
+    "median": 3.951,
+    "min": 3.928,
+    "max": 4.058,
+    "bytes_scanned": null
+   },
+   "ratio": 1.0424802110817941,
+   "verdict": "no difference",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2a",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day",
+    "query": "q1_trending_repos",
+    "median": 3.703,
+    "min": 3.567,
+    "max": 3.775,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_day_rg24",
+    "query": "q1_trending_repos",
+    "median": 3.697,
+    "min": 3.669,
+    "max": 3.766,
+    "bytes_scanned": null
+   },
+   "ratio": 0.9983796921415069,
+   "verdict": "no difference",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2a",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day",
+    "query": "q2_contributor_retention",
+    "median": 1.366,
+    "min": 1.359,
+    "max": 1.396,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_day_rg24",
+    "query": "q2_contributor_retention",
+    "median": 1.494,
+    "min": 1.477,
+    "max": 1.538,
+    "bytes_scanned": null
+   },
+   "ratio": 1.0937042459736457,
+   "verdict": "slower",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2a",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day",
+    "query": "q2_contributor_retention",
+    "median": 1.251,
+    "min": 1.247,
+    "max": 1.3,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_day_rg24",
+    "query": "q2_contributor_retention",
+    "median": 1.27,
+    "min": 1.243,
+    "max": 1.293,
+    "bytes_scanned": null
+   },
+   "ratio": 1.015187849720224,
+   "verdict": "no difference",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2a",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day",
+    "query": "q3_language_trends",
+    "median": 3.572,
+    "min": 3.409,
+    "max": 3.58,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_day_rg24",
+    "query": "q3_language_trends",
+    "median": 3.307,
+    "min": 3.276,
+    "max": 3.592,
+    "bytes_scanned": null
+   },
+   "ratio": 0.9258118701007838,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2a",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day",
+    "query": "q3_language_trends",
+    "median": 3.233,
+    "min": 3.224,
+    "max": 3.378,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_day_rg24",
+    "query": "q3_language_trends",
+    "median": 2.917,
+    "min": 2.868,
+    "max": 2.937,
+    "bytes_scanned": null
+   },
+   "ratio": 0.9022579647386327,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2b",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day_rg24",
+    "query": "q1_trending_repos",
+    "median": 0.665,
+    "min": 0.662,
+    "max": 0.668,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_hourly",
+    "query": "q1_trending_repos",
+    "median": 0.59,
+    "min": 0.582,
+    "max": 0.615,
+    "bytes_scanned": null
+   },
+   "ratio": 0.8872180451127819,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2b",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day_rg24",
+    "query": "q1_trending_repos",
+    "median": 0.592,
+    "min": 0.585,
+    "max": 0.614,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_hourly",
+    "query": "q1_trending_repos",
+    "median": 0.511,
+    "min": 0.503,
+    "max": 0.522,
+    "bytes_scanned": null
+   },
+   "ratio": 0.8631756756756758,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2b",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day_rg24",
+    "query": "q2_contributor_retention",
+    "median": 0.293,
+    "min": 0.289,
+    "max": 0.303,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_hourly",
+    "query": "q2_contributor_retention",
+    "median": 0.258,
+    "min": 0.253,
+    "max": 0.262,
+    "bytes_scanned": null
+   },
+   "ratio": 0.8805460750853243,
+   "verdict": "no difference",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2b",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day_rg24",
+    "query": "q2_contributor_retention",
+    "median": 0.217,
+    "min": 0.214,
+    "max": 0.219,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_hourly",
+    "query": "q2_contributor_retention",
+    "median": 0.183,
+    "min": 0.18,
+    "max": 0.187,
+    "bytes_scanned": null
+   },
+   "ratio": 0.8433179723502304,
+   "verdict": "no difference",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2b",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day_rg24",
+    "query": "q3_language_trends",
+    "median": 0.572,
+    "min": 0.557,
+    "max": 0.614,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_hourly",
+    "query": "q3_language_trends",
+    "median": 0.492,
+    "min": 0.488,
+    "max": 0.502,
+    "bytes_scanned": null
+   },
+   "ratio": 0.8601398601398602,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2b",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day_rg24",
+    "query": "q3_language_trends",
+    "median": 0.487,
+    "min": 0.479,
+    "max": 0.497,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_hourly",
+    "query": "q3_language_trends",
+    "median": 0.408,
+    "min": 0.402,
+    "max": 0.416,
+    "bytes_scanned": null
+   },
+   "ratio": 0.837782340862423,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2b",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day_rg24",
+    "query": "q1_trending_repos",
+    "median": 3.951,
+    "min": 3.928,
+    "max": 4.058,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_hourly",
+    "query": "q1_trending_repos",
+    "median": 3.595,
+    "min": 3.521,
+    "max": 3.634,
+    "bytes_scanned": null
+   },
+   "ratio": 0.9098962288028347,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2b",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day_rg24",
+    "query": "q1_trending_repos",
+    "median": 3.697,
+    "min": 3.669,
+    "max": 3.766,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_hourly",
+    "query": "q1_trending_repos",
+    "median": 3.346,
+    "min": 3.301,
+    "max": 3.409,
+    "bytes_scanned": null
+   },
+   "ratio": 0.9050581552610225,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2b",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day_rg24",
+    "query": "q2_contributor_retention",
+    "median": 1.494,
+    "min": 1.477,
+    "max": 1.538,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_hourly",
+    "query": "q2_contributor_retention",
+    "median": 1.3,
+    "min": 1.278,
+    "max": 1.392,
+    "bytes_scanned": null
+   },
+   "ratio": 0.8701472556894244,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2b",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day_rg24",
+    "query": "q2_contributor_retention",
+    "median": 1.27,
+    "min": 1.243,
+    "max": 1.293,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_hourly",
+    "query": "q2_contributor_retention",
+    "median": 1.122,
+    "min": 1.109,
+    "max": 1.171,
+    "bytes_scanned": null
+   },
+   "ratio": 0.8834645669291339,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2b",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day_rg24",
+    "query": "q3_language_trends",
+    "median": 3.307,
+    "min": 3.276,
+    "max": 3.592,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_hourly",
+    "query": "q3_language_trends",
+    "median": 2.794,
+    "min": 2.757,
+    "max": 2.884,
+    "bytes_scanned": null
+   },
+   "ratio": 0.8448745086180829,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E2b",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day_rg24",
+    "query": "q3_language_trends",
+    "median": 2.917,
+    "min": 2.868,
+    "max": 2.937,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_hourly",
+    "query": "q3_language_trends",
+    "median": 2.491,
+    "min": 2.469,
+    "max": 2.571,
+    "bytes_scanned": null
+   },
+   "ratio": 0.853959547480288,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E3",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day_rg24",
+    "query": "q6_one_repo",
+    "median": 0.118,
+    "min": 0.11,
+    "max": 0.199,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_day_sorted",
+    "query": "q6_one_repo",
+    "median": 0.041,
+    "min": 0.04,
+    "max": 0.042,
+    "bytes_scanned": null
+   },
+   "ratio": 0.3474576271186441,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E3",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day_rg24",
+    "query": "q6_one_repo",
+    "median": 0.047,
+    "min": 0.046,
+    "max": 0.048,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_day_sorted",
+    "query": "q6_one_repo",
+    "median": 0.009,
+    "min": 0.007,
+    "max": 0.009,
+    "bytes_scanned": null
+   },
+   "ratio": 0.19148936170212766,
+   "verdict": "no difference",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E3",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day_rg24",
+    "query": "q6_one_repo",
+    "median": 1.563,
+    "min": 1.551,
+    "max": 1.576,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_day_sorted",
+    "query": "q6_one_repo",
+    "median": 0.054,
+    "min": 0.051,
+    "max": 0.056,
+    "bytes_scanned": null
+   },
+   "ratio": 0.0345489443378119,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E3",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day_rg24",
+    "query": "q6_one_repo",
+    "median": 0.278,
+    "min": 0.271,
+    "max": 0.29,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_day_sorted",
+    "query": "q6_one_repo",
+    "median": 0.016,
+    "min": 0.016,
+    "max": 0.017,
+    "bytes_scanned": null
+   },
+   "ratio": 0.05755395683453237,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E4",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day",
+    "query": "q7a_all_columns",
+    "median": 1.159,
+    "min": 1.135,
+    "max": 1.219,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_day",
+    "query": "q7b_two_columns",
+    "median": 0.129,
+    "min": 0.119,
+    "max": 0.136,
+    "bytes_scanned": null
+   },
+   "ratio": 0.11130284728213978,
+   "verdict": "faster",
+   "unstable": true,
+   "round_ratios": [
+    0.10333863275039747,
+    0.11130284728213978
+   ]
+  },
+  {
+   "experiment": "E4",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day",
+    "query": "q7a_all_columns",
+    "median": 0.733,
+    "min": 0.722,
+    "max": 0.768,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_day",
+    "query": "q7b_two_columns",
+    "median": 0.064,
+    "min": 0.062,
+    "max": 0.086,
+    "bytes_scanned": null
+   },
+   "ratio": 0.08731241473396999,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E4",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day",
+    "query": "q7a_all_columns",
+    "median": 5.812,
+    "min": 5.425,
+    "max": 5.844,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_day",
+    "query": "q7b_two_columns",
+    "median": 0.277,
+    "min": 0.251,
+    "max": 0.482,
+    "bytes_scanned": null
+   },
+   "ratio": 0.04766001376462491,
+   "verdict": "faster",
+   "unstable": true,
+   "round_ratios": [
+    0.04659695468721336,
+    0.04766001376462491
+   ]
+  },
+  {
+   "experiment": "E4",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day",
+    "query": "q7a_all_columns",
+    "median": 2.19,
+    "min": 2.154,
+    "max": 2.303,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_day",
+    "query": "q7b_two_columns",
+    "median": 0.191,
+    "min": 0.19,
+    "max": 0.199,
+    "bytes_scanned": null
+   },
+   "ratio": 0.08721461187214612,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E4",
+   "engine": "duckdb",
+   "scale": "L",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day",
+    "query": "q7a_all_columns",
+    "median": 26.58,
+    "min": 26.211,
+    "max": 26.651,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_day",
+    "query": "q7b_two_columns",
+    "median": 2.741,
+    "min": 2.733,
+    "max": 2.91,
+    "bytes_scanned": null
+   },
+   "ratio": 0.10312264860797593,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E4",
+   "engine": "duckdb",
+   "scale": "L",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day",
+    "query": "q7a_all_columns",
+    "median": 9.381,
+    "min": 9.201,
+    "max": 9.4,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "silver_day",
+    "query": "q7b_two_columns",
+    "median": 0.748,
+    "min": 0.734,
+    "max": 0.765,
+    "bytes_scanned": null
+   },
+   "ratio": 0.07973563585971645,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E4",
+   "engine": "athena",
+   "scale": "S",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day",
+    "query": "q7a_all_columns",
+    "median": 4.116,
+    "min": 3.874,
+    "max": 5.417,
+    "bytes_scanned": 116618811
+   },
+   "variant": {
+    "layout": "silver_day",
+    "query": "q7b_two_columns",
+    "median": 1.49,
+    "min": 1.257,
+    "max": 2.173,
+    "bytes_scanned": 13937364
+   },
+   "ratio": 0.3620019436345967,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E4",
+   "engine": "athena",
+   "scale": "S",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day",
+    "query": "q7a_all_columns",
+    "median": 4.073,
+    "min": 3.891,
+    "max": 4.091,
+    "bytes_scanned": 116618811
+   },
+   "variant": {
+    "layout": "silver_day",
+    "query": "q7b_two_columns",
+    "median": 1.493,
+    "min": 1.26,
+    "max": 2.38,
+    "bytes_scanned": 13937364
+   },
+   "ratio": 0.36656027498158605,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E4",
+   "engine": "athena",
+   "scale": "M",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day",
+    "query": "q7a_all_columns",
+    "median": 9.073,
+    "min": 7.991,
+    "max": 11.039,
+    "bytes_scanned": 794876292
+   },
+   "variant": {
+    "layout": "silver_day",
+    "query": "q7b_two_columns",
+    "median": 1.489,
+    "min": 1.475,
+    "max": 2.353,
+    "bytes_scanned": 96299771
+   },
+   "ratio": 0.16411330320731843,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E4",
+   "engine": "athena",
+   "scale": "M",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day",
+    "query": "q7a_all_columns",
+    "median": 8.459,
+    "min": 8.002,
+    "max": 9.564,
+    "bytes_scanned": 794876292
+   },
+   "variant": {
+    "layout": "silver_day",
+    "query": "q7b_two_columns",
+    "median": 1.692,
+    "min": 1.475,
+    "max": 2.601,
+    "bytes_scanned": 96299771
+   },
+   "ratio": 0.20002364345667337,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E4",
+   "engine": "athena",
+   "scale": "L",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day",
+    "query": "q7a_all_columns",
+    "median": 9.095,
+    "min": 5.165,
+    "max": 10.642,
+    "bytes_scanned": 3514799140
+   },
+   "variant": {
+    "layout": "silver_day",
+    "query": "q7b_two_columns",
+    "median": 2.559,
+    "min": 1.926,
+    "max": 3.883,
+    "bytes_scanned": 430257772
+   },
+   "ratio": 0.2813633864760858,
+   "verdict": "faster",
+   "unstable": true,
+   "round_ratios": [
+    0.20329552749839502,
+    0.2813633864760858
+   ]
+  },
+  {
+   "experiment": "E4",
+   "engine": "athena",
+   "scale": "L",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day",
+    "query": "q7a_all_columns",
+    "median": 8.882,
+    "min": 5.205,
+    "max": 12.12,
+    "bytes_scanned": 3514799140
+   },
+   "variant": {
+    "layout": "silver_day",
+    "query": "q7b_two_columns",
+    "median": 2.125,
+    "min": 1.677,
+    "max": 2.812,
+    "bytes_scanned": 430257772
+   },
+   "ratio": 0.23924791713578022,
+   "verdict": "faster",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E5",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day",
+    "query": "q4_label_usage",
+    "median": 0.045,
+    "min": 0.043,
+    "max": 0.06,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "bronze_day",
+    "query": "q4_label_usage",
+    "median": 2.323,
+    "min": 1.97,
+    "max": 2.359,
+    "bytes_scanned": null
+   },
+   "ratio": 51.62222222222222,
+   "verdict": "slower",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E5",
+   "engine": "duckdb",
+   "scale": "S",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day",
+    "query": "q4_label_usage",
+    "median": 0.007,
+    "min": 0.006,
+    "max": 0.007,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "bronze_day",
+    "query": "q4_label_usage",
+    "median": 0.516,
+    "min": 0.493,
+    "max": 0.524,
+    "bytes_scanned": null
+   },
+   "ratio": 73.71428571428571,
+   "verdict": "slower",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E5",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "cold",
+   "base": {
+    "layout": "silver_day",
+    "query": "q4_label_usage",
+    "median": 0.052,
+    "min": 0.049,
+    "max": 0.065,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "bronze_day",
+    "query": "q4_label_usage",
+    "median": 17.595,
+    "min": 17.451,
+    "max": 17.649,
+    "bytes_scanned": null
+   },
+   "ratio": 338.3653846153846,
+   "verdict": "slower",
+   "unstable": false,
+   "round_ratios": null
+  },
+  {
+   "experiment": "E5",
+   "engine": "duckdb",
+   "scale": "M",
+   "mode": "warm",
+   "base": {
+    "layout": "silver_day",
+    "query": "q4_label_usage",
+    "median": 0.011,
+    "min": 0.011,
+    "max": 0.011,
+    "bytes_scanned": null
+   },
+   "variant": {
+    "layout": "bronze_day",
+    "query": "q4_label_usage",
+    "median": 3.119,
+    "min": 3.066,
+    "max": 3.125,
+    "bytes_scanned": null
+   },
+   "ratio": 283.54545454545456,
+   "verdict": "slower",
+   "unstable": false,
+   "round_ratios": null
+  }
+ ]
+}

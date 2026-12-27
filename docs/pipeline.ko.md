@@ -53,7 +53,7 @@ CI는 GitHub OIDC로 lint·테스트·`terraform plan`을 돌리고, 저장해 �
 
 ## Streamlit 대시보드
 
-`streamlit_app.py`는 매일 작업이 S3 `exports/`에 쓴 JSON 파일만 읽습니다 ([ADR-026](adr/026-streamlit-reads-exports.md)).
+`streamlit_app.py`는 매일 작업이 S3 `exports/`에 쓴 JSON 파일만 읽습니다 ([ADR-026](adr/026-streamlit-reads-exports.md)). Benchmark 탭만 이 저장소의 결과 파일을 읽습니다 ([ADR-035](adr/035-benchmark-tab.md)).
 
 Streamlit Community Cloud 배포 (처음 한 번):
 1. 읽기 전용 키 만들기: `aws iam create-access-key --user-name gh-archive-streamlit` (Terraform `streamlit.tf`가 사용자를 만들고, 이 사용자는 `exports/*`만 읽을 수 있다)

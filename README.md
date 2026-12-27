@@ -33,33 +33,33 @@ The project has two parts:
 **Table layout (Iceberg on S3)**
 
 1. **Sorting rows by `repo_id` made a one-repo lookup about 29× faster** (M, DuckDB cold: 1.56 s → 0.05 s; warm 0.28 s → 0.02 s).
-   *Why:* Parquet stores the min and max of each column per row group. Unsorted, the repo falls inside the range of all 167 row groups, so nothing can be skipped. Sorted, only 7 match.
-   Sorting also shrank the table from 766 MB to 415 MB, because equal values sit next to each other and compress better.
+   - *Why:* Parquet stores the min and max of each column per row group. Unsorted, the repo falls inside the range of all 167 row groups, so nothing can be skipped. Sorted, only 7 match.
+   - Sorting also shrank the table from 766 MB to 415 MB, because equal values sit next to each other and compress better.
 2. **Removing partitions did not make Athena slower, it made it 10× more expensive.**
-   A one-day query on the week table showed no time difference (1.91 s vs 2.14 s), but scanned 26.6 MB → 262.6 MB, and Athena bills by bytes scanned.
-   *Why:* every file had to be opened, and each file's `created_at` range covered the whole week, so nothing could be skipped. I attribute the unchanged time to Athena spreading the extra bytes over more servers. DuckDB, on one disk, became 2.6× slower cold.
+   - A one-day query on the week table showed no time difference (1.91 s vs 2.14 s), but scanned 26.6 MB → 262.6 MB, and Athena bills by bytes scanned.
+   - *Why:* every file had to be opened, and each file's `created_at` range covered the whole week, so nothing could be skipped. I attribute the unchanged time to Athena spreading the extra bytes over more servers. DuckDB, on one disk, became 2.6× slower cold.
 3. **Reading 2 columns instead of 7 cut Athena's scan to exactly the size of those 2 columns.**
-   116.6 MB → 13.9 MB on S: `repo_id` (13.56 MB) + `event_type` (0.38 MB) = 13.94 MB compressed. *Why:* Parquet stores each column separately.
+   - 116.6 MB → 13.9 MB on S: `repo_id` (13.56 MB) + `event_type` (0.38 MB) = 13.94 MB compressed. *Why:* Parquet stores each column separately.
 4. **"Small files were faster" turned out to be about row groups, not files.**
-   In the first round, 24 hourly files beat 1 daily file. Keeping 1 file and only splitting it into 24 row groups already made S 1.5–2.2× faster.
-   *Why:* DuckDB hands work to threads by row group, and the daily file had just one, so one thread did all the reading. On M there are already 7 files to share, and the effect almost disappears.
+   - In the first round, 24 hourly files beat 1 daily file. Keeping 1 file and only splitting it into 24 row groups already made S 1.5–2.2× faster.
+   - *Why:* DuckDB hands work to threads by row group, and the daily file had just one, so one thread did all the reading. On M there are already 7 files to share, and the effect almost disappears.
 
 **PostgreSQL (row storage, execution plans compared with `EXPLAIN ANALYZE`)**
 
 5. **The same indexes helped or hurt depending on the plan the planner chose.**
-   On L, a 0.48 MB BRIN index made a one-day query 5× faster (cold 110 s → 21 s). On M, the same index made it 1.8× slower warm (3.4 s → 6.1 s): the planner expected little work and dropped the parallel plan, and a single process then sorted 3.9M rows on disk.
-   A B-tree made an aggregation (Q1) 6× slower on M (cold 37.5 s → 228.7 s), because the planner walked the whole index to avoid a sort and read the table in random order. On L it ignored the index, and both took 196 s.
+   - On L, a 0.48 MB BRIN index made a one-day query 5× faster (cold 110 s → 21 s). On M, the same index made it 1.8× slower warm (3.4 s → 6.1 s): the planner expected little work and dropped the parallel plan, and a single process then sorted 3.9M rows on disk.
+   - A B-tree made an aggregation (Q1) 6× slower on M (cold 37.5 s → 228.7 s), because the planner walked the whole index to avoid a sort and read the table in random order. On L it ignored the index, and both took 196 s.
 6. **The same warm query took 3 s or 40 s, depending on which query ran just before it** (one repo, L, no index).
-   It was slow every time it followed Q1 and never otherwise. Q1 writes about 6.3 GB of temporary files, and the 14.2 GB table barely fits in memory, so I believe those files push the table out of the cache. I did not measure the cache directly.
+   - It was slow every time it followed Q1 and never otherwise. Q1 writes about 6.3 GB of temporary files, and the 14.2 GB table barely fits in memory, so I believe those files push the table out of the cache. I did not measure the cache directly.
 7. **Raising `work_mem` (4 MB → 256 MB) made warm queries slower** (first round, M: Q1 16.1 s → 21.9 s; the default settings were measured once, as a reference).
-   *Why:* with more memory the planner stopped using parallel workers, and with the data already in memory the CPU was the bottleneck.
+   - *Why:* with more memory the planner stopped using parallel workers, and with the data already in memory the CPU was the bottleneck.
 
 **Engines**
 
 8. **Up to a week, DuckDB on one machine was fastest in 31 of 32 cells. At one month, Athena was faster on heavy queries.**
-   On L cold, Athena was 1.8–3.3× faster on Q1, Q3, Q6 and Q7a (full scan: 9.1 s vs 26.6 s). DuckDB still won small lookups (Q5: 0.69 s vs 1.9 s), where Athena's fixed cost of 1–2 s per query dominates.
-   *Why:* the full scan is limited by the EC2 disk (125 MB/s), and Q1 by its 4 vCPUs (cold and warm take the same time). Athena's time grew much less as the data grew.
-   The one exception up to a week was a PostgreSQL B-tree finding one repo in 0.12 s, against 0.35 s for DuckDB on unsorted files.
+   - On L cold, Athena was 1.8–3.3× faster on Q1, Q3, Q6 and Q7a (full scan: 9.1 s vs 26.6 s). DuckDB still won small lookups (Q5: 0.69 s vs 1.9 s), where Athena's fixed cost of 1–2 s per query dominates.
+   - *Why:* the full scan is limited by the EC2 disk (125 MB/s), and Q1 by its 4 vCPUs (cold and warm take the same time). Athena's time grew much less as the data grew.
+   - The one exception up to a week was a PostgreSQL B-tree finding one repo in 0.12 s, against 0.35 s for DuckDB on unsorted files.
 
 Other results:
 - **Cost break-even:** an always-on EC2 ($151/month) running DuckDB is cheaper than Athena only above a certain number of queries per hour: for a full scan, 57 on M and 13 on L. For a tiny query it takes 4,343 ([details](docs/phase6-engine-results.en.md#break-even-an-always-on-ec2-vs-athena)).
@@ -83,7 +83,7 @@ You can also explore the results in the Benchmark tab of the [live dashboard](ht
 
 <img src="bench/report/output/second_round/readme_engines.png" width="600" alt="DuckDB and Athena on one day, one week and one month. Reading everything for a month takes DuckDB 26.6 s and Athena 9.1 s. Reading one day out of a month takes DuckDB 0.69 s and Athena 1.93 s.">
 
-Both charts show times with empty caches (cold), from the second round. PostgreSQL, with and without indexes, is in the [engine report](bench/report/output/second_round/phase6_engines.md) (Korean).
+Both charts show second-round runs with caches emptied first (cold). PostgreSQL, with and without indexes, is in the [engine report](bench/report/output/second_round/phase6_engines.md) (Korean).
 
 <details>
 <summary>Full experiment list</summary>

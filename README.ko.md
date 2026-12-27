@@ -159,7 +159,7 @@ SQL은 [`bench/queries/v1/`](bench/queries/v1/)에 동결되어 있습니다. Q3
 
 - **노트북 없이 매일 실행:** 03:30 UTC에 MWAA Serverless가 `dbt build`를 실행하고, 그 뒤 테이블 정리·gold 내보내기·AI 인사이트를 나란히 실행합니다.
 - **모니터링:** Grafana Cloud에서 CloudWatch 기반 [파이프라인 상태](https://orangehallway460.grafana.net/public-dashboards/90d7bd45134f47558155680965465582)와 gold 테이블 기반 [GitHub 활동](https://orangehallway460.grafana.net/public-dashboards/06962970609341a39a62776dbca93313)을 봅니다. 저장된 키 없이 읽기 전용 AWS 역할로 읽습니다 ([ADR-036](docs/adr/036-grafana-dashboards.md)). 알림은 CloudWatch와 SNS가 그대로 맡습니다.
-- **문제가 생기면:** [매일 작업 실패](docs/runbooks/daily-job-failure.md), [Iceberg 스냅샷으로 데이터 되돌리기](docs/runbooks/iceberg-restore.md) 런북대로 대응합니다.
+- **문제가 생기면:** [매일 작업 실패](docs/runbooks/daily-job-failure.md), [수집 실패로 빠진 시간 채우기](docs/runbooks/ingest-failure.md), [Iceberg 스냅샷으로 데이터 되돌리기](docs/runbooks/iceberg-restore.md) 런북대로 대응합니다.
 - **구성:** 카탈로그는 AWS Glue, 쓰기 엔진은 Athena, AWS 리소스는 모두 Terraform으로 관리합니다. 자세히: [docs/pipeline.ko.md](docs/pipeline.ko.md).
 
 파이프라인이 만든 결과를 [라이브 대시보드](https://gh-archive-lakehouse.streamlit.app/)에서 볼 수 있습니다 (화면은 2026-12-24까지의 데이터).

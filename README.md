@@ -159,7 +159,7 @@ I still don't know why the first session started slow, so I can't say the new ru
 
 - **Daily run, no laptop needed:** at 03:30 UTC, MWAA Serverless runs `dbt build`, then table maintenance, gold exports and AI insights in parallel.
 - **Monitoring:** Grafana Cloud shows [pipeline status](https://orangehallway460.grafana.net/public-dashboards/90d7bd45134f47558155680965465582) from CloudWatch and [GitHub activity](https://orangehallway460.grafana.net/public-dashboards/06962970609341a39a62776dbca93313) from the gold tables, through a read-only AWS role with no stored keys ([ADR-036](docs/adr/036-grafana-dashboards.en.md)). Alerts stay in CloudWatch and SNS.
-- **When something breaks:** runbooks for a [daily job failure](docs/runbooks/daily-job-failure.en.md) and for [restoring data from Iceberg snapshots](docs/runbooks/iceberg-restore.en.md).
+- **When something breaks:** runbooks for a [daily job failure](docs/runbooks/daily-job-failure.en.md), for [missing hourly files](docs/runbooks/ingest-failure.en.md) and for [restoring data from Iceberg snapshots](docs/runbooks/iceberg-restore.en.md).
 - **Built with:** AWS Glue as the catalog, Athena as the write engine, and Terraform for all AWS resources. Details: [docs/pipeline.md](docs/pipeline.md).
 
 The pipeline's output on the [live dashboard](https://gh-archive-lakehouse.streamlit.app/) (screenshots show data through 2026-12-24):

@@ -133,6 +133,19 @@ flowchart TD
 문제가 생기면 런북대로 대응합니다: [매일 작업 실패](docs/runbooks/daily-job-failure.md), [Iceberg 스냅샷으로 데이터 되돌리기](docs/runbooks/iceberg-restore.md).
 카탈로그는 AWS Glue, 쓰기 엔진은 Athena. AWS 리소스는 모두 Terraform으로 관리합니다. 자세히: [docs/pipeline.ko.md](docs/pipeline.ko.md).
 
+파이프라인이 만든 결과를 [라이브 대시보드](https://gh-archive-lakehouse.streamlit.app/)에서 볼 수 있습니다 (화면은 2026-12-24까지의 데이터).
+
+[![이벤트 분류 9개의 일별 건수](docs/screenshots/dashboard_activity.png)](https://gh-archive-lakehouse.streamlit.app/)
+
+<details>
+<summary>화면 더 보기: 인기 저장소, PR 라벨</summary>
+
+![7일 이동 기여자 합 기준 인기 저장소 상위 20개](docs/screenshots/dashboard_trending.png)
+
+![라벨이 붙은 PR 수 기준 라벨 상위 20개](docs/screenshots/dashboard_labels.png)
+
+</details>
+
 ### 주요 설계 결정
 
 결정마다 버린 대안과 함께 ADR로 남겼습니다 ([docs/adr/](docs/adr/README.md), 33개).

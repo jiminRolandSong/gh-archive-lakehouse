@@ -135,6 +135,19 @@ The pipeline runs every day without a laptop: MWAA Serverless at 03:30 UTC runs 
 When something breaks, the runbooks say what to do: [daily job failure](docs/runbooks/daily-job-failure.en.md), [restoring data from Iceberg snapshots](docs/runbooks/iceberg-restore.en.md).
 Catalog: AWS Glue. Write engine: Athena. All AWS resources are in Terraform. Details: [docs/pipeline.md](docs/pipeline.md).
 
+The pipeline's output on the [live dashboard](https://gh-archive-lakehouse.streamlit.app/) (screenshots show data through 2026-12-24):
+
+[![Daily event count for each of the 9 event categories](docs/screenshots/dashboard_activity.png)](https://gh-archive-lakehouse.streamlit.app/)
+
+<details>
+<summary>More screenshots: trending repos, PR labels</summary>
+
+![Top 20 trending repos by 7-day rolling contributors](docs/screenshots/dashboard_trending.png)
+
+![Top 20 PR labels by number of labeled PRs](docs/screenshots/dashboard_labels.png)
+
+</details>
+
 ### Key design decisions
 
 Each decision has an ADR with the alternatives I rejected ([docs/adr/](docs/adr/README.md), 33 records).

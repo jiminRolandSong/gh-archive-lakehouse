@@ -43,7 +43,7 @@ Baseline: Snowflake native tables Q1–Q4 (once, before removal)
 - gold marts recompute only the 90 days (`gold_window_days`) up to the latest data date, every day. The v1 mart logic was ported to Athena syntax (ADR-023)
 - Daily job = MWAA Serverless `gh-archive-daily` at 03:30 UTC: `dbt_build` (the day before the scheduled date, dates passed directly to dbt) → `maintain_tables` (VACUUM 7 days). No OPTIMIZE (one file per partition). Terraform creates the workflow as a CloudFormation stack; a person builds and uploads the code zip with `build_bundle.py`. Failure events or no success for 26 hours → SNS email, dashboard `gh-archive` (ADR-024)
 - Daily insights = `generate_insights` (after dbt_build, in parallel with maintain_tables): 3 gold marts → Claude API (`claude-sonnet-5-5`, urllib) → `s3://<lake>/exports/insights/latest.json` and per-date files. API key in SSM SecureString `/gh-archive/anthropic-api-key` (set by a person with the CLI, outside Terraform) (ADR-025)
-- Streamlit = reads only the `exports/gold/*.json` written by the daily task `export_gold` and the insights `latest.json`. Read-only IAM user `gh-archive-streamlit` (GetObject on exports/* only; key created with the CLI and stored in Streamlit Secrets). No generate button, new Community Cloud app (ADR-026)
+- Streamlit = reads only the `exports/gold/*.json` written by the daily task `export_gold` and the insights `latest.json`. Read-only IAM user `gh-archive-streamlit` (GetObject on exports/* only; key created with the CLI and stored in Streamlit Secrets). No generate button, new Community Cloud app (ADR-026). Exception: the Benchmark tab reads `bench/report/output/second_round/dashboard.json` in the repository (ADR-035)
 - dbt runs once a day (ADR-015)
 - Trino is not used. Snowflake is used **only for the baseline measurement (Q1–Q4) before removal**, then removed from the pipeline completely (ADR-008, 015)
 - Snowflake was removed on 2026-11-29 (DB, warehouse, roles, S3 integration, v1 Lambda, ECR, roles, `airflow/`). Only the baseline measurement code and results (`bench/*snowflake*`) remain for the record. They can't be run again (ADR-027)
@@ -69,6 +69,7 @@ models/            dbt models (bronze, silver, gold)
 macros/            dbt macros
 orchestration/     MWAA Serverless daily job: YAML definition, pipeline.py, code zip build (ADR-003, 024)
 streamlit_app.py   Dashboard. Reads only S3 exports/ JSON (ADR-026, no new features)
+streamlit_benchmark.py  Benchmark tab. Reads only dashboard.json in the repository (ADR-035). Labels and explanations in streamlit_benchmark_text.py
 insights/          Claude insights generation (kept as is)
 bench/
   queries/v1/      7 frozen benchmark SQL queries (Q7 is q7a, q7b). Per-engine dialects in queries/v1/<engine>/. File hashes in FROZEN.json (tests/test_queries_frozen.py)
@@ -91,6 +92,7 @@ bench/
   results/         Measurement result JSONL (append-only, never edit or delete)
   report/          Results → tables/charts. direction.py = confirms the direction of unstable cells (ADR-032). layout_report.py (phase 5, calculations in layout_calc.py, experiment definitions in layout_experiments.py) → report/output/phase5_layout.md, phase5_<experiment>.png,
                    engine_report.py (phase 6, calculations in engine_calc.py, table fragments in engine_markdown.py) → report/output/phase6_engines.md, phase6_<scale>.png (warm), phase6_<scale>_cold.png. Break-even assumptions in config/breakeven.toml
+                   dashboard_data.py → report/output/second_round/dashboard.json (for the dashboard Benchmark tab, ADR-035; a test fails if it differs from the result files)
   CACHES.md        Per-engine caches and how to make a cold state (only what was actually verified)
 infra/terraform/   AWS resources (including the benchmark EC2 module)
   bootstrap/       Terraform state bucket (local state, applied once, ADR-020)
@@ -156,7 +158,7 @@ bench/spike/       Measurement scripts for the phase 1 spike (size table, etc.)
 
 ## 7. Out of scope (what we don't do)
 
-- New features in Streamlit or the Claude insights
+- New features in Streamlit or the Claude insights (exception: the Benchmark tab, ADR-035)
 - Adopting Trino or Spark. Using Snowflake for anything but the baseline measurement
 - Adding engines, catalogs or experiments that were not requested (the E6 snapshot accumulation experiment was dropped)
 - Optimizing the performance of the code being measured
@@ -179,6 +181,7 @@ python bench/inspect_files.py --layout silver_hourly --scale s --write   # recor
 python bench/engines/duckdb_profile.py --layout silver_nopart --scale s --write   # files and rows a query actually read (one-time profile)
 python bench/engines/duckdb_engine.py --layout silver_day --scale xs --data-location s3 --allow-cloud   # read directly from S3 (ADR-011 local vs S3, results duckdb_s3_*)
 make report   # = layout_report.py + engine_report.py [--since <run_id>] [--until <run_id>] [--rounds r1.txt r2.txt ...]. Rebuilds the phase 5 and 6 tables and charts from the result files (--until = exclude from that run_id on, --rounds = direction confirmation, ADR-032). Verdict files are limited to the same range. Second round: --since <first run_id> --rounds r2.txt r3.txt --out bench/report/output/second_round
+python bench/report/dashboard_data.py   # rebuild the JSON read by the dashboard Benchmark tab (ADR-035)
 make lint test
 pip install -r requirements-dev.txt && ruff check . && ruff format --check . && pytest   # same as the CI python job (6 v1 files are excluded in pyproject.toml)
 python ingestion/check_hour_sizes.py 2026-07   # check hourly file sizes and gaps for a month (no download)

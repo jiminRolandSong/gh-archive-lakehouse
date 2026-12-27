@@ -52,7 +52,7 @@ CI runs lint, tests and `terraform plan` through GitHub OIDC, with no stored AWS
 
 ## Streamlit dashboard
 
-`streamlit_app.py` reads only the JSON files the daily workflow writes to S3 `exports/` ([ADR-026](adr/026-streamlit-reads-exports.en.md)).
+`streamlit_app.py` reads only the JSON files the daily workflow writes to S3 `exports/` ([ADR-026](adr/026-streamlit-reads-exports.en.md)). The Benchmark tab is the exception: it reads a results file in this repository ([ADR-035](adr/035-benchmark-tab.en.md)).
 
 Deploy to Streamlit Community Cloud (once):
 1. Create a read-only key: `aws iam create-access-key --user-name gh-archive-streamlit` (Terraform `streamlit.tf` creates the user, which can only read `exports/*`)

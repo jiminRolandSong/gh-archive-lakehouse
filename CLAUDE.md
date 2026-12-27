@@ -43,7 +43,7 @@ GH Archive ─(EventBridge 매시)→ Lambda ─→ S3 raw/year=/month=/day=/hou
 - gold 마트는 가장 최근 데이터 날짜를 포함한 90일(`gold_window_days`)만 매일 다시 계산한다. v1 마트 로직을 Athena 문법으로 옮겼다 (ADR-023)
 - 매일 작업 = MWAA Serverless `gh-archive-daily` 03:30 UTC: `dbt_build`(실행 예정일의 전날, 날짜를 dbt에 직접 넘김) → `maintain_tables`(VACUUM 7일). OPTIMIZE 없음(파티션당 파일 1개). 워크플로는 Terraform이 CloudFormation 스택으로, 코드 zip은 사람이 `build_bundle.py`로 빌드·업로드. 실패 이벤트·26시간 성공 없음 → SNS 메일, 대시보드 `gh-archive` (ADR-024)
 - 매일 인사이트 = `generate_insights`(dbt_build 뒤, maintain_tables와 나란히): gold 마트 3개 → Claude API(`claude-sonnet-5-5`, urllib) → `s3://<lake>/exports/insights/latest.json`·날짜별 파일. API 키는 SSM SecureString `/gh-archive/anthropic-api-key` (사람이 CLI로, Terraform 밖) (ADR-025)
-- Streamlit = 매일 작업 `export_gold`가 쓴 `exports/gold/*.json`과 인사이트 `latest.json`만 읽음. 읽기 전용 IAM 사용자 `gh-archive-streamlit`(exports/* GetObject만, 키는 CLI로 만들어 Streamlit Secrets에). 생성 버튼 없음, Community Cloud 새 앱 (ADR-026)
+- Streamlit = 매일 작업 `export_gold`가 쓴 `exports/gold/*.json`과 인사이트 `latest.json`만 읽음. 읽기 전용 IAM 사용자 `gh-archive-streamlit`(exports/* GetObject만, 키는 CLI로 만들어 Streamlit Secrets에). 생성 버튼 없음, Community Cloud 새 앱 (ADR-026). 예외로 Benchmark 탭은 저장소의 `bench/report/output/second_round/dashboard.json`을 읽는다 (ADR-035)
 - dbt는 하루 1회 실행한다 (ADR-015)
 - Trino는 사용하지 않는다. Snowflake는 **제거 전 기준값 측정(Q1\~Q4) 용도로만** 쓰고, 그 뒤 파이프라인에서 완전히 제거한다 (ADR-008, 015)
 - Snowflake는 2026-11-29에 제거했다 (DB·웨어하우스·역할·S3 연동, v1 Lambda·ECR·역할, `airflow/`). 기준값 측정 코드·결과(`bench/*snowflake*`)만 보관용으로 남는다. 다시 실행할 수 없다 (ADR-027)
@@ -69,6 +69,7 @@ models/            dbt 모델 (bronze, silver, gold)
 macros/            dbt 매크로
 orchestration/     MWAA Serverless 매일 작업: YAML 정의, pipeline.py, 코드 zip 빌드 (ADR-003, 024)
 streamlit_app.py   대시보드. S3 exports/ JSON만 읽음 (ADR-026, 기능 추가 금지)
+streamlit_benchmark.py  Benchmark 탭. 저장소의 dashboard.json만 읽음 (ADR-035). 이름표와 설명 글은 streamlit_benchmark_text.py
 insights/          Claude 인사이트 생성 (기존 유지)
 bench/
   queries/v1/      동결된 벤치마크 SQL 7개(Q7은 q7a·q7b). 엔진별 방언은 queries/v1/<engine>/. 파일 해시는 FROZEN.json (tests/test_queries_frozen.py)
@@ -91,6 +92,7 @@ bench/
   results/         측정 결과 JSONL (추가만, 수정·삭제 금지)
   report/          결과 → 표/그래프. direction.py = 불안정 칸 방향 확정(ADR-032). layout_report.py(5단계, 계산은 layout_calc.py, 실험 정의는 layout_experiments.py) → report/output/phase5_layout.md·phase5_<실험>.png,
                    engine_report.py(6단계, 계산은 engine_calc.py, 표 조각은 engine_markdown.py) → report/output/phase6_engines.md·phase6_<규모>.png(웜)·phase6_<규모>_cold.png. 손익분기 가정은 config/breakeven.toml
+                   dashboard_data.py → report/output/second_round/dashboard.json (대시보드 Benchmark 탭용, ADR-035. 결과 파일과 다르면 테스트 실패)
   CACHES.md        엔진별 캐시와 콜드 상태 만드는 방법 (실제 확인한 내용만)
 infra/terraform/   AWS 리소스 (측정용 EC2 모듈 포함)
   bootstrap/       Terraform state 버킷 (로컬 state, 한 번만 apply, ADR-020)
@@ -156,7 +158,7 @@ bench/spike/       1단계 스파이크용 측정 스크립트 (크기표 등)
 
 ## 7. 범위 밖 (하지 않는 것)
 
-- Streamlit과 Claude 인사이트에 새 기능 추가
+- Streamlit과 Claude 인사이트에 새 기능 추가 (예외: Benchmark 탭, ADR-035)
 - Trino, Spark 도입. Snowflake를 기준값 측정 외 용도로 사용
 - 요청받지 않은 엔진, 카탈로그, 실험 추가 (E6 스냅샷 누적 실험은 제외됨)
 - 측정 대상 코드의 성능 최적화
@@ -179,6 +181,7 @@ python bench/inspect_files.py --layout silver_hourly --scale s --write   # 파�
 python bench/engines/duckdb_profile.py --layout silver_nopart --scale s --write   # 쿼리가 실제로 읽은 파일·행 (프로파일 1회)
 python bench/engines/duckdb_engine.py --layout silver_day --scale xs --data-location s3 --allow-cloud   # S3 직접 읽기 (ADR-011 로컬 vs S3, 결과 duckdb_s3_*)
 make report   # = layout_report.py + engine_report.py [--since <run_id>] [--until <run_id>] [--rounds r1.txt r2.txt ...]. 결과 파일에서 5·6단계 표·그래프를 다시 만든다 (--until = 그 run_id부터 빼기, --rounds = 방향 확정 판정 ADR-032). 판정 파일도 같은 구간만 읽는다. 2차는 --since <첫 run_id> --rounds r2.txt r3.txt --out bench/report/output/second_round
+python bench/report/dashboard_data.py   # 대시보드 Benchmark 탭이 읽는 JSON 다시 만들기 (ADR-035)
 make lint test
 pip install -r requirements-dev.txt && ruff check . && ruff format --check . && pytest   # CI의 python 작업과 같음 (v1 파일 6개는 pyproject.toml에서 제외)
 python ingestion/check_hour_sizes.py 2026-07   # 한 달치 시간별 파일 크기·누락 확인 (다운로드 없음)

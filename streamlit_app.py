@@ -4,6 +4,7 @@ v1은 Snowflake 마트를 직접 조회했다. 지금은 매일 작업(MWAA Serv
 - s3://<lake>/exports/gold/{trending_repos,activity_trends,label_usage,manifest}.json
 - s3://<lake>/exports/insights/latest.json
 을 쓰고, 이 앱은 그 파일을 읽어 그린다. 쿼리 엔진·DB 연결이 없다.
+Benchmark 탭만 저장소에 있는 측정 결과 파일을 읽는다 (streamlit_benchmark.py, ADR-035).
 
 자격 증명 (읽기 전용 IAM 사용자 gh-archive-streamlit, exports/ 읽기만):
 - Streamlit Community Cloud: 앱 Settings → Secrets 에 [aws] access_key_id, secret_access_key, bucket
@@ -17,6 +18,8 @@ import boto3
 import pandas as pd
 import plotly.express as px
 import streamlit as st
+
+import streamlit_benchmark
 
 REGION = "us-east-1"
 GOLD_PREFIX = "exports/gold"
@@ -196,8 +199,16 @@ st.caption(
 
 # ── Tabs ──────────────────────────────────────────────────────────
 
-tab_insights, tab_trending, tab_activity, tab_labels, tab_pipeline = st.tabs(
+(
+    tab_benchmark,
+    tab_insights,
+    tab_trending,
+    tab_activity,
+    tab_labels,
+    tab_pipeline,
+) = st.tabs(
     [
+        "Benchmark",
         "Daily Insights",
         "Trending Repos",
         "Activity Trends",
@@ -206,7 +217,12 @@ tab_insights, tab_trending, tab_activity, tab_labels, tab_pipeline = st.tabs(
     ]
 )
 
-# ── Tab 1: Daily Insights ─────────────────────────────────────────
+# ── Tab 1: Benchmark ──────────────────────────────────────────────
+
+with tab_benchmark:
+    streamlit_benchmark.render()
+
+# ── Tab 2: Daily Insights ─────────────────────────────────────────
 
 with tab_insights:
     st.header("Daily Insights")
@@ -227,7 +243,7 @@ with tab_insights:
             "No insights generated yet. A new briefing is written every day at 03:30 UTC."
         )
 
-# ── Tab 2: Trending Repos ─────────────────────────────────────────
+# ── Tab 3: Trending Repos ─────────────────────────────────────────
 
 with tab_trending:
     st.header("Trending Repos")
@@ -282,7 +298,7 @@ with tab_trending:
         else:
             st.info("No data available for the selected date.")
 
-# ── Tab 3: Activity Trends ────────────────────────────────────────
+# ── Tab 4: Activity Trends ────────────────────────────────────────
 
 with tab_activity:
     st.header("Activity Trends")
@@ -311,7 +327,7 @@ with tab_activity:
         else:
             st.info("No WoW growth rate data available yet (needs 7 days of history).")
 
-# ── Tab 4: PR Label Usage ─────────────────────────────────────────
+# ── Tab 5: PR Label Usage ─────────────────────────────────────────
 
 with tab_labels:
     st.header("PR Label Usage")
@@ -344,7 +360,7 @@ with tab_labels:
             hide_index=True,
         )
 
-# ── Tab 5: Pipeline ───────────────────────────────────────────────
+# ── Tab 6: Pipeline ───────────────────────────────────────────────
 
 
 def _node(label: str, sublabel: str, color: str):

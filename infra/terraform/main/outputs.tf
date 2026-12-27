@@ -63,3 +63,8 @@ output "streamlit_user_name" {
   description = "Streamlit 읽기 전용 사용자. 키: aws iam create-access-key --user-name <이름>"
   value       = aws_iam_user.streamlit.name
 }
+
+output "grafana_role_arn" {
+  description = "Grafana 데이터 소스 두 개의 Assume Role ARN 칸에 넣는 값"
+  value       = aws_iam_role.grafana.arn
+}

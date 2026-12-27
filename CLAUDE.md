@@ -44,6 +44,7 @@ GH Archive ─(EventBridge 매시)→ Lambda ─→ S3 raw/year=/month=/day=/hou
 - 매일 작업 = MWAA Serverless `gh-archive-daily` 03:30 UTC: `dbt_build`(실행 예정일의 전날, 날짜를 dbt에 직접 넘김) → `maintain_tables`(VACUUM 7일). OPTIMIZE 없음(파티션당 파일 1개). 워크플로는 Terraform이 CloudFormation 스택으로, 코드 zip은 사람이 `build_bundle.py`로 빌드·업로드. 실패 이벤트·26시간 성공 없음 → SNS 메일, 대시보드 `gh-archive` (ADR-024)
 - 매일 인사이트 = `generate_insights`(dbt_build 뒤, maintain_tables와 나란히): gold 마트 3개 → Claude API(`claude-sonnet-5-5`, urllib) → `s3://<lake>/exports/insights/latest.json`·날짜별 파일. API 키는 SSM SecureString `/gh-archive/anthropic-api-key` (사람이 CLI로, Terraform 밖) (ADR-025)
 - Streamlit = 매일 작업 `export_gold`가 쓴 `exports/gold/*.json`과 인사이트 `latest.json`만 읽음. 읽기 전용 IAM 사용자 `gh-archive-streamlit`(exports/* GetObject만, 키는 CLI로 만들어 Streamlit Secrets에). 생성 버튼 없음, Community Cloud 새 앱 (ADR-026). 예외로 Benchmark 탭은 저장소의 `bench/report/output/second_round/dashboard.json`을 읽는다 (ADR-035)
+- Grafana Cloud 대시보드 2개: `GH Archive Pipeline`(CloudWatch), `GH Archive Activity`(gold 마트, Athena). 접근 키 없이 읽기 전용 역할 `gh-archive-grafana`를 빌려준다. 전용 workgroup `gh-archive-grafana`(쿼리당 100MB), 자동 새로고침 없음, 알림은 CloudWatch·SNS 그대로 (ADR-036)
 - dbt는 하루 1회 실행한다 (ADR-015)
 - Trino는 사용하지 않는다. Snowflake는 **제거 전 기준값 측정(Q1\~Q4) 용도로만** 쓰고, 그 뒤 파이프라인에서 완전히 제거한다 (ADR-008, 015)
 - Snowflake는 2026-11-29에 제거했다 (DB·웨어하우스·역할·S3 연동, v1 Lambda·ECR·역할, `airflow/`). 기준값 측정 코드·결과(`bench/*snowflake*`)만 보관용으로 남는다. 다시 실행할 수 없다 (ADR-027)
@@ -70,6 +71,7 @@ macros/            dbt 매크로
 orchestration/     MWAA Serverless 매일 작업: YAML 정의, pipeline.py, 코드 zip 빌드 (ADR-003, 024)
 streamlit_app.py   대시보드. S3 exports/ JSON만 읽음 (ADR-026, 기능 추가 금지)
 streamlit_benchmark.py  Benchmark 탭. 저장소의 dashboard.json만 읽음 (ADR-035). 이름표와 설명 글은 streamlit_benchmark_text.py
+grafana/dashboards/  Grafana Cloud 대시보드 JSON (원본). 화면에서 고치면 내보내 커밋한다 (ADR-036)
 insights/          Claude 인사이트 생성 (기존 유지)
 bench/
   queries/v1/      동결된 벤치마크 SQL 7개(Q7은 q7a·q7b). 엔진별 방언은 queries/v1/<engine>/. 파일 해시는 FROZEN.json (tests/test_queries_frozen.py)
@@ -97,7 +99,7 @@ bench/
   CACHES.md        엔진별 캐시와 콜드 상태 만드는 방법 (실제 확인한 내용만)
 infra/terraform/   AWS 리소스 (측정용 EC2 모듈 포함)
   bootstrap/       Terraform state 버킷 (로컬 state, 한 번만 apply, ADR-020)
-  main/            운영 리소스 (S3 backend): raw 버킷(import), lake 버킷, Glue DB·raw 외부 테이블, Athena workgroup, Budgets, 수집 Lambda·일정, 매일 작업 네트워크(VPC·NAT 인스턴스)·MWAA 역할·코드 버킷, 측정용 EC2(create_bench_ec2)
+  main/            운영 리소스 (S3 backend): raw 버킷(import), lake 버킷, Glue DB·raw 외부 테이블, Athena workgroup, Budgets, 수집 Lambda·일정, 매일 작업 네트워크(VPC·NAT 인스턴스)·MWAA 역할·코드 버킷, 측정용 EC2(create_bench_ec2), Grafana 읽기 역할·workgroup(grafana.tf)
 docs/
   phase0-design.md
   adr/

@@ -98,6 +98,7 @@ infra/terraform/   AWS resources (including the benchmark EC2 module)
 docs/
   phase0-design.md
   adr/
+  architecture/    README diagram. architecture.py (Diagrams) generates the two PNGs (English, Korean). Regenerate them when the architecture changes
   spike/           Phase 1 spike results
 bench/spike/       Measurement scripts for the phase 1 spike (size table, etc.)
 ```

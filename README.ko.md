@@ -115,19 +115,7 @@ L에서 PostgreSQL은 Q1·Q5·Q6만, 레이아웃 실험은 E4만 쟀습니다.
 
 ### 아키텍처
 
-```mermaid
-flowchart TD
-    GHA[GH Archive<br/>시간별 JSON] -->|EventBridge + Lambda<br/>매시| RAW[(S3 raw)]
-    RAW --> B[bronze_events<br/>Iceberg, JSON payload]
-    B -->|dbt-athena| S[silver_events<br/>silver_pr_labels]
-    S -->|dbt-athena| G[gold 마트]
-    G --> AI[Claude 인사이트]
-    G --> EX[(S3 exports)]
-    AI --> EX
-    EX --> ST[Streamlit]
-    S -.->|CTAS 복사, 동결| BT[(규모별<br/>벤치마크 테이블)]
-    BT --> EN[DuckDB, Athena,<br/>PostgreSQL]
-```
+<img src="docs/architecture/architecture.ko.png" width="600" alt="아키텍처: EventBridge와 Lambda가 매시 GH Archive를 S3 raw에 올린다. 매일 MWAA Serverless 작업이 dbt와 Athena로 bronze, silver, gold Iceberg 테이블을 만들고, Streamlit 대시보드가 읽을 JSON과 Claude 인사이트를 쓴다. silver의 동결 사본을 DuckDB, Athena, PostgreSQL 벤치마크가 읽는다.">
 
 파이프라인은 노트북 없이 매일 돕니다: MWAA Serverless가 03:30 UTC에 `dbt build`를 실행하고, 그 뒤 테이블 정리·gold 내보내기·AI 인사이트를 나란히 실행합니다.
 문제가 생기면 런북대로 대응합니다: [매일 작업 실패](docs/runbooks/daily-job-failure.md), [Iceberg 스냅샷으로 데이터 되돌리기](docs/runbooks/iceberg-restore.md).

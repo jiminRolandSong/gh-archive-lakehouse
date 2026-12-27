@@ -83,6 +83,7 @@ On L, PostgreSQL was measured only on Q1, Q5 and Q6, and layout experiments only
   PR label usage (Q4), one day (Q5), one repo (Q6), all columns vs two columns (Q7a/Q7b).
 - The Q3 query ID stays `q3_language_trends` because the SQL files and past results are frozen under that name ([ADR-034](docs/adr/034-rename-activity-trends-mart.en.md)).
 - Fixed period: July 2026, UTC. S = 07-22, M = 07-20 to 07-26, L = 07-01 to 07-30.
+- **Data limit:** GH Archive does not capture every GitHub event. Google [estimates](https://opensource.googleblog.com/2026/09/how-much-should-you-trust-your-oss-data.html) it has held only about half of them, or fewer, since 2025 (their estimate, not measured here), so the dashboard's counts and trends describe the collected events, not all of GitHub. The benchmark conclusions are not affected, because every engine and layout reads the same fixed data.
 - Measured on one EC2 m7i.xlarge (4 vCPU, 16 GB, gp3 125 MB/s) in us-east-1, created only for the session and destroyed afterwards.
 
 ### How the measurements are kept honest

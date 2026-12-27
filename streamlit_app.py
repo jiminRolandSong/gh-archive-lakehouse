@@ -186,6 +186,14 @@ with st.sidebar:
     st.divider()
     st.caption("S3 · Iceberg · Athena · dbt · Streamlit")
 
+# ── Data limit note ───────────────────────────────────────────────
+
+st.caption(
+    "Counts cover events collected by GH Archive, not all GitHub activity. "
+    "Google estimates it has captured about half of events, or fewer, since 2025 "
+    "([source](https://opensource.googleblog.com/2026/09/how-much-should-you-trust-your-oss-data.html))."
+)
+
 # ── Tabs ──────────────────────────────────────────────────────────
 
 tab_insights, tab_trending, tab_activity, tab_labels, tab_pipeline = st.tabs(

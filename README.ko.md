@@ -83,6 +83,7 @@ L에서 PostgreSQL은 Q1·Q5·Q6만, 레이아웃 실험은 E4만 쟀습니다.
   PR 라벨 사용(Q4), 하루 조회(Q5), 저장소 하나 조회(Q6), 모든 칸 vs 두 칸(Q7a/Q7b).
 - Q3의 쿼리 ID는 `q3_language_trends` 그대로입니다. SQL 파일과 지난 결과가 이 이름으로 동결되어 있기 때문입니다 ([ADR-034](docs/adr/034-rename-activity-trends-mart.md)).
 - 고정 기간: 2026년 7월, UTC. S = 07-22, M = 07-20\~26, L = 07-01\~30.
+- **데이터 한계:** GH Archive에는 GitHub 이벤트가 전부 들어 있지 않습니다. Google은 2025년 이후 절반 정도, 또는 그보다 적게 담긴 것으로 [추정합니다](https://opensource.googleblog.com/2026/09/how-much-should-you-trust-your-oss-data.html) (이 프로젝트에서 잰 값이 아님). 그래서 대시보드의 건수와 추세는 GitHub 전체가 아니라 수집된 이벤트 기준입니다. 벤치마크는 모든 엔진과 레이아웃이 같은 고정 데이터를 읽으므로 결론에 영향이 없습니다.
 - us-east-1의 EC2 m7i.xlarge 한 대(4 vCPU, 16GB, gp3 125MB/s)에서 측정. 측정할 때만 만들고 끝나면 지웠습니다.
 
 ### 측정을 믿을 수 있게 하는 규칙

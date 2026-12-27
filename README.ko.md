@@ -115,20 +115,17 @@ L에서 PostgreSQL은 Q1·Q5·Q6만, 레이아웃 실험은 E4만 쟀습니다.
 ### 아키텍처
 
 ```mermaid
-flowchart LR
-    GHA[GH Archive<br/>시간별 JSON] -->|EventBridge, 매시| L[Lambda]
-    L --> RAW[(S3 raw)]
+flowchart TD
+    GHA[GH Archive<br/>시간별 JSON] -->|EventBridge + Lambda<br/>매시| RAW[(S3 raw)]
     RAW --> B[bronze_events<br/>Iceberg, JSON payload]
     B -->|dbt-athena| S[silver_events<br/>silver_pr_labels]
     S -->|dbt-athena| G[gold 마트]
-    G --> EX[(S3 exports)]
     G --> AI[Claude 인사이트]
+    G --> EX[(S3 exports)]
     AI --> EX
     EX --> ST[Streamlit]
     S -.->|CTAS 복사, 동결| BT[(규모별<br/>벤치마크 테이블)]
-    BT --> DK[DuckDB]
-    BT --> AT[Athena]
-    BT --> PG[PostgreSQL]
+    BT --> EN[DuckDB, Athena,<br/>PostgreSQL]
 ```
 
 파이프라인은 노트북 없이 매일 돕니다: MWAA Serverless가 03:30 UTC에 `dbt build`를 실행하고, 그 뒤 테이블 정리·gold 내보내기·AI 인사이트를 나란히 실행합니다.

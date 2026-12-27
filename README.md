@@ -117,20 +117,17 @@ The analysis documents are also available in Korean. The generated reports are t
 ### Architecture
 
 ```mermaid
-flowchart LR
-    GHA[GH Archive<br/>hourly JSON] -->|EventBridge, hourly| L[Lambda]
-    L --> RAW[(S3 raw)]
+flowchart TD
+    GHA[GH Archive<br/>hourly JSON] -->|EventBridge + Lambda<br/>hourly| RAW[(S3 raw)]
     RAW --> B[bronze_events<br/>Iceberg, JSON payload]
     B -->|dbt-athena| S[silver_events<br/>silver_pr_labels]
     S -->|dbt-athena| G[gold marts]
-    G --> EX[(S3 exports)]
     G --> AI[Claude insights]
+    G --> EX[(S3 exports)]
     AI --> EX
     EX --> ST[Streamlit]
     S -.->|CTAS copy, frozen| BT[(benchmark tables<br/>per scale)]
-    BT --> DK[DuckDB]
-    BT --> AT[Athena]
-    BT --> PG[PostgreSQL]
+    BT --> EN[DuckDB, Athena,<br/>PostgreSQL]
 ```
 
 The pipeline runs every day without a laptop: MWAA Serverless at 03:30 UTC runs `dbt build`, then table maintenance, gold exports and AI insights in parallel.

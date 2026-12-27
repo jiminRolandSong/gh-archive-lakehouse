@@ -93,6 +93,7 @@ bench/
   report/          Results → tables/charts. direction.py = confirms the direction of unstable cells (ADR-032). layout_report.py (phase 5, calculations in layout_calc.py, experiment definitions in layout_experiments.py) → report/output/phase5_layout.md, phase5_<experiment>.png,
                    engine_report.py (phase 6, calculations in engine_calc.py, table fragments in engine_markdown.py) → report/output/phase6_engines.md, phase6_<scale>.png (warm), phase6_<scale>_cold.png. Break-even assumptions in config/breakeven.toml
                    dashboard_data.py → report/output/second_round/dashboard.json (for the dashboard Benchmark tab, ADR-035; a test fails if it differs from the result files)
+                   readme_charts.py (text in readme_charts_text.py) → README charts readme_*.png (English) and readme_*.ko.png (Korean) from dashboard.json
   CACHES.md        Per-engine caches and how to make a cold state (only what was actually verified)
 infra/terraform/   AWS resources (including the benchmark EC2 module)
   bootstrap/       Terraform state bucket (local state, applied once, ADR-020)
@@ -183,6 +184,7 @@ python bench/engines/duckdb_profile.py --layout silver_nopart --scale s --write 
 python bench/engines/duckdb_engine.py --layout silver_day --scale xs --data-location s3 --allow-cloud   # read directly from S3 (ADR-011 local vs S3, results duckdb_s3_*)
 make report   # = layout_report.py + engine_report.py [--since <run_id>] [--until <run_id>] [--rounds r1.txt r2.txt ...]. Rebuilds the phase 5 and 6 tables and charts from the result files (--until = exclude from that run_id on, --rounds = direction confirmation, ADR-032). Verdict files are limited to the same range. Second round: --since <first run_id> --rounds r2.txt r3.txt --out bench/report/output/second_round
 python bench/report/dashboard_data.py   # rebuild the JSON read by the dashboard Benchmark tab (ADR-035)
+python bench/report/readme_charts.py   # rebuild the README "What I tested" charts (after dashboard_data.py; needs the fonts-nanum font)
 make lint test
 pip install -r requirements-dev.txt && ruff check . && ruff format --check . && pytest   # same as the CI python job (6 v1 files are excluded in pyproject.toml)
 python ingestion/check_hour_sizes.py 2026-07   # check hourly file sizes and gaps for a month (no download)

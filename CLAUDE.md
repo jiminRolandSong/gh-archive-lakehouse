@@ -93,6 +93,7 @@ bench/
   report/          결과 → 표/그래프. direction.py = 불안정 칸 방향 확정(ADR-032). layout_report.py(5단계, 계산은 layout_calc.py, 실험 정의는 layout_experiments.py) → report/output/phase5_layout.md·phase5_<실험>.png,
                    engine_report.py(6단계, 계산은 engine_calc.py, 표 조각은 engine_markdown.py) → report/output/phase6_engines.md·phase6_<규모>.png(웜)·phase6_<규모>_cold.png. 손익분기 가정은 config/breakeven.toml
                    dashboard_data.py → report/output/second_round/dashboard.json (대시보드 Benchmark 탭용, ADR-035. 결과 파일과 다르면 테스트 실패)
+                   readme_charts.py(글은 readme_charts_text.py) → dashboard.json에서 README 그림 readme_*.png(영어)·readme_*.ko.png(한국어)
   CACHES.md        엔진별 캐시와 콜드 상태 만드는 방법 (실제 확인한 내용만)
 infra/terraform/   AWS 리소스 (측정용 EC2 모듈 포함)
   bootstrap/       Terraform state 버킷 (로컬 state, 한 번만 apply, ADR-020)
@@ -183,6 +184,7 @@ python bench/engines/duckdb_profile.py --layout silver_nopart --scale s --write 
 python bench/engines/duckdb_engine.py --layout silver_day --scale xs --data-location s3 --allow-cloud   # S3 직접 읽기 (ADR-011 로컬 vs S3, 결과 duckdb_s3_*)
 make report   # = layout_report.py + engine_report.py [--since <run_id>] [--until <run_id>] [--rounds r1.txt r2.txt ...]. 결과 파일에서 5·6단계 표·그래프를 다시 만든다 (--until = 그 run_id부터 빼기, --rounds = 방향 확정 판정 ADR-032). 판정 파일도 같은 구간만 읽는다. 2차는 --since <첫 run_id> --rounds r2.txt r3.txt --out bench/report/output/second_round
 python bench/report/dashboard_data.py   # 대시보드 Benchmark 탭이 읽는 JSON 다시 만들기 (ADR-035)
+python bench/report/readme_charts.py   # README "What I tested" 그림 다시 만들기 (dashboard_data.py 다음에. 글꼴 fonts-nanum 필요)
 make lint test
 pip install -r requirements-dev.txt && ruff check . && ruff format --check . && pytest   # CI의 python 작업과 같음 (v1 파일 6개는 pyproject.toml에서 제외)
 python ingestion/check_hour_sizes.py 2026-07   # 한 달치 시간별 파일 크기·누락 확인 (다운로드 없음)

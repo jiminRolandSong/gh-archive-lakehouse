@@ -39,12 +39,16 @@ def finished_hours(hours: list[str], now: datetime) -> list[str]:
 
 def invoke_hour(client, hour: str) -> str:
     """시간 하나를 Lambda로 수집한다. 실패해도 예외를 던지지 않고 결과를 한 줄로 돌려준다."""
-    response = client.invoke(
-        FunctionName=FUNCTION_NAME,
-        InvocationType="RequestResponse",
-        Payload=json.dumps({"target_hour": hour}),
-    )
-    result = json.loads(response["Payload"].read())
+    try:
+        response = client.invoke(
+            FunctionName=FUNCTION_NAME,
+            InvocationType="RequestResponse",
+            Payload=json.dumps({"target_hour": hour}),
+        )
+        result = json.loads(response["Payload"].read())
+    except Exception as error:
+        # 부르기 자체의 실패(시간 초과, 호출 한도, 권한). 여기서 던지면 다른 시간의 결과까지 출력되지 않는다.
+        return f"FAIL {hour} ({type(error).__name__}: {error})"
     if "FunctionError" in response:
         return f"FAIL {hour} ({result.get('errorMessage')})"
     return f"ok   {hour} {result['bytes'] / 1e6:.1f}MB"

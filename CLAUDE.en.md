@@ -44,6 +44,7 @@ Baseline: Snowflake native tables Q1–Q4 (once, before removal)
 - Daily job = MWAA Serverless `gh-archive-daily` at 03:30 UTC: `dbt_build` (the day before the scheduled date, dates passed directly to dbt) → `maintain_tables` (VACUUM 7 days). No OPTIMIZE (one file per partition). Terraform creates the workflow as a CloudFormation stack; a person builds and uploads the code zip with `build_bundle.py`. Failure events or no success for 26 hours → SNS email, dashboard `gh-archive` (ADR-024)
 - Daily insights = `generate_insights` (after dbt_build, in parallel with maintain_tables): 3 gold marts → Claude API (`claude-sonnet-5-5`, urllib) → `s3://<lake>/exports/insights/latest.json` and per-date files. API key in SSM SecureString `/gh-archive/anthropic-api-key` (set by a person with the CLI, outside Terraform) (ADR-025)
 - Streamlit = reads only the `exports/gold/*.json` written by the daily task `export_gold` and the insights `latest.json`. Read-only IAM user `gh-archive-streamlit` (GetObject on exports/* only; key created with the CLI and stored in Streamlit Secrets). No generate button, new Community Cloud app (ADR-026). Exception: the Benchmark tab reads `bench/report/output/second_round/dashboard.json` in the repository (ADR-035)
+- Two Grafana Cloud dashboards: `GH Archive Pipeline` (CloudWatch) and `GH Archive Activity` (gold marts through Athena). No access key: Grafana assumes the read-only role `gh-archive-grafana`. Separate workgroup `gh-archive-grafana` (100 MB per query), no auto-refresh, alerts stay with CloudWatch and SNS (ADR-036)
 - dbt runs once a day (ADR-015)
 - Trino is not used. Snowflake is used **only for the baseline measurement (Q1–Q4) before removal**, then removed from the pipeline completely (ADR-008, 015)
 - Snowflake was removed on 2026-11-29 (DB, warehouse, roles, S3 integration, v1 Lambda, ECR, roles, `airflow/`). Only the baseline measurement code and results (`bench/*snowflake*`) remain for the record. They can't be run again (ADR-027)
@@ -70,6 +71,7 @@ macros/            dbt macros
 orchestration/     MWAA Serverless daily job: YAML definition, pipeline.py, code zip build (ADR-003, 024)
 streamlit_app.py   Dashboard. Reads only S3 exports/ JSON (ADR-026, no new features)
 streamlit_benchmark.py  Benchmark tab. Reads only dashboard.json in the repository (ADR-035). Labels and explanations in streamlit_benchmark_text.py
+grafana/dashboards/  Grafana Cloud dashboard JSON (the source). Export and commit changes made on screen (ADR-036)
 insights/          Claude insights generation (kept as is)
 bench/
   queries/v1/      7 frozen benchmark SQL queries (Q7 is q7a, q7b). Per-engine dialects in queries/v1/<engine>/. File hashes in FROZEN.json (tests/test_queries_frozen.py)
@@ -97,7 +99,7 @@ bench/
   CACHES.md        Per-engine caches and how to make a cold state (only what was actually verified)
 infra/terraform/   AWS resources (including the benchmark EC2 module)
   bootstrap/       Terraform state bucket (local state, applied once, ADR-020)
-  main/            Production resources (S3 backend): raw bucket (imported), lake bucket, Glue DB and raw external table, Athena workgroup, Budgets, ingestion Lambda and schedule, daily job network (VPC, NAT instance), MWAA role, code bucket, benchmark EC2 (create_bench_ec2)
+  main/            Production resources (S3 backend): raw bucket (imported), lake bucket, Glue DB and raw external table, Athena workgroup, Budgets, ingestion Lambda and schedule, daily job network (VPC, NAT instance), MWAA role, code bucket, benchmark EC2 (create_bench_ec2), Grafana read role and workgroup (grafana.tf)
 docs/
   phase0-design.md
   adr/

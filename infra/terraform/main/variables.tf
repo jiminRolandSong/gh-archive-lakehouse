@@ -60,3 +60,16 @@ variable "claude_model" {
   type        = string
   default     = "claude-sonnet-5-5"
 }
+
+# Grafana Cloud 연결 (ADR-036). 둘 다 비밀값이 아니다. Grafana의 CloudWatch 데이터 소스 설정 화면에 나온다.
+variable "grafana_aws_account_id" {
+  description = "Grafana Labs의 AWS 계정. 이 계정이 gh-archive-grafana 역할을 빌린다."
+  type        = string
+  default     = "008923505280"
+}
+
+variable "grafana_external_id" {
+  description = "이 프로젝트의 Grafana Cloud 스택에만 붙는 외부 ID."
+  type        = string
+  default     = "1978893"
+}

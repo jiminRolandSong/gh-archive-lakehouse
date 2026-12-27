@@ -1,0 +1,1177 @@
+{
+  "uid": "gh-archive-pipeline",
+  "title": "GH Archive Pipeline",
+  "tags": [
+    "gh-archive"
+  ],
+  "timezone": "utc",
+  "editable": true,
+  "schemaVersion": 42,
+  "graphTooltip": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-14d",
+    "to": "now"
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "type": "dashboards",
+      "tags": [
+        "gh-archive"
+      ],
+      "title": "GH Archive",
+      "asDropdown": false,
+      "includeVars": false,
+      "keepTime": false,
+      "targetBlank": false,
+      "icon": "external link",
+      "tooltip": "",
+      "url": ""
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "raw_bucket",
+        "type": "query",
+        "hide": 2,
+        "datasource": {
+          "type": "cloudwatch",
+          "uid": "gh-archive-cloudwatch"
+        },
+        "query": {
+          "refId": "v",
+          "region": "us-east-1",
+          "queryType": "dimensionValues",
+          "namespace": "AWS/S3",
+          "metricName": "BucketSizeBytes",
+          "dimensionKey": "BucketName",
+          "dimensionFilters": {}
+        },
+        "definition": "",
+        "regex": "/^gh-archive-raw-.*/",
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "options": [],
+        "current": {}
+      },
+      {
+        "name": "lake_bucket",
+        "type": "query",
+        "hide": 2,
+        "datasource": {
+          "type": "cloudwatch",
+          "uid": "gh-archive-cloudwatch"
+        },
+        "query": {
+          "refId": "v",
+          "region": "us-east-1",
+          "queryType": "dimensionValues",
+          "namespace": "AWS/S3",
+          "metricName": "BucketSizeBytes",
+          "dimensionKey": "BucketName",
+          "dimensionFilters": {}
+        },
+        "definition": "",
+        "regex": "/^gh-archive-lake-.*/",
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "options": [],
+        "current": {}
+      },
+      {
+        "name": "nat_instance",
+        "type": "query",
+        "hide": 2,
+        "datasource": {
+          "type": "cloudwatch",
+          "uid": "gh-archive-cloudwatch"
+        },
+        "query": {
+          "refId": "v",
+          "region": "us-east-1",
+          "queryType": "ec2InstanceAttributes",
+          "attributeName": "InstanceId",
+          "ec2Filters": {
+            "tag:Name": [
+              "gh-archive-pipeline-nat"
+            ]
+          }
+        },
+        "definition": "",
+        "regex": "",
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "options": [],
+        "current": {}
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Daily job: successes (last 26 h)",
+      "description": "The job runs once a day at 03:30 UTC. 0 means a run was missed; the gh-archive-daily-missed alarm emails at the same point",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "gh-archive-cloudwatch"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "gh-archive-cloudwatch"
+          },
+          "region": "us-east-1",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "namespace": "AWS/Events",
+          "metricName": "TriggeredRules",
+          "dimensions": {
+            "RuleName": [
+              "gh-archive-daily-succeeded"
+            ]
+          },
+          "matchExact": true,
+          "statistic": "Sum",
+          "period": "3600",
+          "label": "Succeeded",
+          "id": "",
+          "expression": ""
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red"
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "timeFrom": "26h"
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Last day loaded",
+      "description": "The most recent UTC day that dbt loaded successfully. Normally yesterday",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "gh-archive-cloudwatch"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "gh-archive-cloudwatch"
+          },
+          "region": "us-east-1",
+          "queryMode": "Logs",
+          "queryLanguage": "CWLI",
+          "id": "",
+          "logGroupNames": [
+            "/aws/mwaa-serverless/gh-archive-daily"
+          ],
+          "expression": "filter @message like /PIPELINE_DBT_RESULT/ and @message like /returncode\\W+0\\D/ | parse @message /end_day\\W+(?<data_day>[\\d-]+)/ | display data_day | sort @timestamp desc | limit 1",
+          "statsGroups": []
+        }
+      ],
+      "gridPos": {
+        "x": 5,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "firstNotNull"
+          ],
+          "fields": "/^data_day$/",
+          "values": false
+        }
+      },
+      "timeFrom": "7d"
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Daily job: failures (last 14 days)",
+      "description": "Failed or timed-out workflow runs",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "gh-archive-cloudwatch"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "gh-archive-cloudwatch"
+          },
+          "region": "us-east-1",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "namespace": "AWS/Events",
+          "metricName": "TriggeredRules",
+          "dimensions": {
+            "RuleName": [
+              "gh-archive-daily-failed"
+            ]
+          },
+          "matchExact": true,
+          "statistic": "Sum",
+          "period": "3600",
+          "label": "Failed",
+          "id": "",
+          "expression": ""
+        }
+      ],
+      "gridPos": {
+        "x": 10,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "timeFrom": "14d"
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Hourly files ingested (last 24 h)",
+      "description": "One GH Archive file per hour. 23 to 25 is normal because each run starts within a 5-minute window",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "gh-archive-cloudwatch"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "gh-archive-cloudwatch"
+          },
+          "region": "us-east-1",
+          "queryMode": "Logs",
+          "queryLanguage": "CWLI",
+          "id": "",
+          "logGroupNames": [
+            "/aws/lambda/gh-archive-raw-ingest"
+          ],
+          "expression": "filter @message like /^ok / | parse @message /ok (?<file_hour>\\S+) / | stats count_distinct(file_hour) as files",
+          "statsGroups": []
+        }
+      ],
+      "gridPos": {
+        "x": 15,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red"
+              },
+              {
+                "color": "orange",
+                "value": 20
+              },
+              {
+                "color": "green",
+                "value": 23
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "timeFrom": "24h"
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Ingestion errors (last 24 h)",
+      "description": "Lambda errors, including attempts that succeeded on retry",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "gh-archive-cloudwatch"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "gh-archive-cloudwatch"
+          },
+          "region": "us-east-1",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "namespace": "AWS/Lambda",
+          "metricName": "Errors",
+          "dimensions": {
+            "FunctionName": [
+              "gh-archive-raw-ingest"
+            ]
+          },
+          "matchExact": true,
+          "statistic": "Sum",
+          "period": "3600",
+          "label": "Errors",
+          "id": "",
+          "expression": ""
+        }
+      ],
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 3
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "timeFrom": "24h"
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Daily job runs",
+      "description": "Workflow runs per day by result",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "gh-archive-cloudwatch"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "gh-archive-cloudwatch"
+          },
+          "region": "us-east-1",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "namespace": "AWS/Events",
+          "metricName": "TriggeredRules",
+          "dimensions": {
+            "RuleName": [
+              "gh-archive-daily-succeeded"
+            ]
+          },
+          "matchExact": true,
+          "statistic": "Sum",
+          "period": "86400",
+          "label": "Succeeded",
+          "id": "",
+          "expression": ""
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "gh-archive-cloudwatch"
+          },
+          "region": "us-east-1",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "namespace": "AWS/Events",
+          "metricName": "TriggeredRules",
+          "dimensions": {
+            "RuleName": [
+              "gh-archive-daily-failed"
+            ]
+          },
+          "matchExact": true,
+          "statistic": "Sum",
+          "period": "86400",
+          "label": "Failed",
+          "id": "",
+          "expression": ""
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "lineWidth": 1
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Succeeded"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "dbt build time",
+      "description": "Seconds for dbt build (raw to bronze, silver and gold) in each daily run",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "gh-archive-cloudwatch"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "gh-archive-cloudwatch"
+          },
+          "region": "us-east-1",
+          "queryMode": "Logs",
+          "queryLanguage": "CWLI",
+          "id": "",
+          "logGroupNames": [
+            "/aws/mwaa-serverless/gh-archive-daily"
+          ],
+          "expression": "filter @message like /PIPELINE_DBT_RESULT/ | parse @message /seconds\\W+(?<secs>[\\d.]+)/ | stats max(secs) as dbt_seconds by bin(1d)",
+          "statsGroups": [
+            "bin(1d)"
+          ]
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "lineWidth": 1
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Ingestion Lambda runs",
+      "description": "Runs and errors per hour. A late GH Archive file shows up as an error followed by a retry",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "gh-archive-cloudwatch"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "gh-archive-cloudwatch"
+          },
+          "region": "us-east-1",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "namespace": "AWS/Lambda",
+          "metricName": "Invocations",
+          "dimensions": {
+            "FunctionName": [
+              "gh-archive-raw-ingest"
+            ]
+          },
+          "matchExact": true,
+          "statistic": "Sum",
+          "period": "3600",
+          "label": "Runs",
+          "id": "",
+          "expression": ""
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "gh-archive-cloudwatch"
+          },
+          "region": "us-east-1",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "namespace": "AWS/Lambda",
+          "metricName": "Errors",
+          "dimensions": {
+            "FunctionName": [
+              "gh-archive-raw-ingest"
+            ]
+          },
+          "matchExact": true,
+          "statistic": "Sum",
+          "period": "3600",
+          "label": "Errors",
+          "id": "",
+          "expression": ""
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Errors"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Hourly file size",
+      "description": "Compressed size of each GH Archive file. A sudden drop means the source published less data. Files under 1 MB are not shown",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "gh-archive-cloudwatch"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "gh-archive-cloudwatch"
+          },
+          "region": "us-east-1",
+          "queryMode": "Logs",
+          "queryLanguage": "CWLI",
+          "id": "",
+          "logGroupNames": [
+            "/aws/lambda/gh-archive-raw-ingest"
+          ],
+          "expression": "filter @message like /^ok / | parse @message /\\((?<mm>\\d+),(?<kk>\\d+),(?<bb>\\d+) bytes/ | stats max(mm + kk/1000) as megabytes by bin(1h)",
+          "statsGroups": [
+            "bin(1h)"
+          ]
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "decmbytes",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Athena data scanned per day",
+      "description": "Athena costs $5 per TB scanned. Benchmark sessions also use the pipeline workgroup, so those days are higher",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "gh-archive-cloudwatch"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "gh-archive-cloudwatch"
+          },
+          "region": "us-east-1",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "namespace": "AWS/Athena",
+          "metricName": "ProcessedBytes",
+          "dimensions": {
+            "WorkGroup": [
+              "gh-archive"
+            ],
+            "QueryState": [
+              "SUCCEEDED"
+            ],
+            "QueryType": [
+              "DML"
+            ]
+          },
+          "matchExact": true,
+          "statistic": "Sum",
+          "period": "86400",
+          "label": "Pipeline and benchmark",
+          "id": "",
+          "expression": ""
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "gh-archive-cloudwatch"
+          },
+          "region": "us-east-1",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "namespace": "AWS/Athena",
+          "metricName": "ProcessedBytes",
+          "dimensions": {
+            "WorkGroup": [
+              "gh-archive-grafana"
+            ],
+            "QueryState": [
+              "SUCCEEDED"
+            ],
+            "QueryType": [
+              "DML"
+            ]
+          },
+          "matchExact": true,
+          "statistic": "Sum",
+          "period": "86400",
+          "label": "Grafana",
+          "id": "",
+          "expression": ""
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "decbytes",
+          "min": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "lineWidth": 1
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "S3 storage",
+      "description": "Raw files and the Iceberg lake. AWS updates this once a day",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "gh-archive-cloudwatch"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "gh-archive-cloudwatch"
+          },
+          "region": "us-east-1",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "namespace": "AWS/S3",
+          "metricName": "BucketSizeBytes",
+          "dimensions": {
+            "BucketName": [
+              "$raw_bucket"
+            ],
+            "StorageType": [
+              "StandardStorage"
+            ]
+          },
+          "matchExact": true,
+          "statistic": "Average",
+          "period": "86400",
+          "label": "Raw",
+          "id": "",
+          "expression": ""
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "gh-archive-cloudwatch"
+          },
+          "region": "us-east-1",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "namespace": "AWS/S3",
+          "metricName": "BucketSizeBytes",
+          "dimensions": {
+            "BucketName": [
+              "$lake_bucket"
+            ],
+            "StorageType": [
+              "StandardStorage"
+            ]
+          },
+          "matchExact": true,
+          "statistic": "Average",
+          "period": "86400",
+          "label": "Lake",
+          "id": "",
+          "expression": ""
+        }
+      ],
+      "gridPos": {
+        "x": 8,
+        "y": 20,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "decbytes",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "NAT instance",
+      "description": "The daily job reaches the internet through this instance. A failed status check triggers automatic recovery",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "gh-archive-cloudwatch"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "gh-archive-cloudwatch"
+          },
+          "region": "us-east-1",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "namespace": "AWS/EC2",
+          "metricName": "CPUUtilization",
+          "dimensions": {
+            "InstanceId": [
+              "$nat_instance"
+            ]
+          },
+          "matchExact": true,
+          "statistic": "Average",
+          "period": "3600",
+          "label": "CPU",
+          "id": "",
+          "expression": ""
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "gh-archive-cloudwatch"
+          },
+          "region": "us-east-1",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "metricEditorMode": 0,
+          "namespace": "AWS/EC2",
+          "metricName": "StatusCheckFailed",
+          "dimensions": {
+            "InstanceId": [
+              "$nat_instance"
+            ]
+          },
+          "matchExact": true,
+          "statistic": "Maximum",
+          "period": "3600",
+          "label": "Status check failed",
+          "id": "",
+          "expression": ""
+        }
+      ],
+      "gridPos": {
+        "x": 16,
+        "y": 20,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status check failed"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "max",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 13,
+      "type": "table",
+      "title": "Recent daily job steps",
+      "description": "Each step writes one result line when it finishes. A day with fewer than 4 lines did not finish",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "gh-archive-cloudwatch"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "gh-archive-cloudwatch"
+          },
+          "region": "us-east-1",
+          "queryMode": "Logs",
+          "queryLanguage": "CWLI",
+          "id": "",
+          "logGroupNames": [
+            "/aws/mwaa-serverless/gh-archive-daily"
+          ],
+          "expression": "filter @message like /_RESULT / | parse @message /\"event\":\"(?<task>[A-Z_]+)_RESULT/ | parse @message /(end_day|data_date|insight_date)\\W+(?<data_day>[\\d-]+)/ | display @timestamp, task, data_day | sort @timestamp desc | limit 28",
+          "statsGroups": []
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 24,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    }
+  ]
+}

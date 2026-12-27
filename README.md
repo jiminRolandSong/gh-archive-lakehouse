@@ -117,19 +117,7 @@ The analysis documents are also available in Korean. The generated reports are t
 
 ### Architecture
 
-```mermaid
-flowchart TD
-    GHA[GH Archive<br/>hourly JSON] -->|EventBridge + Lambda<br/>hourly| RAW[(S3 raw)]
-    RAW --> B[bronze_events<br/>Iceberg, JSON payload]
-    B -->|dbt-athena| S[silver_events<br/>silver_pr_labels]
-    S -->|dbt-athena| G[gold marts]
-    G --> AI[Claude insights]
-    G --> EX[(S3 exports)]
-    AI --> EX
-    EX --> ST[Streamlit]
-    S -.->|CTAS copy, frozen| BT[(benchmark tables<br/>per scale)]
-    BT --> EN[DuckDB, Athena,<br/>PostgreSQL]
-```
+<img src="docs/architecture/architecture.png" width="600" alt="Architecture: EventBridge and Lambda load GH Archive into S3 raw every hour. A daily MWAA Serverless job builds bronze, silver and gold Iceberg tables with dbt and Athena, then writes JSON exports and Claude insights for the Streamlit dashboard. Frozen copies of silver feed the benchmark on DuckDB, Athena and PostgreSQL.">
 
 The pipeline runs every day without a laptop: MWAA Serverless at 03:30 UTC runs `dbt build`, then table maintenance, gold exports and AI insights in parallel.
 When something breaks, the runbooks say what to do: [daily job failure](docs/runbooks/daily-job-failure.en.md), [restoring data from Iceberg snapshots](docs/runbooks/iceberg-restore.en.md).

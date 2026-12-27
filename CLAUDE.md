@@ -100,6 +100,7 @@ infra/terraform/   AWS 리소스 (측정용 EC2 모듈 포함)
 docs/
   phase0-design.md
   adr/
+  architecture/    README 구성도. architecture.py(Diagrams)가 PNG 두 개(영어·한국어)를 만든다. 구성이 바뀌면 함께 다시 만든다
   spike/           1단계 스파이크 결과
 bench/spike/       1단계 스파이크용 측정 스크립트 (크기표 등)
 ```

@@ -31,3 +31,7 @@
 - **Retries:** a failed function run is retried twice by Lambda's async retry (about 1 and 2 minutes later); the schedule's 2 retries only cover failures to deliver the request to the Lambda.
 - **Failure alerts:** if the Lambda errors 3 times in an hour (the first try + both retries fail), a CloudWatch alarm → SNS → email (same address as Budgets). A failed first try alone doesn't alert. Gaps are filled with `ingestion/backfill.py`.
 - The execution role can only write, delete multipart pieces and check sizes (GetObject) under `raw/` in the raw bucket, and write logs. It has no delete permission (the raw bucket has no versioning and holds the July benchmark source data).
+
+## Revision (2026-12-28)
+- **An alert for stopped ingestion is added.** If the Lambda runs 0 times for 3 hours in a row, the alarm `gh-archive-ingest-stopped` → the same SNS topic → email. Another email arrives when it runs again. If the schedule is off or can't call the Lambda, there are 0 errors, so the failure alert above could not detect it.
+- **Why 3 hours:** the Lambda runs once every hour. One late run doesn't trigger it, and in most cases there is still time to fill the gap before the next daily job. As of 2026-12-28, the last 28 days (672 hours) had no hour without a run.

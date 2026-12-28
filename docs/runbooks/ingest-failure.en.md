@@ -8,9 +8,9 @@ This is a translation of the Korean original; if the two differ, the Korean vers
 
 ## 0. How you find out
 - SNS email: the `gh-archive-ingest-failed` alarm, sent when the Lambda errors 3 times within an hour (first try + 2 retries).
+- SNS email: the `gh-archive-ingest-stopped` alarm, sent when the Lambda has not run at all for 3 hours in a row. There is no error log, so first check that the EventBridge Scheduler schedule `gh-archive-hourly` is enabled. An OK email arrives when it runs again.
 - `Files ingested (24 h)` in the Grafana dashboard `GH Archive Pipeline` is below 23.
 - **The daily job does not report this problem.** If an hourly file is missing, dbt reads the files that exist and succeeds. That day's counts are simply too low.
-- If the schedule stops and the Lambda is never called, there are no errors, so no email is sent. Only Grafana shows it.
 
 ## 1. Find which hour is missing and why
 In CloudWatch Logs `/aws/lambda/gh-archive-raw-ingest`, open the errors from around the time of the email. The Lambda fetches the **previous hour's** file at 15\~20 minutes past every hour (UTC). For example, if it failed at 07:15, the missing file is hour 06.
@@ -25,6 +25,7 @@ aws s3 ls "s3://<raw bucket>/raw/year=YYYY/month=MM/day=DD/" --recursive
 |---|---|---|
 | `HTTP Error 404` | GH Archive has not published that hour yet | Step 2 a few hours later. If it stays 404, the source doesn't have that hour |
 | Timeout, connection error, `크기 불일치` (size mismatch) | The download was cut off | Step 2 right away |
+| No error log (`ingest-stopped` email) | The schedule is off or could not call the Lambda | Check it with `aws scheduler get-schedule --region us-east-1 --name gh-archive-hourly`, fix it in Terraform, then step 2 |
 | `AccessDenied` or another permission error | The role or bucket settings changed | Fix it in Terraform, then step 2 |
 
 ## 2. Fill the missing hour

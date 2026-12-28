@@ -7,9 +7,9 @@
 
 ## 0. 알게 되는 경로
 - SNS 메일: `gh-archive-ingest-failed` 알람. 한 시간 안에 Lambda 오류가 3번(처음 + 재시도 2회)이면 온다.
+- SNS 메일: `gh-archive-ingest-stopped` 알람. Lambda가 3시간 연속 한 번도 실행되지 않으면 온다. 오류 로그가 없으므로 EventBridge Scheduler 일정 `gh-archive-hourly`가 켜져 있는지부터 본다. 다시 실행되면 OK 메일이 온다.
 - Grafana `GH Archive Pipeline`의 `Files ingested (24 h)`가 23보다 작다.
 - **매일 작업은 이 문제를 알려 주지 않는다.** 시간 파일이 빠져도 dbt는 있는 파일만 읽고 성공한다. 그날 건수만 적게 나온다.
-- 일정이 멈춰 Lambda가 아예 불리지 않으면 오류도 없어서 메일이 오지 않는다. 이때는 Grafana에서만 보인다.
 
 ## 1. 어느 시간이 왜 빠졌는지 본다
 CloudWatch Logs `/aws/lambda/gh-archive-raw-ingest`에서 메일이 온 무렵의 오류를 연다. Lambda는 매시 15\~20분(UTC)에 **직전 시간** 파일을 받는다. 예: 07:15에 실패했으면 빠진 파일은 06시다.
@@ -24,6 +24,7 @@ aws s3 ls "s3://<raw 버킷>/raw/year=YYYY/month=MM/day=DD/" --recursive
 |---|---|---|
 | `HTTP Error 404` | GH Archive가 아직 그 시간 파일을 올리지 않았다 | 몇 시간 뒤 2번. 계속 404면 원본에 없는 시간이다 |
 | 시간 초과, 연결 오류, `크기 불일치` | 받다가 끊겼다 | 바로 2번 |
+| 오류 로그가 없음 (`ingest-stopped` 메일) | 일정이 꺼졌거나 Lambda를 부르지 못했다 | `aws scheduler get-schedule --region us-east-1 --name gh-archive-hourly`로 상태를 보고 Terraform으로 고친 뒤 2번 |
 | `AccessDenied` 등 권한 오류 | 역할이나 버킷 설정이 바뀌었다 | Terraform으로 고친 뒤 2번 |
 
 ## 2. 빠진 시간을 채운다

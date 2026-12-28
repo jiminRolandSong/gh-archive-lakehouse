@@ -250,6 +250,7 @@ resource "aws_cloudwatch_dashboard" "main" {
           title = "알람"
           alarms = [
             aws_cloudwatch_metric_alarm.ingest_failed.arn,
+            aws_cloudwatch_metric_alarm.ingest_stopped.arn,
             aws_cloudwatch_metric_alarm.daily_missed.arn,
             aws_cloudwatch_metric_alarm.nat_recover.arn,
             aws_cloudwatch_metric_alarm.nat_reboot.arn,

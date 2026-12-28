@@ -16,6 +16,7 @@ state는 `bootstrap/`이 만든 S3 버킷에 두고 S3 네이티브 잠금(`use_
 | 매시 수집 일정 `gh-archive-hourly` (EventBridge Scheduler) | **import**. 매시 15분(UTC), 대상은 아래 새 Lambda와 Terraform 역할 `gh-archive-ingest-scheduler` | 0 |
 | 수집 Lambda `gh-archive-raw-ingest` (zip, arm64, 512MB) + 실행 역할 + 로그 그룹(30일) | 새로 만듦. raw 버킷 `raw/`에 쓰기만, 실패 시 2회 재시도 | 월 1달러 미만 (하루 24회) |
 | 실패 알림: 알람 `gh-archive-ingest-failed` → SNS `gh-archive-ingest-alerts` → 이메일 | 새로 만듦. 한 시간에 오류 3번(재시도까지 실패)이면 메일. apply 뒤 확인 메일의 링크를 눌러야 함 | 0 |
+| 수집 멈춤 알림: 알람 `gh-archive-ingest-stopped` → 같은 SNS → 이메일 | 새로 만듦. Lambda 실행이 3시간 연속 0번이면 메일, 다시 실행되면 한 번 더 메일 (ADR-002 개정) | 월 $0.1 이하 |
 | 매일 작업 네트워크: VPC `10.40.0.0/16`, 사설 서브넷 2개, S3 게이트웨이 엔드포인트 | 새로 만듦 (ADR-003) | 0 |
 | NAT 인스턴스 t4g.nano + 공인 IPv4 + gp3 8GB, 자동 복구·재부팅 알람 | 새로 만듦. 인바운드는 VPC 안에서만 | 월 약 $7 (항상 켜짐) |
 | MWAA 실행 역할 `gh-archive-pipeline-mwaa`, 코드 버킷 `gh-archive-mwaa-<계정 ID>`(버전 관리, 옛 버전 30일) | 새로 만듦 | 0 |

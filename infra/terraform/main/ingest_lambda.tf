@@ -126,6 +126,25 @@ resource "aws_cloudwatch_metric_alarm" "ingest_failed" {
   alarm_actions       = [aws_sns_topic.ingest_alerts.arn]
 }
 
+# 일정이 멈춰 Lambda가 아예 불리지 않으면 오류도 없어서 위 알람이 울리지 않는다. 그 경우를 잡는다.
+# 실행이 0번이면 지표가 기록되지 않으므로, 지표가 없는 시간을 "멈춤"으로 센다 (treat_missing_data).
+resource "aws_cloudwatch_metric_alarm" "ingest_stopped" {
+  alarm_name          = "gh-archive-ingest-stopped"
+  alarm_description   = "수집 Lambda가 3시간 연속 한 번도 실행되지 않았다. EventBridge Scheduler 일정 gh-archive-hourly를 확인하고 docs/runbooks/ingest-failure.md대로 채운다."
+  namespace           = "AWS/Lambda"
+  metric_name         = "Invocations"
+  dimensions          = { FunctionName = aws_lambda_function.ingest.function_name }
+  statistic           = "Sum"
+  period              = 3600
+  evaluation_periods  = 3
+  datapoints_to_alarm = 3
+  comparison_operator = "LessThanThreshold"
+  threshold           = 1
+  treat_missing_data  = "breaching"
+  alarm_actions       = [aws_sns_topic.ingest_alerts.arn]
+  ok_actions          = [aws_sns_topic.ingest_alerts.arn]
+}
+
 # ---------- 일정이 Lambda를 부를 때 쓰는 역할 ----------
 # 콘솔이 만든 v1 역할(Amazon_EventBridge_Scheduler_LAMBDA_...) 대신 쓴다.
 

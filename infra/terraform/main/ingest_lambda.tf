@@ -14,6 +14,10 @@ data "archive_file" "ingest" {
   type        = "zip"
   source_file = "${path.module}/../../../ingestion/lambda_function.py"
   output_path = "${path.module}/.build/ingest_lambda.zip"
+
+  # zip에는 파일 권한도 들어가고, 기본값은 Windows(0666)와 Linux(0644)가 다르다. 정해 두지 않으면
+  # 코드가 같아도 해시가 달라 CI plan에 Lambda 변경이 늘 나온다. 0666은 지금 배포된 zip의 값이다.
+  output_file_mode = "0666"
 }
 
 # ---------- 실행 역할: raw 버킷의 raw/ 아래에 쓰기와 로그만 ----------

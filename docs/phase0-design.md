@@ -22,7 +22,7 @@
 
 | # | 결정 | 한 줄 이유 | ADR |
 |---|---|---|---|
-| 1 | 쓰기 엔진 = **Athena**, 카탈로그 = **Glue**, 컴팩션 = Athena `OPTIMIZE` | Iceberg가 처음이라 불확실한 도구를 줄인다. dbt-athena가 가장 성숙했고 비용은 무시할 수준 | 001 |
+| 1 | 쓰기 엔진 = **Athena**, 카탈로그 = **Glue**, 컴팩션 = Athena `OPTIMIZE` (2026-11-29 매일 작업에서 뺌, ADR-024) | Iceberg가 처음이라 불확실한 도구를 줄인다. dbt-athena가 가장 성숙했고 비용은 무시할 수준 | 001 |
 | 2 | 수집 = **EventBridge → Lambda → S3** (Airflow에서 분리) | 노트북이 꺼져도 수집이 끊기지 않는다. 변환은 늦게 돌아도 따라잡는다 | 002 |
 | 3 | 변환 오케스트레이션 = **MWAA Serverless + 사설 VPC + NAT 인스턴스** (스파이크 결과로 승인, 3단계에서 NAT 경로 확인 실패 시 GitHub Actions), dbt는 **하루 1회** | Airflow를 AWS 안에서 유지. 기본 네트워크로는 Athena·Glue에 닿지 않고 인사이트에 인터넷이 필요해 NAT 인스턴스(월 약 $7)를 둔다. 대시보드가 일 단위라 매시 실행은 불필요 | 003, 015 |
 | 4 | 계층 = **bronze + silver + gold(기존 마트)** | 원본 보존 + "JSON vs 타입 컬럼" 실험이 공짜로 생긴다 | 004 |
@@ -30,7 +30,7 @@
 | 6 | silver = **silver_events + silver_pr_labels**, 쿼리가 쓰는 칸만. event_id는 string | 쓰지 않는 칸은 넣지 않는다. 라벨 리스트는 평평한 별도 테이블로 | 006 |
 | 7 | 파티션 = **`day(created_at)`** | 모든 쿼리가 날짜 기준. 증분 merge가 최근 1\~2일만 건드림 | 006 |
 | 8 | 정렬 = **없음** (실험 변수로만) | Athena 정렬 지원이 불확실. 측정한 뒤에 기본값으로 올릴지 결정 | 007 |
-| 9 | 컴팩션 = **매일, 어제 파티션만** / 스냅샷 = **7일 보관** | 규칙이 단순하다. 7일이면 잘못된 dbt 실행을 되돌리는 장애 대응이 가능 | 007 |
+| 9 | 컴팩션 = **매일, 어제 파티션만** (2026-11-29 뺌: 파티션마다 이미 파일 1개, ADR-024) / 스냅샷 = **7일 보관** | 규칙이 단순하다. 7일이면 잘못된 dbt 실행을 되돌리는 장애 대응이 가능 | 007 |
 | 10 | 엔진 = **DuckDB + Athena + PostgreSQL(힙 / 인덱스 두 버전)** + **Snowflake 네이티브 기준값(Q1\~Q4)**. Trino 제외, Snowflake의 Iceberg 읽기는 하지 않음 (Snowflake 제거, ADR-027) | PG 인덱스(BRIN·B-tree) = "행 저장소가 어디까지 따라오나" (DBRE 이야기). Snowflake 기준값 = "옮기기 전과 후" | 008, 015 |
 | 11 | 규모 = **XS(1시간)/S(1일)/M(7일)/L(30일)**, 기간 = **2026년 7월 고정** (10월에서 변경), 엔진 3개 모두 4단계 | 재현성을 위해 과거 기간을 고정. L이 있어야 월 코호트와 규모 확장을 볼 수 있음. 8월 중순 이후 GH Archive 수집이 불안정 | 009, 016 |
 | 12 | 측정 = **콜드 3회 + 웜 5회(웜업 1회 제외), 중앙값**, 쿼리 순서 섞기, 결과 캐시 항상 끔 | 웜만 재면 노트북 엔진이 유리하게 왜곡된다 | 010 |
@@ -68,7 +68,7 @@ Streamlit + Claude 인사이트 (기능 추가 없음, 데이터 소스 연결�
 
 카탈로그: AWS Glue
 오케스트레이션: MWAA Serverless (사설 VPC + NAT 인스턴스, ADR-003)
-  - 매일 1회: dbt build (증분) → OPTIMIZE(어제 파티션) → VACUUM(7일) → Claude 인사이트
+  - 매일 1회: dbt build (증분) → VACUUM(7일)·gold 내보내기·Claude 인사이트를 나란히 (ADR-024~026)
 벤치마크: bench/ → DuckDB(EC2 로컬 사본), Athena(S3), PostgreSQL(EC2에 적재, 힙 / 인덱스)
   - 정식 측정 환경: EC2 m7i.xlarge (측정할 때만 생성), 개발은 노트북 (ADR-017)
 기준값: Snowflake 네이티브 테이블 (제거 전 1회 측정)
@@ -124,7 +124,7 @@ Streamlit + Claude 인사이트 (기능 추가 없음, 데이터 소스 연결�
 - 원천: `PullRequestEvent` 중 `action = 'labeled'`의 `payload.labels`를 펼친다. `payload.labels`는 그 시점 PR의 라벨 전체다 (ADR-016).
 
 ### 유지 관리
-- 매일: 어제 파티션 `OPTIMIZE ... REWRITE DATA USING BIN_PACK` → `VACUUM` (스냅샷 7일 보관)
+- 매일: `VACUUM` (스냅샷 7일 보관). `OPTIMIZE`는 합칠 파일이 없어서 2026-11-29에 뺐다 (ADR-024)
 - 목표 파일 크기: Iceberg 기본값 512MB (실측 후 조정)
 
 ---

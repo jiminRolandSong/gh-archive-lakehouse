@@ -1,6 +1,6 @@
 """매일 작업 (MWAA Serverless, ADR-003, ADR-024).
 
-daily.yaml의 PythonOperator가 부르는 함수 세 개.
+daily.yaml의 PythonOperator가 부르는 함수 네 개. dbt_build 뒤에 나머지 셋이 나란히 돈다.
 - dbt_build:         번들한 dbt-athena로 `dbt build` (raw → bronze → silver 하루 교체, gold 90일 재계산)
 - maintain_tables:   하루씩 쌓는 Iceberg 테이블에 VACUUM (7일보다 오래된 스냅샷과 안 쓰는 파일 정리)
 - generate_insights: gold 마트 → Claude API → S3 JSON (insights_generator.py, ADR-025)

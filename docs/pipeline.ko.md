@@ -40,7 +40,7 @@ dbt_build ──┬─ maintain_tables    VACUUM, 스냅샷 7일 보관
 - OPTIMIZE 단계는 없습니다: 하루를 append 한 번으로 쓰므로 파티션마다 처음부터 파일이 1개입니다 ([ADR-024](adr/024-daily-workflow.md)).
   나중에 벤치마크에서 이 결정의 부작용이 드러났습니다: 그 파일 하나에 행 그룹도 1개입니다 (레이아웃 실험 E2, [결과](phase5-layout-results.md)).
 - 작업은 사설 VPC에서 돕니다. NAT 인스턴스 1대로 Athena·Glue·Claude API에 나가고, S3는 무료 게이트웨이 엔드포인트로 갑니다 ([ADR-003](adr/003-transform-orchestration-mwaa-serverless.md)).
-- 실행이 실패하거나 26시간 동안 성공한 실행이 없으면 SNS 메일이 옵니다. CloudWatch 대시보드: `gh-archive`.
+- 실행이 실패하거나 26시간 동안 성공한 실행이 없으면 SNS 메일이 옵니다. 수집도 재시도까지 실패하거나 3시간 동안 한 번도 실행되지 않으면 메일이 옵니다 ([ADR-002](adr/002-ingestion-eventbridge.md)). CloudWatch 대시보드: `gh-archive`.
 - 코드 묶음: `orchestration/mwaa/build_bundle.py`로 만들어 손으로 올립니다. 배포 절차: [`orchestration/mwaa/README.md`](../orchestration/mwaa/README.md).
 - 런북: [매일 작업이 실패했을 때](runbooks/daily-job-failure.md) (2026-12-06 인사이트 실패 사례 포함), [수집이 실패해 시간 파일이 빠졌을 때](runbooks/ingest-failure.md), [잘못 쓴 데이터를 Iceberg 스냅샷으로 되돌리기](runbooks/iceberg-restore.md).
 

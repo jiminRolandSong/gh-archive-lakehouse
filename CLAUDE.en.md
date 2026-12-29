@@ -28,7 +28,7 @@ GH Archive ─(EventBridge hourly)→ Lambda ─→ S3 raw/year=/month=/day=/hou
                                               ▼
                        gold: 4 existing marts + daily_insights → Streamlit
 Catalog: AWS Glue
-Orchestration: MWAA Serverless (ADR-003, private VPC + NAT instance. dbt runs as a subprocess) — once a day: dbt build → OPTIMIZE → VACUUM → insights
+Orchestration: MWAA Serverless (ADR-003, private VPC + NAT instance. dbt runs as a subprocess) — once a day: dbt build → (VACUUM, gold exports and insights in parallel)
 Benchmark engines: DuckDB (local copy on EC2) · Athena (S3) · PostgreSQL (EC2, heap / index versions)
 Measurement environment: development on the laptop (XS, S), official measurements on EC2 m7i.xlarge (created only for measuring, ADR-017)
 Baseline: Snowflake native tables Q1–Q4 (once, before removal)
@@ -38,7 +38,7 @@ Baseline: Snowflake native tables Q1–Q4 (once, before removal)
 - Write engine Athena, catalog Glue (ADR-001)
 - The Lambda only uploads to S3. No Snowflake code is kept (ADR-002, 008)
 - silver has only the columns the benchmark queries use. event_id is a string (ADR-006)
-- Partition `day(created_at)`, no sort, daily compaction of yesterday's partition, snapshots kept 7 days (ADR-006, 007)
+- Partition `day(created_at)`, no sort, no compaction (each day is written at once, so one file per partition), snapshots kept 7 days (ADR-006, 007, 024)
 - dbt incremental = DELETE a date range (`start_day`, `end_day`, default yesterday) in a pre_hook, then append. It also reads the next day's 00–02 hour files and filters by created_at. bronze and silver have `full_refresh=false`. silver_pr_labels is also partitioned by day (ADR-022)
 - gold marts recompute only the 90 days (`gold_window_days`) up to the latest data date, every day. The v1 mart logic was ported to Athena syntax (ADR-023)
 - Daily job = MWAA Serverless `gh-archive-daily` at 03:30 UTC: `dbt_build` (the day before the scheduled date, dates passed directly to dbt) → `maintain_tables` (VACUUM 7 days). No OPTIMIZE (one file per partition). Terraform creates the workflow as a CloudFormation stack; a person builds and uploads the code zip with `build_bundle.py`. Failure events or no success for 26 hours → SNS email, dashboard `gh-archive` (ADR-024)

@@ -33,7 +33,7 @@
 | 9 | 컴팩션 = **매일, 어제 파티션만** (2026-11-29 뺌: 파티션마다 이미 파일 1개, ADR-024) / 스냅샷 = **7일 보관** | 규칙이 단순하다. 7일이면 잘못된 dbt 실행을 되돌리는 장애 대응이 가능 | 007 |
 | 10 | 엔진 = **DuckDB + Athena + PostgreSQL(힙 / 인덱스 두 버전)** + **Snowflake 네이티브 기준값(Q1\~Q4)**. Trino 제외, Snowflake의 Iceberg 읽기는 하지 않음 (Snowflake 제거, ADR-027) | PG 인덱스(BRIN·B-tree) = "행 저장소가 어디까지 따라오나" (DBRE 이야기). Snowflake 기준값 = "옮기기 전과 후" | 008, 015 |
 | 11 | 규모 = **XS(1시간)/S(1일)/M(7일)/L(30일)**, 기간 = **2026년 7월 고정** (10월에서 변경), 엔진 3개 모두 4단계 | 재현성을 위해 과거 기간을 고정. L이 있어야 월 코호트와 규모 확장을 볼 수 있음. 8월 중순 이후 GH Archive 수집이 불안정 | 009, 016 |
-| 12 | 측정 = **콜드 3회 + 웜 5회(웜업 1회 제외), 중앙값**, 쿼리 순서 섞기, 결과 캐시 항상 끔 | 웜만 재면 노트북 엔진이 유리하게 왜곡된다 | 010 |
+| 12 | 측정 = **콜드 5회(처음 결정은 3회, ADR-030) + 웜 5회(웜업 1회 제외), 중앙값**, 쿼리 순서 섞기, 결과 캐시 항상 끔 | 웜만 재면 노트북 엔진이 유리하게 왜곡된다 | 010, 030 |
 | 13 | 데이터 위치 = **DuckDB·PG는 측정용 EC2의 로컬 디스크 사본, Athena는 S3** + DuckDB로 "로컬 vs S3" 1회 비교 (리전 내부) | 엔진이 아니라 네트워크를 재는 일을 막고, 네트워크 비중을 숫자로 제시 | 011, 017 |
 | 14 | DuckDB·PG 비용 = **측정에 실제로 쓴 EC2(m7i.xlarge) 요금 × 실행 시간** | 0원 표기는 "다 로컬로 하면 되지 않나"라는 반론에 답할 수 없다. 환산이 아니라 실제 요금 | 012, 017 |
 | 15 | 실험 = **E1\~E5** (E6 스냅샷 누적 제외) | E1\~E5로 핵심 원리를 모두 다룬다. E6은 기다리는 시간이 길다 | 013 |
@@ -90,7 +90,7 @@ Streamlit + Claude 인사이트 (기능 추가 없음, 데이터 소스 연결�
 | 오케스트레이션 | 로컬 docker compose Airflow, 매시 실행, DAG 안에 Snowflake profile 직접 작성 | MWAA Serverless (YAML DAG, 사설 VPC + NAT 인스턴스), **하루 1회**. NAT 경로 확인 실패 시 GitHub Actions. 로컬 Airflow는 개발·백필 용도로만 |
 | Snowflake 실험 코드 | `analyses/snowlake_setup/` (Stream/Task) | 새 저장소로 가져오지 않음 |
 | 저장소 | `gh-archive-dbt` (v1) | `gh-archive-lakehouse` (새 저장소). v1은 기준값 측정 뒤 보관 처리 검토 |
-| Streamlit | Snowflake 연결 | 새 소스 연결 (§8 미결정) |
+| Streamlit | Snowflake 연결 | 매일 작업이 S3에 내보낸 JSON을 읽음 (ADR-026) |
 | 인프라 | 수동 생성 | Terraform (S3, Glue, Athena workgroup, Lambda, EventBridge, IAM, Budgets, 측정용 EC2) |
 | CI | 없음 | GitHub Actions (lint, pytest, XS 규모 dbt build) |
 | 벤치마크 | 없음 | `bench/` 신규 |
@@ -114,7 +114,7 @@ Streamlit + Claude 인사이트 (기능 추가 없음, 데이터 소스 연결�
 | repo_id | bigint |
 | repo_name | string |
 
-### silver_pr_labels (파티션은 실제 크기 측정 후 결정)
+### silver_pr_labels (`day(created_at)` 파티션, ADR-022)
 | 칸 | 타입 |
 |---|---|
 | event_id, created_at, repo_id, repo_name, actor_id | silver_events와 동일 |
@@ -183,7 +183,7 @@ Q3의 쿼리 ID는 `q3_language_trends` 그대로다. SQL 파일과 지난 결�
 **이벤트 구성:** 2026년 7월은 PushEvent가 93.7%, WatchEvent(별)는 하루 약 1,300건이다 (상류 수집 감소 영향으로 추정). Q1 순위 기준은 별 수 대신 7일 고유 기여자 합으로 바꿨다 (ADR-021).
 
 ### 측정 규칙
-- 콜드 3회, 웜 5회(웜업 1회 제외), **중앙값** + 최소·최대
+- 콜드 5회(2026-12-05 결과까지는 3회, ADR-030), 웜 5회(웜업 1회 제외), **중앙값** + 최소·최대
 - 쿼리 순서는 라운드마다 섞고, 엔진은 동시에 실행하지 않는다
 - **결과 캐시는 항상 끈다**
 - 수집 지표: 클라이언트 측 실행 시간, 엔진 보고 실행 시간, 스캔 바이트, 스캔·건너뛴 파일 수(가능한 엔진만)
@@ -305,7 +305,7 @@ Q3의 쿼리 ID는 `q3_language_trends` 그대로다. SQL 파일과 지난 결�
 
 | 항목 | 결정 시점 |
 |---|---|
-| Streamlit이 gold를 읽는 방법 (Athena 직접 조회 vs 다른 방식) | 3단계 시작 시 |
+| ~~Streamlit이 gold를 읽는 방법 (Athena 직접 조회 vs 다른 방식)~~ | ✅ 결정: 매일 작업이 S3에 내보낸 JSON만 읽는다 (ADR-026) |
 | ~~Lambda 리전 (현재 us-east-1, 서울 이전 여부)~~ | ✅ 결정: us-east-1 유지 (ADR-020) |
 | ~~silver_pr_labels 파티션 (월 단위 vs 없음)~~ | ✅ 결정: day(created_at). 날짜 범위 교체가 삭제 파일 없이 처리되게 (ADR-022) |
 | ~~노트북 엔진 비용 환산 기준 인스턴스~~ | ✅ 결정: 측정용 EC2 m7i.xlarge 실제 요금 (ADR-017) |

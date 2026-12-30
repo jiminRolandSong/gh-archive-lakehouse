@@ -28,7 +28,7 @@ state는 `bootstrap/`이 만든 S3 버킷에 두고 S3 네이티브 잠금(`use_
 | CloudWatch 대시보드 `gh-archive` | 새로 만듦. 알람·매일 작업·수집 Lambda·Athena 스캔·NAT·작업 결과 로그 | 0 (대시보드 3개까지 무료) |
 | 측정용 EC2 m7i.xlarge + gp3 100GB, 전용 VPC (`create_bench_ec2 = true`일 때만) | 새로 만듦. SSM 접속, 인바운드 없음, 3시간 뒤 자동 중지 | 켜 둔 시간 × $0.2016 + 디스크 |
 
-v1 Lambda `gh-archive-ingestion`은 가져오지 않는다 (비밀값이 state에 남음, ADR-020 §2). 새 Lambda로 대체했고, 3단계 7번에서 지운다.
+v1 Lambda `gh-archive-ingestion`은 가져오지 않는다 (비밀값이 state에 남음, ADR-020 §2). 새 Lambda로 대체했고, 2026-11-29에 지웠다 (ADR-027).
 
 ## 사용법 (사람이 실행, PowerShell, 저장소 루트)
 

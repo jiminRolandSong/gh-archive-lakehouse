@@ -188,7 +188,7 @@ Pipeline status on the [public Grafana dashboard](https://orangehallway460.grafa
 
 ### Key design decisions
 
-Each decision has an ADR with the alternatives I rejected ([docs/adr/](docs/adr/README.md), 36 records).
+Each decision has an ADR with the alternatives I rejected ([docs/adr/](docs/adr/README.md)).
 
 | Decision | Why | ADR |
 |---|---|---|

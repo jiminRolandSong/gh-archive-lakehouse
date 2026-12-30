@@ -188,7 +188,7 @@ SQL은 [`bench/queries/v1/`](bench/queries/v1/)에 동결되어 있습니다. Q3
 
 ### 주요 설계 결정
 
-결정마다 버린 대안과 함께 ADR로 남겼습니다 ([docs/adr/](docs/adr/README.md), 36개).
+결정마다 버린 대안과 함께 ADR로 남겼습니다 ([docs/adr/](docs/adr/README.md)).
 
 | 결정 | 이유 | ADR |
 |---|---|---|

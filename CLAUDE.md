@@ -43,7 +43,7 @@ GH Archive ─(EventBridge 매시)→ Lambda ─→ S3 raw/year=/month=/day=/hou
 - gold 마트는 가장 최근 데이터 날짜를 포함한 90일(`gold_window_days`)만 매일 다시 계산한다. v1 마트 로직을 Athena 문법으로 옮겼다 (ADR-023)
 - 매일 작업 = MWAA Serverless `gh-archive-daily` 03:30 UTC: `dbt_build`(실행 예정일의 전날, 날짜를 dbt에 직접 넘김) → `maintain_tables`(VACUUM 7일). OPTIMIZE 없음(파티션당 파일 1개). 워크플로는 Terraform이 CloudFormation 스택으로, 코드 zip은 사람이 `build_bundle.py`로 빌드·업로드. 실패 이벤트·26시간 성공 없음 → SNS 메일, 대시보드 `gh-archive` (ADR-024)
 - 매일 인사이트 = `generate_insights`(dbt_build 뒤, maintain_tables와 나란히): gold 마트 3개 → Claude API(`claude-sonnet-5-5`, urllib) → `s3://<lake>/exports/insights/latest.json`·날짜별 파일. API 키는 SSM SecureString `/gh-archive/anthropic-api-key` (사람이 CLI로, Terraform 밖) (ADR-025)
-- Streamlit = 매일 작업 `export_gold`가 쓴 `exports/gold/*.json`과 인사이트 `latest.json`만 읽음. 읽기 전용 IAM 사용자 `gh-archive-streamlit`(exports/* GetObject만, 키는 CLI로 만들어 Streamlit Secrets에). 생성 버튼 없음, Community Cloud 새 앱 (ADR-026). 예외로 Benchmark 탭은 저장소의 `bench/report/output/second_round/dashboard.json`을 읽는다 (ADR-035)
+- Streamlit = 매일 작업 `export_gold`가 쓴 `exports/gold/*.json`과 인사이트(`latest.json`, 지난 날짜는 날짜별 파일, 12-05부터, ADR-037)만 읽음. 읽기 전용 IAM 사용자 `gh-archive-streamlit`(exports/* GetObject만, 키는 CLI로 만들어 Streamlit Secrets에). 생성 버튼 없음, Community Cloud 새 앱 (ADR-026). 예외로 Benchmark 탭은 저장소의 `bench/report/output/second_round/dashboard.json`을 읽는다 (ADR-035)
 - Grafana Cloud 대시보드 2개: `GH Archive Pipeline`(CloudWatch), `GH Archive Activity`(gold 마트, Athena). 접근 키 없이 읽기 전용 역할 `gh-archive-grafana`를 빌려준다. 전용 workgroup `gh-archive-grafana`(쿼리당 100MB), 자동 새로고침 없음, 알림은 CloudWatch·SNS 그대로 (ADR-036)
 - dbt는 하루 1회 실행한다 (ADR-015)
 - Trino는 사용하지 않는다. Snowflake는 **제거 전 기준값 측정(Q1\~Q4) 용도로만** 쓰고, 그 뒤 파이프라인에서 완전히 제거한다 (ADR-008, 015)
@@ -162,7 +162,7 @@ bench/spike/       1단계 스파이크용 측정 스크립트 (크기표 등)
 
 ## 7. 범위 밖 (하지 않는 것)
 
-- Streamlit과 Claude 인사이트에 새 기능 추가 (예외: Benchmark 탭, ADR-035)
+- Streamlit과 Claude 인사이트에 새 기능 추가 (예외: Benchmark 탭 ADR-035, 지난 인사이트 날짜 선택 ADR-037)
 - Trino, Spark 도입. Snowflake를 기준값 측정 외 용도로 사용
 - 요청받지 않은 엔진, 카탈로그, 실험 추가 (E6 스냅샷 누적 실험은 제외됨)
 - 측정 대상 코드의 성능 최적화

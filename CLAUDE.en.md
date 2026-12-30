@@ -43,7 +43,7 @@ Baseline: Snowflake native tables Q1–Q4 (once, before removal)
 - gold marts recompute only the 90 days (`gold_window_days`) up to the latest data date, every day. The v1 mart logic was ported to Athena syntax (ADR-023)
 - Daily job = MWAA Serverless `gh-archive-daily` at 03:30 UTC: `dbt_build` (the day before the scheduled date, dates passed directly to dbt) → `maintain_tables` (VACUUM 7 days). No OPTIMIZE (one file per partition). Terraform creates the workflow as a CloudFormation stack; a person builds and uploads the code zip with `build_bundle.py`. Failure events or no success for 26 hours → SNS email, dashboard `gh-archive` (ADR-024)
 - Daily insights = `generate_insights` (after dbt_build, in parallel with maintain_tables): 3 gold marts → Claude API (`claude-sonnet-5-5`, urllib) → `s3://<lake>/exports/insights/latest.json` and per-date files. API key in SSM SecureString `/gh-archive/anthropic-api-key` (set by a person with the CLI, outside Terraform) (ADR-025)
-- Streamlit = reads only the `exports/gold/*.json` written by the daily task `export_gold` and the insights `latest.json`. Read-only IAM user `gh-archive-streamlit` (GetObject on exports/* only; key created with the CLI and stored in Streamlit Secrets). No generate button, new Community Cloud app (ADR-026). Exception: the Benchmark tab reads `bench/report/output/second_round/dashboard.json` in the repository (ADR-035)
+- Streamlit = reads only the `exports/gold/*.json` written by the daily task `export_gold` and the insights (`latest.json`; past dates from the per-date files, from 12-05, ADR-037). Read-only IAM user `gh-archive-streamlit` (GetObject on exports/* only; key created with the CLI and stored in Streamlit Secrets). No generate button, new Community Cloud app (ADR-026). Exception: the Benchmark tab reads `bench/report/output/second_round/dashboard.json` in the repository (ADR-035)
 - Two Grafana Cloud dashboards: `GH Archive Pipeline` (CloudWatch) and `GH Archive Activity` (gold marts through Athena). No access key: Grafana assumes the read-only role `gh-archive-grafana`. Separate workgroup `gh-archive-grafana` (100 MB per query), no auto-refresh, alerts stay with CloudWatch and SNS (ADR-036)
 - dbt runs once a day (ADR-015)
 - Trino is not used. Snowflake is used **only for the baseline measurement (Q1–Q4) before removal**, then removed from the pipeline completely (ADR-008, 015)
@@ -162,7 +162,7 @@ bench/spike/       Measurement scripts for the phase 1 spike (size table, etc.)
 
 ## 7. Out of scope (what we don't do)
 
-- New features in Streamlit or the Claude insights (exception: the Benchmark tab, ADR-035)
+- New features in Streamlit or the Claude insights (exceptions: the Benchmark tab, ADR-035; the date picker for past insights, ADR-037)
 - Adopting Trino or Spark. Using Snowflake for anything but the baseline measurement
 - Adding engines, catalogs or experiments that were not requested (the E6 snapshot accumulation experiment was dropped)
 - Optimizing the performance of the code being measured

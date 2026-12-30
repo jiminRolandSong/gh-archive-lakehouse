@@ -43,3 +43,4 @@ The Korean files are the source; the `.en.md` files are English translations.
 | ADR-034 | Rename the gold mart `mart_language_trends` to `mart_activity_trends` (the Q3 query ID stays) | [English](034-rename-activity-trends-mart.en.md) | [한국어](034-rename-activity-trends-mart.md) |
 | ADR-035 | Add a benchmark results tab to the dashboard, read from a JSON file in the repository | [English](035-benchmark-tab.en.md) | [한국어](035-benchmark-tab.md) |
 | ADR-036 | Watch the pipeline and the gold marts in Grafana Cloud, through a read-only role without access keys | [English](036-grafana-dashboards.en.md) | [한국어](036-grafana-dashboards.md) |
+| ADR-037 | Let the dashboard show insights from past dates with a date picker | [English](037-past-insights.en.md) | [한국어](037-past-insights.md) |

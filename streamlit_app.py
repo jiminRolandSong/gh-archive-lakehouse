@@ -2,7 +2,7 @@
 
 v1은 Snowflake 마트를 직접 조회했다. 지금은 매일 작업(MWAA Serverless)이
 - s3://<lake>/exports/gold/{trending_repos,activity_trends,label_usage,manifest}.json
-- s3://<lake>/exports/insights/latest.json
+- s3://<lake>/exports/insights/latest.json, date=YYYY-MM-DD/insight.json (지난 날짜, ADR-037)
 을 쓰고, 이 앱은 그 파일을 읽어 그린다. 쿼리 엔진·DB 연결이 없다.
 Benchmark 탭만 저장소에 있는 측정 결과 파일을 읽는다 (streamlit_benchmark.py, ADR-035).
 
@@ -11,6 +11,7 @@ Benchmark 탭만 저장소에 있는 측정 결과 파일을 읽는다 (streamli
 - 노트북: AWS CLI 기본 자격 증명 + 환경 변수 LAKE_BUCKET
 """
 
+import datetime as dt
 import json
 import os
 
@@ -18,12 +19,15 @@ import boto3
 import pandas as pd
 import plotly.express as px
 import streamlit as st
+from botocore.exceptions import ClientError
 
 import streamlit_benchmark
 
 REGION = "us-east-1"
 GOLD_PREFIX = "exports/gold"
-INSIGHT_KEY = "exports/insights/latest.json"
+INSIGHT_PREFIX = "exports/insights"
+# 이보다 앞선 글 중 11-29~12-04는 길이 제한에서 끊긴 채 저장돼 있어 고를 수 없게 한다 (ADR-037)
+FIRST_INSIGHT_DATE = dt.date(2026, 12, 5)
 CACHE_SECONDS = 600  # 매일 한 번 바뀌는 파일이라 10분이면 충분하다
 BAR_COLOR = "#338ced"
 
@@ -66,7 +70,16 @@ def read_json(name: str, key: str):
     return json.loads(s3_client().get_object(Bucket=name, Key=key)["Body"].read())
 
 
-def load_json(key: str):
+def is_missing_file(error: Exception) -> bool:
+    """파일이 없다는 뜻인지 본다. 앱의 키에는 목록 권한이 없어 S3가 없는 파일에도 AccessDenied를 준다."""
+    return isinstance(error, ClientError) and error.response["Error"]["Code"] in (
+        "NoSuchKey",
+        "AccessDenied",
+    )
+
+
+def load_json(key: str, missing_message: str | None = None):
+    """파일을 읽는다. missing_message를 주면 파일이 없을 때 오류 대신 그 안내를 보여 준다."""
     name = bucket()
     if not name:
         st.error(
@@ -76,7 +89,10 @@ def load_json(key: str):
     try:
         return read_json(name, key)
     except Exception as e:  # noqa: BLE001 — 화면에 원인을 보여 주고 나머지 탭은 계속 그린다
-        st.error(f"Could not read {key}: {type(e).__name__}")
+        if missing_message and is_missing_file(e):
+            st.info(missing_message)
+        else:
+            st.error(f"Could not read {key}: {type(e).__name__}")
         return None
 
 
@@ -227,7 +243,29 @@ with tab_benchmark:
 with tab_insights:
     st.header("Daily Insights")
 
-    insight = load_json(INSIGHT_KEY)
+    latest = load_json(f"{INSIGHT_PREFIX}/latest.json")
+
+    if latest:
+        latest_date = dt.date.fromisoformat(latest["insight_date"])
+        insight_date = st.date_input(
+            "Select date",
+            value=latest_date,
+            min_value=FIRST_INSIGHT_DATE,
+            max_value=latest_date,
+            width=200,
+        )
+        if insight_date == latest_date:
+            insight = latest
+        else:
+            insight = load_json(
+                f"{INSIGHT_PREFIX}/date={insight_date}/insight.json",
+                missing_message=f"No briefing was saved for {insight_date}.",
+            )
+    else:
+        insight = None
+        st.info(
+            "No insights generated yet. A new briefing is written every day at 03:30 UTC."
+        )
 
     if insight:
         col1, col2 = st.columns([3, 1])
@@ -238,10 +276,6 @@ with tab_insights:
             st.metric("Generated at (UTC)", generated)
         with col1:
             st.markdown(insight.get("insight_text", ""))
-    else:
-        st.info(
-            "No insights generated yet. A new briefing is written every day at 03:30 UTC."
-        )
 
 # ── Tab 3: Trending Repos ─────────────────────────────────────────
 

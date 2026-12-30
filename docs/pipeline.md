@@ -39,7 +39,7 @@ dbt_build ──┬─ maintain_tables    VACUUM, keep 7 days of snapshots
 - No OPTIMIZE step: each day is written in one append, so every partition already has exactly one file ([ADR-024](adr/024-daily-workflow.en.md)).
   The benchmark later showed a side effect of this: that one file has a single row group (layout experiment E2, [results](phase5-layout-results.en.md)).
 - Workers run in a private VPC. One NAT instance gives access to Athena, Glue and the Claude API; S3 goes through a free gateway endpoint ([ADR-003](adr/003-transform-orchestration-mwaa-serverless.en.md)).
-- A failed run, or no successful run for 26 hours, sends an SNS email. CloudWatch dashboard: `gh-archive`.
+- A failed run, or no successful run for 26 hours, sends an SNS email. So does ingestion that fails including its retries, or that has not run at all for 3 hours ([ADR-002](adr/002-ingestion-eventbridge.en.md)). CloudWatch dashboard: `gh-archive`.
 - Code bundle: built with `orchestration/mwaa/build_bundle.py` and uploaded by hand. Deployment steps: [`orchestration/mwaa/README.en.md`](../orchestration/mwaa/README.en.md).
 - Runbooks: [when the daily job fails](runbooks/daily-job-failure.en.md) (with the 2026-12-06 insights failure as a case), [when ingestion fails and an hourly file is missing](runbooks/ingest-failure.en.md), [restoring wrongly written data from Iceberg snapshots](runbooks/iceberg-restore.en.md).
 

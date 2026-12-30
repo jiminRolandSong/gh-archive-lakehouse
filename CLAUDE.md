@@ -28,7 +28,7 @@ GH Archive ─(EventBridge 매시)→ Lambda ─→ S3 raw/year=/month=/day=/hou
                                               ▼
                        gold: 기존 마트 4개 + daily_insights → Streamlit
 카탈로그: AWS Glue
-오케스트레이션: MWAA Serverless (ADR-003, 사설 VPC + NAT 인스턴스. dbt는 하위 프로세스로 실행) — 매일 1회: dbt build → OPTIMIZE → VACUUM → 인사이트
+오케스트레이션: MWAA Serverless (ADR-003, 사설 VPC + NAT 인스턴스. dbt는 하위 프로세스로 실행) — 매일 1회: dbt build → (VACUUM · gold 내보내기 · 인사이트 나란히)
 벤치마크 엔진: DuckDB(EC2 로컬 사본) · Athena(S3) · PostgreSQL(EC2, 힙 / 인덱스 두 버전)
 측정 환경: 개발은 노트북(XS·S), 정식 측정은 EC2 m7i.xlarge (측정할 때만 생성, ADR-017)
 기준값: Snowflake 네이티브 테이블 Q1~Q4 (제거 전 1회만)
@@ -38,7 +38,7 @@ GH Archive ─(EventBridge 매시)→ Lambda ─→ S3 raw/year=/month=/day=/hou
 - 쓰기 엔진 Athena, 카탈로그 Glue (ADR-001)
 - Lambda는 S3 업로드만 한다. Snowflake 코드는 남기지 않는다 (ADR-002, 008)
 - silver 컬럼은 벤치마크 쿼리가 쓰는 것만. event_id는 string (ADR-006)
-- 파티션 `day(created_at)`, 정렬 없음, 매일 어제 파티션 컴팩션, 스냅샷 7일 (ADR-006, 007)
+- 파티션 `day(created_at)`, 정렬 없음, 컴팩션 없음(하루를 한 번에 써서 파티션당 파일 1개), 스냅샷 7일 (ADR-006, 007, 024)
 - dbt 증분 = 날짜 범위(`start_day`·`end_day`, 기본 어제)를 pre_hook DELETE 후 append. 다음 날 0\~2시 파일까지 읽고 created_at으로 거른다. bronze·silver는 `full_refresh=false`. silver_pr_labels도 day 파티션 (ADR-022)
 - gold 마트는 가장 최근 데이터 날짜를 포함한 90일(`gold_window_days`)만 매일 다시 계산한다. v1 마트 로직을 Athena 문법으로 옮겼다 (ADR-023)
 - 매일 작업 = MWAA Serverless `gh-archive-daily` 03:30 UTC: `dbt_build`(실행 예정일의 전날, 날짜를 dbt에 직접 넘김) → `maintain_tables`(VACUUM 7일). OPTIMIZE 없음(파티션당 파일 1개). 워크플로는 Terraform이 CloudFormation 스택으로, 코드 zip은 사람이 `build_bundle.py`로 빌드·업로드. 실패 이벤트·26시간 성공 없음 → SNS 메일, 대시보드 `gh-archive` (ADR-024)

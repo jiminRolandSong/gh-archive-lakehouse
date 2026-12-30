@@ -24,7 +24,7 @@
 
 | # | Decision | Reason in one line | ADR |
 |---|---|---|---|
-| 1 | Write engine = **Athena**, catalog = **Glue**, compaction = Athena `OPTIMIZE` | First time with Iceberg, so reduce uncertain tools. dbt-athena was the most mature and the cost is negligible | 001 |
+| 1 | Write engine = **Athena**, catalog = **Glue**, compaction = Athena `OPTIMIZE` (removed from the daily job 2026-11-29, ADR-024) | First time with Iceberg, so reduce uncertain tools. dbt-athena was the most mature and the cost is negligible | 001 |
 | 2 | Ingestion = **EventBridge → Lambda → S3** (separated from Airflow) | Ingestion doesn't stop when the laptop is off. Transformations can run late and catch up | 002 |
 | 3 | Transform orchestration = **MWAA Serverless + private VPC + NAT instance** (approved by the spike; GitHub Actions if the NAT path check fails in phase 3), dbt **once a day** | Keep Airflow inside AWS. The default network can't reach Athena and Glue, and insights need the internet, so a NAT instance (about $7/month). The dashboard is daily, so hourly runs are unnecessary | 003, 015 |
 | 4 | Layers = **bronze + silver + gold (existing marts)** | Keeps the raw data, and the "JSON vs typed columns" experiment comes for free | 004 |
@@ -32,7 +32,7 @@
 | 6 | silver = **silver_events + silver_pr_labels**, only the columns the queries use. event_id is a string | Columns that aren't used aren't included. The label list becomes a separate flat table | 006 |
 | 7 | Partition = **`day(created_at)`** | Every query filters by date. Incremental merges touch only the last 1–2 days | 006 |
 | 8 | Sort = **none** (only as an experiment variable) | Athena's sort support was uncertain. Decide after measuring whether to make it the default | 007 |
-| 9 | Compaction = **daily, yesterday's partition only** / snapshots = **kept 7 days** | Simple rule. 7 days allows recovery from a bad dbt run | 007 |
+| 9 | Compaction = **daily, yesterday's partition only** (removed 2026-11-29: each partition already has 1 file, ADR-024) / snapshots = **kept 7 days** | Simple rule. 7 days allows recovery from a bad dbt run | 007 |
 | 10 | Engines = **DuckDB + Athena + PostgreSQL (heap / index versions)** + **Snowflake native baseline (Q1–Q4)**. No Trino; Snowflake reading Iceberg was not done (Snowflake removed, ADR-027) | PG indexes (BRIN, B-tree) = "how far can row storage keep up" (the DBRE story). Snowflake baseline = "before and after the move" | 008, 015 |
 | 11 | Scales = **XS (1 hour) / S (1 day) / M (7 days) / L (30 days)**, period = **fixed to July 2026** (changed from October), all 3 engines at 4 scales | A fixed past period for reproducibility. L is needed to see monthly cohorts and scaling. GH Archive collection was unstable after mid-August | 009, 016 |
 | 12 | Measurement = **3 cold + 5 warm (excluding 1 warm-up), median**, shuffled query order, result cache always off | Measuring only warm runs would unfairly favor laptop engines | 010 |
@@ -70,7 +70,7 @@ Streamlit + Claude insights (no new features, only the data source connection ch
 
 Catalog: AWS Glue
 Orchestration: MWAA Serverless (private VPC + NAT instance, ADR-003)
-  - Once a day: dbt build (incremental) → OPTIMIZE (yesterday's partition) → VACUUM (7 days) → Claude insights
+  - Once a day: dbt build (incremental) → VACUUM (7 days), gold exports and Claude insights in parallel (ADR-024~026)
 Benchmark: bench/ → DuckDB (local copy on EC2), Athena (S3), PostgreSQL (loaded on EC2, heap / index)
   - Official measurement environment: EC2 m7i.xlarge (created only for measuring), development on the laptop (ADR-017)
 Baseline: Snowflake native tables (measured once before removal)
@@ -126,7 +126,7 @@ Baseline: Snowflake native tables (measured once before removal)
 - Source: expand `payload.labels` of `PullRequestEvent` rows with `action = 'labeled'`. `payload.labels` is the PR's full label set at that moment (ADR-016).
 
 ### Maintenance
-- Daily: yesterday's partition `OPTIMIZE ... REWRITE DATA USING BIN_PACK` → `VACUUM` (snapshots kept 7 days)
+- Daily: `VACUUM` (snapshots kept 7 days). `OPTIMIZE` was removed on 2026-11-29 because there was nothing to merge (ADR-024)
 - Target file size: Iceberg default 512 MB (adjust after measuring)
 
 ---

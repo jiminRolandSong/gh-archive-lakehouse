@@ -1,6 +1,5 @@
 # 매일 작업(MWAA Serverless)의 코드 버킷과 실행 역할 (ADR-003).
-# 워크플로 자체는 phase 3 PR 6에서 만든다. 이 PR에서는 네트워크 확인 워크플로를
-# 사람이 CLI로 한 번 만들어 돌리고 지운다 (orchestration/mwaa/README.md).
+# 워크플로 자체는 pipeline_workflow.tf, 배포 절차는 orchestration/mwaa/README.md에 있다.
 
 # ---------- 코드·정의 버킷 ----------
 # MWAA Serverless는 워크플로 정의(YAML)와 코드(zip) 버킷에 버전 관리를 요구한다 (스파이크).

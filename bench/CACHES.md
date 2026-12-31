@@ -60,4 +60,4 @@ echo 3 | sudo tee /proc/sys/vm/drop_caches > /dev/null
 ## 아직 풀리지 않은 것
 
 - PG 콜드 Seq Scan이 444MB를 약 2.1초(약 210MB/s)에 읽었는데, `dd` direct I/O로 잰 디스크 속도는 133MB/s다. 정식 측정 전에 원인을 확인한다.
-- PG 기본 설정(`shared_buffers` 128MB, `work_mem` 4MB)에서 `count(distinct)`가 임시 파일 약 90MB를 썼다. PG 설정을 기본값으로 둘지는 4단계 전에 정한다.
+- PG 기본 설정(`shared_buffers` 128MB, `work_mem` 4MB)에서 `count(distinct)`가 임시 파일 약 90MB를 썼다. → 정식 측정은 서버 크기 기준 설정 한 벌로 하기로 정했다 (`work_mem` 256MB 등, ADR-028).

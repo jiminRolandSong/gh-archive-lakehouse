@@ -35,7 +35,7 @@
 | 9 | Compaction = **daily, yesterday's partition only** (removed 2026-11-29: each partition already has 1 file, ADR-024) / snapshots = **kept 7 days** | Simple rule. 7 days allows recovery from a bad dbt run | 007 |
 | 10 | Engines = **DuckDB + Athena + PostgreSQL (heap / index versions)** + **Snowflake native baseline (Q1–Q4)**. No Trino; Snowflake reading Iceberg was not done (Snowflake removed, ADR-027) | PG indexes (BRIN, B-tree) = "how far can row storage keep up" (the DBRE story). Snowflake baseline = "before and after the move" | 008, 015 |
 | 11 | Scales = **XS (1 hour) / S (1 day) / M (7 days) / L (30 days)**, period = **fixed to July 2026** (changed from October), all 3 engines at 4 scales | A fixed past period for reproducibility. L is needed to see monthly cohorts and scaling. GH Archive collection was unstable after mid-August | 009, 016 |
-| 12 | Measurement = **3 cold + 5 warm (excluding 1 warm-up), median**, shuffled query order, result cache always off | Measuring only warm runs would unfairly favor laptop engines | 010 |
+| 12 | Measurement = **5 cold (originally 3, ADR-030) + 5 warm (excluding 1 warm-up), median**, shuffled query order, result cache always off | Measuring only warm runs would unfairly favor laptop engines | 010, 030 |
 | 13 | Data location = **DuckDB and PG read a local disk copy on the benchmark EC2, Athena reads S3** + one DuckDB "local vs S3" comparison (within the region) | Avoid measuring the network instead of the engine, and give the network share as a number | 011, 017 |
 | 14 | DuckDB and PG cost = **the actual price of the EC2 used for measuring (m7i.xlarge) × run time** | Writing $0 can't answer "why not just run everything locally". An actual price, not a conversion | 012, 017 |
 | 15 | Experiments = **E1–E5** (E6 snapshot accumulation excluded) | E1–E5 cover all the core principles. E6 needs too much waiting | 013 |
@@ -92,7 +92,7 @@ Baseline: Snowflake native tables (measured once before removal)
 | Orchestration | Local docker compose Airflow, hourly, Snowflake profile written inside the DAG | MWAA Serverless (YAML DAG, private VPC + NAT instance), **once a day**. GitHub Actions if the NAT path check fails. Local Airflow only for development and backfills |
 | Snowflake experiment code | `analyses/snowlake_setup/` (Stream/Task) | Not brought into the new repository |
 | Repository | `gh-archive-dbt` (v1) | `gh-archive-lakehouse` (new repository). Consider archiving v1 after the baseline measurement |
-| Streamlit | Snowflake connection | Connect to the new source (§8 open decision) |
+| Streamlit | Snowflake connection | Reads the JSON the daily job exports to S3 (ADR-026) |
 | Infrastructure | Created by hand | Terraform (S3, Glue, Athena workgroup, Lambda, EventBridge, IAM, Budgets, benchmark EC2) |
 | CI | None | GitHub Actions (lint, pytest, dbt build at XS scale) |
 | Benchmark | None | New `bench/` |
@@ -116,7 +116,7 @@ Baseline: Snowflake native tables (measured once before removal)
 | repo_id | bigint |
 | repo_name | string |
 
-### silver_pr_labels (partitioning decided after measuring the real size)
+### silver_pr_labels (`day(created_at)` partitions, ADR-022)
 | Column | Type |
 |---|---|
 | event_id, created_at, repo_id, repo_name, actor_id | Same as silver_events |
@@ -185,7 +185,7 @@ By the second round, all 3 engines are measured at all 4 scales (first-round sco
 **Event mix:** in July 2026 PushEvent is 93.7% and WatchEvent (stars) is about 1,300 a day (probably an effect of reduced upstream collection). The Q1 rank was changed from stars to the 7-day sum of distinct contributors (ADR-021).
 
 ### Measurement rules
-- 3 cold, 5 warm (excluding 1 warm-up), **median** + min and max
+- 5 cold (3 up to the 2026-12-05 results, ADR-030), 5 warm (excluding 1 warm-up), **median** + min and max
 - Query order is shuffled each round, and engines never run at the same time
 - **The result cache is always off**
 - Metrics collected: client-side run time, engine-reported run time, bytes scanned, files scanned and skipped (only where the engine reports it)
@@ -307,7 +307,7 @@ By the second round, all 3 engines are measured at all 4 scales (first-round sco
 
 | Item | When to decide |
 |---|---|
-| How Streamlit reads gold (query Athena directly vs another way) | At the start of phase 3 |
+| ~~How Streamlit reads gold (query Athena directly vs another way)~~ | ✅ Decided: reads only the JSON the daily job exports to S3 (ADR-026) |
 | ~~Lambda region (currently us-east-1, move to Seoul or not)~~ | ✅ Decided: stay in us-east-1 (ADR-020) |
 | ~~silver_pr_labels partitioning (monthly vs none)~~ | ✅ Decided: day(created_at), so replacing a date range creates no delete files (ADR-022) |
 | ~~Instance used as the cost basis for laptop engines~~ | ✅ Decided: actual price of the benchmark EC2 m7i.xlarge (ADR-017) |

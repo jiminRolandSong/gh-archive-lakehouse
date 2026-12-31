@@ -8,7 +8,7 @@ created_at·repo_id 범위가 어떤가"와 "칸마다 몇 바이트인가"가 �
 - 데이터 파일 목록 = 로컬 사본 data/ 아래의 Parquet 전부. 고정 테이블은 만든 뒤 바꾸지 않아서(ADR-029)
   모두 현재 스냅샷의 파일이다. 그래도 현재 스냅샷 요약(total-data-files, total-records, total-files-size)과
   맞는지 확인하고, 다르면 멈춘다 (지난 스냅샷 파일이 섞였다는 뜻).
-- 쿼리가 실제로 읽은 파일·바이트(프로파일)는 따로 기록한다 (다음 단계).
+- 쿼리가 실제로 읽은 파일·바이트(프로파일)는 따로 기록한다 (engines/duckdb_profile.py).
 
 사용법:
     python bench/inspect_files.py --layout silver_day --scale s            # 출력만

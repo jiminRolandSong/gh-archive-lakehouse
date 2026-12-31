@@ -17,7 +17,7 @@ This is a translation of the Korean original; if the two differ, the Korean vers
 
 ## Deploy (run by a person, PowerShell, repository root)
 
-After changing dbt models or `pipeline.py`, do steps 1–3. After changing only `daily.yaml`, do step 3 only.
+After changing anything in the code zip (dbt models and macros, `pipeline.py`, `insights/insights_generator.py`), do steps 1–3. After changing only `daily.yaml`, do step 3 only.
 
 ```powershell
 # 1. Build the code zip (Python 3.10 or later; pip downloads Linux wheels. dbt_utils is taken from dbt_packages/ if present)

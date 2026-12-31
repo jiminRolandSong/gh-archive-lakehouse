@@ -16,7 +16,7 @@
 
 ## 배포 (사람이 실행, PowerShell, 저장소 루트)
 
-dbt 모델·`pipeline.py`를 바꿨을 때는 1~3, `daily.yaml`만 바꿨을 때는 3만 한다.
+코드 zip에 들어가는 것(dbt 모델·매크로, `pipeline.py`, `insights/insights_generator.py`)을 바꿨을 때는 1~3, `daily.yaml`만 바꿨을 때는 3만 한다.
 
 ```powershell
 # 1. 코드 zip 빌드 (Python 3.10 이상, pip가 Linux용 휠을 받는다. dbt_utils는 dbt_packages/에 있으면 그걸 쓴다)

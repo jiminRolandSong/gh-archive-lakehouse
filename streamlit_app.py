@@ -345,6 +345,13 @@ with tab_activity:
         trends_df["date_day"] = pd.to_datetime(trends_df["date_day"])
         trends_df = trends_df.sort_values("date_day")
 
+        # 2026-12-31 raw 24시간을 세어 확인: push·create·delete는 19~23시(UTC)에만 있고, PR은 매시간 고르게 있다
+        st.info(
+            "**code** and **repo_activity** are not reliable trends here. GH Archive has "
+            "push, create and delete events for only some hours of a day (5 of 24 on "
+            "2026-12-31), so these two mostly follow gaps in the source data."
+        )
+
         st.subheader("Daily Event Count by Category (Last 30 Days)")
         st.caption("Each chart has its own scale. Compare shapes, not heights.")
         st.plotly_chart(event_count_chart(trends_df), width="stretch")

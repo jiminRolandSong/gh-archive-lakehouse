@@ -94,6 +94,8 @@ def test_prompt_contains_data_and_date():
     assert "2026-11-28" in prompt
     assert '"a/b"' in prompt and '"bug"' in prompt
     assert "7-day rolling unique contributors" in prompt
+    # 원본에 push·create·delete가 일부 시간에만 있어서, 그 증감을 활동 변화로 쓰지 않게 한다
+    assert "mostly reflect source gaps" in prompt
 
 
 class FakeSsm:

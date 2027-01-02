@@ -108,7 +108,7 @@ L에서 PostgreSQL은 Q1·Q5·Q6만, 레이아웃 실험은 E4만 쟀습니다.
 
 - **데이터:** 2026년 7월(UTC)의 하루(S, 07-22), 일주일(M, 07-20\~26), 한 달(L, 07-01\~30).
 - **서버:** EC2 m7i.xlarge 한 대(4 vCPU, 16GB, gp3 125MB/s). 측정할 때만 만들고 끝나면 지웠습니다.
-- **데이터 한계:** GH Archive에는 GitHub 이벤트가 전부 들어 있지 않습니다. Google은 2025년 이후 절반 정도, 또는 그보다 적게 담긴 것으로 [추정합니다](https://opensource.googleblog.com/2026/09/how-much-should-you-trust-your-oss-data.html) (이 프로젝트에서 잰 값이 아님). 대시보드의 건수는 수집된 이벤트 기준입니다. 벤치마크는 모두 같은 고정 데이터를 읽으므로 영향이 없습니다.
+- **데이터 한계:** GH Archive에는 GitHub 이벤트가 전부 들어 있지 않습니다. Google은 2025년 이후 절반 정도, 또는 그보다 적게 담긴 것으로 [추정합니다](https://opensource.googleblog.com/2026/09/how-much-should-you-trust-your-oss-data.html) (이 프로젝트에서 잰 값이 아님). 대시보드의 건수는 수집된 이벤트 기준입니다. push·create·delete 이벤트는 하루 중 일부 시간에만 들어 있어서(2026-12-31에는 24시간 중 5시간, raw 파일에서 셈), `code`와 `repo_activity` 추이는 대부분 이 빈틈을 따라 움직입니다. 벤치마크는 모두 같은 고정 데이터를 읽으므로 영향이 없습니다.
 
 <details>
 <summary>쿼리 7개</summary>

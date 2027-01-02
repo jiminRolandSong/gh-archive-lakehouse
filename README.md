@@ -108,7 +108,7 @@ On L, PostgreSQL was measured only on Q1, Q5 and Q6, and layout experiments only
 
 - **Data:** one day (S, 07-22), one week (M, 07-20 to 07-26) and one month (L, 07-01 to 07-30) of July 2026, UTC.
 - **Server:** one EC2 m7i.xlarge (4 vCPU, 16 GB, gp3 125 MB/s), created only for the session and destroyed afterwards.
-- **Data limit:** GH Archive does not capture every GitHub event. Google [estimates](https://opensource.googleblog.com/2026/09/how-much-should-you-trust-your-oss-data.html) it has held about half of them, or fewer, since 2025 (their estimate, not measured here). Dashboard counts describe the collected events only. The benchmark is not affected, because everything reads the same fixed data.
+- **Data limit:** GH Archive does not capture every GitHub event. Google [estimates](https://opensource.googleblog.com/2026/09/how-much-should-you-trust-your-oss-data.html) it has held about half of them, or fewer, since 2025 (their estimate, not measured here). Dashboard counts describe the collected events only. Push, create and delete events are present in only some hours of a day (5 of 24 on 2026-12-31, counted in the raw files), so the `code` and `repo_activity` trends mostly follow these gaps. The benchmark is not affected, because everything reads the same fixed data.
 
 <details>
 <summary>The 7 queries</summary>

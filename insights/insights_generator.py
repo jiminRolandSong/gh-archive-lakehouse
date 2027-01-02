@@ -135,6 +135,7 @@ Write a concise developer trends briefing (max 300 words) covering:
 
 Be specific and reference actual repo names and numbers from the data.
 Use only the numbers above. If a category is missing or a growth rate is null, say so briefly instead of guessing.
+Push, create and delete events are present in the source for only some hours of a day, so changes in "code" and "repo_activity" mostly reflect source gaps. Do not present them as shifts in developer activity.
 Write in a confident, analyst tone suitable for a daily engineering newsletter.
 """
 
